@@ -118,6 +118,8 @@ SET(APP_SRC_FILES
     src/Wisteria-Dataviz/src/graphs/scalechart.cpp
     src/Wisteria-Dataviz/src/graphs/scatterplot.cpp
     src/Wisteria-Dataviz/src/graphs/stemandleafplot.cpp
+    src/Wisteria-Dataviz/src/graphs/table.cpp
+    src/Wisteria-Dataviz/src/graphs/waffle_chart.cpp
     src/Wisteria-Dataviz/src/graphs/wordcloud.cpp
     src/Wisteria-Dataviz/src/import/cpp_extract_text.cpp
     src/Wisteria-Dataviz/src/import/doc_extract_text.cpp

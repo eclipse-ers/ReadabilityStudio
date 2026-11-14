@@ -7,12 +7,12 @@ Wisteria-Dataviz/src/ui/dialogs/projectsettingsdlg[.]cpp|debug_profile[.]cpp|\
 Catch2|OleanderStemmingLibrary/tests|tinyexpr-plusplus/tests|utfcpp/tests|\
 utfcpp/samples|utfcpp/extern|cxxopts|xmltest[.]cpp|html5-printer[.]cpp|htmltablepanel[.]cpp|\
 textclassifier[.]cpp|candlestickplot[.]cpp|ganttchart[.]cpp|lrroadmap[.]cpp|proconroadmap[.]cpp|\
-roadmap[.]cpp|sankeydiagram[.]cpp|table[.]cpp|wcurveplot[.]cpp|variableselectdlg[.]cpp|reportbuilder[.]cpp|\
+roadmap[.]cpp|sankeydiagram[.]cpp|wcurveplot[.]cpp|variableselectdlg[.]cpp|reportbuilder[.]cpp|\
 formattedtextctrl[.]cpp|gtktextview[-]helper[.]cpp|benchmark[.]cpp|\
 report_builder_formulas[.]cpp|report_builder_basic_graphs[.]cpp|report_builder_business_graphs[.]cpp|\
 report_builder_education_graphs[.]cpp|report_builder_social_science_graphs[.]cpp|\
 report_builder_sports_graphs[.]cpp|report_builder_stat_graphs[.]cpp|reporttableloader[.]cpp|datasetimportdlg[.]cpp|\
-win_loss_sparkline[.]cpp|multi_series_lineplot[.]cpp|likertchart[.]cpp|waffle_chart[.]cpp|\
+win_loss_sparkline[.]cpp|multi_series_lineplot[.]cpp|likertchart[.]cpp|\
 pivot[.]cpp|kmlreader[.]cpp|geojsonreader[.]cpp|geojsonreader[.]cpp|geofeature[.]cpp|geodataset[.]cpp|geofeature[.]cpp|\
 funnelchart[.]cpp|duboisspiralchart[.]cpp|choroplethmap[.]cpp|wilmarth_bridge_plot[.]cpp|bulletchart[.]cpp|\
 objectgallery[.]cpp|waterfallchart[.]cpp|nightingale_rose_chart[.]cpp|racetrackchart[.]cpp|pictograph[.]cpp|\
