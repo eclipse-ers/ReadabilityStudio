@@ -6451,7 +6451,17 @@ void MainFrame::OnHelpCheckForUpdates([[maybe_unused]] wxRibbonButtonBarEvent& e
 
     updateFileContent.Trim(false).Trim(true); // will just be a version string
 
-    if (wxGetApp().GetAppVersion() < updateFileContent)
+    // the server may return an HTML error page (with a 200 status) if the file is missing
+    if (updateFileContent.empty() ||
+        updateFileContent.find_first_not_of(L"0123456789.") != wxString::npos)
+        {
+        wxMessageBox(_(L"Unable to determine the latest version from the website."),
+                     _(L"Connection Error"), wxOK | wxICON_EXCLAMATION);
+        return;
+        }
+
+    if (string_util::strnatordcmp(wxGetApp().GetAppVersion().wc_str(), updateFileContent.wc_str()) <
+        0)
         {
         if (wxMessageBox(wxString::Format(_(L"There is a new version of %s currently available.\n"
                                             "Do you wish to go to the download page?"),
