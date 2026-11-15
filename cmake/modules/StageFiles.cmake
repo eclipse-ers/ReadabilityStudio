@@ -1,6 +1,6 @@
 #############################################################################
-# Name:        StageFiles.txt
-# Purpose:     Build script for Readability Studio
+# Name:        StageFiles.cmake
+# Purpose:     Stages an application's resources and binary for packaging
 # Author:      Blake Madden
 # Created:     2025-10-26
 # Copyright:   (c) 2025 Blake Madden
@@ -8,354 +8,501 @@
 #############################################################################
 
 # ==========================================================================================
-#  Function: copy_translations
+#  Overview
 #  ------------------------------------------------------------------------------------------
-#  Copies compiled translation (.mo) files for a given language into all staging locations:
-#   • The macOS staging directory
-#   • The AppImage staging directory (for Linux packaging)
-#   • The Windows staging directory
-#   • The DEB staging directory (for Linux packaging)
+#  Post-build helpers that copy an application's resources and binary into its build folder
+#  and into these packaging staging areas:
+#    • Windows installer folder:  <WINDOWS_DIR>/resources and <WINDOWS_DIR>/release
+#    • macOS app bundle:          Contents/Resources (and the whole bundle into <MACOS_DIR>)
+#    • AppImage AppDir:           <APPIMAGE_DIR>/usr/bin and <APPIMAGE_DIR>/usr/share/locale
+#    • DEB and RPM roots:         <DIR>/usr/bin, <DIR>/usr/share/<APP_DATA_NAME>,
+#                                 and <DIR>/usr/share/locale
 #
-#  It also copies wxWidgets stock translations (wxstd.mo) if available.
+#  Resources are staged into every configured area on every build. Areas that are not
+#  passed to stage_setup() are skipped. The binary is only staged for the host platform,
+#  and only in Release builds.
 #
-#  Each copy operation prints an echo line at build time for visibility.
-#  If a translation file is missing, a configure-time warning is issued.
+#  Settings are stored as properties on the target, so several targets in one project
+#  can each be staged differently.
 #
 #  Usage:
-#      copy_translations(<LANG>)
+#      include(StageFiles.cmake)
 #
-#  Example:
-#      copy_translations(es)
-#      copy_translations(fr)
+#      stage_setup(myapp
+#          APP_DATA_NAME      "MyApp"
+#          TRANSLATION_DOMAIN myapp
+#          WINDOWS_DIR        installers/windows
+#          MACOS_DIR          installers/macos/release
+#          APPIMAGE_DIR       installers/unix/AppDir
+#          DEB_DIR            installers/unix/deb-stage
+#          RPM_DIR            installers/unix/rpm-stage)
 #
-#  Arguments:
-#      LANG
-#          The language code (e.g., "es", "fr", "de") corresponding to the
-#          compiled gettext file <LANG>.mo located under:
-#              ${CMAKE_CURRENT_SOURCE_DIR}/locale/<LANG>.mo
+#      stage_directory(myapp "resources/themes" "themes")
+#      stage_file(myapp "LICENSE")
+#      stage_file(myapp "$<TARGET_FILE_DIR:myapp>/res.wad")
+#      stage_translations(myapp es)
+#      stage_binary(myapp)
 #
-#  Requirements:
-#      • Must be called after the target (${PROJECT_NAME}) is defined.
-#      • Variables used:
-#            PROJECT_NAME           – name of the CMake target
-#            RESOURCE_FOLDER        – relative path to the runtime resource directory
-#            APPIMAGE_STAGING_DIR   – path to the AppImage binary directory (usually usr/bin)
-#            APPIMAGE_LOCALE_DIR    – path to the AppImage locale directory (usually usr/share/locale)
-#            WINDOWS_STAGING_DIR    – path to the Windows packaging root
-#            DEB_STAGING_DIR        – path to the DEB packaging root
+#  Notes:
+#    • All functions must be called after the target is defined.
+#    • stage_setup() must be called before any other stage_*() function.
+#    • Call stage_binary() after all resource staging, so that the copied macOS bundle
+#      includes all resources.
 # ==========================================================================================
+
 # Requires: CMake's FindGettext module (built-in)
 # Will set GETTEXT_MSGFMT_EXECUTABLE if found.
 find_package(Gettext QUIET)
 
-function(copy_translations LANG)
-    if(NOT GETTEXT_MSGFMT_EXECUTABLE)
-        set(_programfiles "$ENV{ProgramFiles}")
-        set(_poedit_msgfmt "${_programfiles}/Poedit/GettextTools/bin/msgfmt.exe")
-
-        if(EXISTS "${_poedit_msgfmt}")
-            set(GETTEXT_MSGFMT_EXECUTABLE "${_poedit_msgfmt}" CACHE FILEPATH "Path to msgfmt from Poedit" FORCE)
-            set(GETTEXT_FOUND TRUE CACHE BOOL "Gettext found through Poedit" FORCE)
-            message(STATUS "Found msgfmt.exe via Poedit: ${_poedit_msgfmt}")
-        else()
-            message(STATUS "gettext(msgfmt) not found. PO files will not be compiled unless precompiled MO files exist.")
-        endif()
+if(NOT GETTEXT_MSGFMT_EXECUTABLE AND WIN32)
+    set(_STAGE_POEDIT_MSGFMT "$ENV{ProgramFiles}/Poedit/GettextTools/bin/msgfmt.exe")
+    if(EXISTS "${_STAGE_POEDIT_MSGFMT}")
+        set(GETTEXT_MSGFMT_EXECUTABLE "${_STAGE_POEDIT_MSGFMT}"
+            CACHE FILEPATH "Path to msgfmt from Poedit" FORCE)
+        set(GETTEXT_FOUND TRUE CACHE BOOL "Gettext found through Poedit" FORCE)
+        message(STATUS "Found msgfmt.exe via Poedit: ${_STAGE_POEDIT_MSGFMT}")
     endif()
-    set(_MSGFMT "${GETTEXT_MSGFMT_EXECUTABLE}")
+endif()
 
-    # ---- Project translation (readstudio.mo) ----
-    set(_SRC_MO "${CMAKE_CURRENT_SOURCE_DIR}/locale/${LANG}.mo")
-    set(_SRC_PO "${CMAKE_CURRENT_SOURCE_DIR}/locale/${LANG}.po")
-    set(_BIN_DIR "${CMAKE_CURRENT_BINARY_DIR}/locale")
-    set(_BIN_MO  "${_BIN_DIR}/${LANG}.mo")  # if we need to compile from .po
-
-    # Determine the source .mo we'll copy (build from .po if needed/possible)
-    set(_USE_MO "")
-    set(_WILL_BUILD_MO FALSE)
-
-    if(EXISTS "${_SRC_MO}")
-        # Use prebuilt .mo from source tree
-        set(_USE_MO "${_SRC_MO}")
-    elseif(EXISTS "${_SRC_PO}" AND _MSGFMT)
-        # Build .mo from .po into the build tree
-        set(_USE_MO "${_BIN_MO}")
-        set(_WILL_BUILD_MO TRUE)
-    else()
-        # Neither .mo present nor can we build from .po
-        if(NOT EXISTS "${_SRC_PO}")
-            message(STATUS
-                "No source translation (.po) or precompiled (.mo) found for '${LANG}'. Skipping.")
-        elseif(NOT _MSGFMT)
-            message(STATUS
-                "gettext(msgfmt) not found; cannot compile '${_SRC_PO}'.")
-        endif()
-    endif()
-
-    if(_USE_MO)
-        # Optional compile step if building from .po
-        if(_WILL_BUILD_MO)
-            add_custom_command(TARGET ${PROJECT_NAME}
-                POST_BUILD
-                COMMAND ${CMAKE_COMMAND} -E echo "Compiling ${LANG}.po → ${_BIN_MO}"
-                COMMAND ${CMAKE_COMMAND} -E make_directory "${_BIN_DIR}"
-                COMMAND "${_MSGFMT}" -o "${_BIN_MO}" "${_SRC_PO}")
-        endif()
-
-        # AppImage destination (standard Linux path is usr/share/locale)
-        if(DEFINED APPIMAGE_LOCALE_DIR)
-            set(_APPIMAGE_MO_DEST "${APPIMAGE_LOCALE_DIR}/${LANG}/LC_MESSAGES/readstudio.mo")
-            set(_APPIMAGE_MO_DIR  "${APPIMAGE_LOCALE_DIR}/${LANG}/LC_MESSAGES")
-        else()
-            set(_APPIMAGE_MO_DEST "${APPIMAGE_STAGING_DIR}/${LANG}/readstudio.mo")
-            set(_APPIMAGE_MO_DIR  "${APPIMAGE_STAGING_DIR}/${LANG}")
-        endif()
-
-        # DEB destination (mirrors the AppImage locale layout)
-        set(_DEB_MO_DEST "${DEB_STAGING_DIR}/usr/share/locale/${LANG}/LC_MESSAGES/readstudio.mo")
-        set(_DEB_MO_DIR  "${DEB_STAGING_DIR}/usr/share/locale/${LANG}/LC_MESSAGES")
-
-        # RPM destination
-        set(_RPM_MO_DEST "${RPM_STAGING_DIR}/usr/share/locale/${LANG}/LC_MESSAGES/readstudio.mo")
-        set(_RPM_MO_DIR  "${RPM_STAGING_DIR}/usr/share/locale/${LANG}/LC_MESSAGES")
-
-        # Always copy .mo file to destinations
-        add_custom_command(TARGET ${PROJECT_NAME}
-            POST_BUILD
-            COMMAND ${CMAKE_COMMAND} -E echo "Copying ${LANG} translations to build and installer folders."
-            COMMAND ${CMAKE_COMMAND} -E copy "${_USE_MO}" "$<TARGET_FILE_DIR:${PROJECT_NAME}>${RESOURCE_FOLDER}/${LANG}/readstudio.mo"
-            COMMAND ${CMAKE_COMMAND} -E make_directory "${_APPIMAGE_MO_DIR}"
-            COMMAND ${CMAKE_COMMAND} -E copy "${_USE_MO}" "${_APPIMAGE_MO_DEST}"
-            COMMAND ${CMAKE_COMMAND} -E copy "${_USE_MO}" "${WINDOWS_STAGING_DIR}/resources/${LANG}/readstudio.mo"
-            COMMAND ${CMAKE_COMMAND} -E make_directory "${_DEB_MO_DIR}"
-            COMMAND ${CMAKE_COMMAND} -E copy "${_USE_MO}" "${_DEB_MO_DEST}"
-            COMMAND ${CMAKE_COMMAND} -E make_directory "${_RPM_MO_DIR}"
-            COMMAND ${CMAKE_COMMAND} -E copy "${_USE_MO}" "${_RPM_MO_DEST}")
+# ==========================================================================================
+#  Function: stage_setup
+#  ------------------------------------------------------------------------------------------
+#  Configures where a target's files are staged.
+#
+#  Usage:
+#      stage_setup(<TARGET>
+#          [APP_DATA_NAME <name>]
+#          [TRANSLATION_DOMAIN <domain>]
+#          [LOCALE_DIR <dir>]
+#          [WX_LOCALE_DIR <dir>]
+#          [WINDOWS_DIR <dir>]
+#          [MACOS_DIR <dir>]
+#          [APPIMAGE_DIR <dir>]
+#          [DEB_DIR <dir>]
+#          [RPM_DIR <dir>])
+#
+#  Arguments:
+#      APP_DATA_NAME
+#          Folder name under usr/share for DEB and RPM resources. This should match the
+#          application's name (without spaces), which is where it looks for its resources.
+#          Defaults to the target name.
+#      TRANSLATION_DOMAIN
+#          Base name of the application's .mo file. Defaults to the target name.
+#      LOCALE_DIR
+#          Folder holding <LANG>.po or <LANG>.mo files, and optionally <LANG>/wxstd.mo.
+#          Defaults to ${CMAKE_CURRENT_SOURCE_DIR}/locale.
+#      WX_LOCALE_DIR
+#          Folder holding the wxWidgets <LANG>.po files.
+#          Defaults to ${wxWidgets_BASEDIR}/locale (if wxWidgets_BASEDIR is defined).
+#      WINDOWS_DIR
+#          Windows installer root. Resources go into resources/ and the binary into release/.
+#      MACOS_DIR
+#          Folder that the finished .app bundle is copied into.
+#      APPIMAGE_DIR
+#          AppImage AppDir root.
+#      DEB_DIR, RPM_DIR
+#          DEB and RPM package roots.
+#
+#  Relative paths are resolved against ${CMAKE_CURRENT_SOURCE_DIR}.
+# ==========================================================================================
+function(stage_setup TARGET)
+    if(NOT TARGET ${TARGET})
+        message(FATAL_ERROR "stage_setup(): '${TARGET}' is not a target.")
     endif()
 
-    # ---- wxWidgets stock translation (wxstd.mo) ----
-    set(_WX_SRC_MO "${CMAKE_CURRENT_SOURCE_DIR}/locale/${LANG}/wxstd.mo")
-    set(_WX_SRC_PO "${wxWidgets_BASEDIR}/locale/${LANG}.po")
-    set(_WX_BIN_DIR "${CMAKE_CURRENT_BINARY_DIR}/locale/${LANG}")
-    set(_WX_BIN_MO  "${_WX_BIN_DIR}/wxstd.mo")
+    set(_DIR_KEYS LOCALE_DIR WX_LOCALE_DIR WINDOWS_DIR MACOS_DIR APPIMAGE_DIR DEB_DIR RPM_DIR)
+    set(_ALL_KEYS APP_DATA_NAME TRANSLATION_DOMAIN ${_DIR_KEYS})
 
-    set(_WX_USE_MO "")
-    set(_WX_WILL_BUILD_MO FALSE)
-
-    if(EXISTS "${_WX_SRC_MO}")
-        set(_WX_USE_MO "${_WX_SRC_MO}")
-    elseif(EXISTS "${_WX_SRC_PO}" AND _MSGFMT)
-        set(_WX_USE_MO "${_WX_BIN_MO}")
-        set(_WX_WILL_BUILD_MO TRUE)
-    else()
-        if(NOT EXISTS "${_WX_SRC_PO}")
-            message(STATUS
-                "wxWidgets '${LANG}' translations not found. "
-                "Expected '${_WX_SRC_MO}' or '${_WX_SRC_PO}'.")
-        elseif(NOT _MSGFMT)
-            message(STATUS
-                "gettext(msgfmt) not found; cannot compile '${_WX_SRC_PO}'.")
-        endif()
+    cmake_parse_arguments(PARSE_ARGV 1 _ARG "" "${_ALL_KEYS}" "")
+    if(_ARG_UNPARSED_ARGUMENTS)
+        message(FATAL_ERROR "stage_setup(): unknown arguments '${_ARG_UNPARSED_ARGUMENTS}'.")
     endif()
 
-    if(_WX_USE_MO)
-        # Optional compile step if building from .po
-        if(_WX_WILL_BUILD_MO)
-            add_custom_command(TARGET ${PROJECT_NAME}
-                POST_BUILD
-                COMMAND ${CMAKE_COMMAND} -E echo "Compiling wxstd ${LANG}.po → ${_WX_BIN_MO}"
-                COMMAND ${CMAKE_COMMAND} -E make_directory "${_WX_BIN_DIR}"
-                COMMAND "${_MSGFMT}" -o "${_WX_BIN_MO}" "${_WX_SRC_PO}")
-        endif()
-
-        # AppImage destination (standard Linux path is usr/share/locale)
-        if(DEFINED APPIMAGE_LOCALE_DIR)
-            set(_APPIMAGE_WXMO_DEST "${APPIMAGE_LOCALE_DIR}/${LANG}/LC_MESSAGES/wxstd.mo")
-            set(_APPIMAGE_WXMO_DIR  "${APPIMAGE_LOCALE_DIR}/${LANG}/LC_MESSAGES")
-        else()
-            set(_APPIMAGE_WXMO_DEST "${APPIMAGE_STAGING_DIR}/${LANG}/wxstd.mo")
-            set(_APPIMAGE_WXMO_DIR  "${APPIMAGE_STAGING_DIR}/${LANG}")
-        endif()
-
-        # DEB destination (mirrors the AppImage locale layout)
-        set(_DEB_WXMO_DEST "${DEB_STAGING_DIR}/usr/share/locale/${LANG}/LC_MESSAGES/wxstd.mo")
-        set(_DEB_WXMO_DIR  "${DEB_STAGING_DIR}/usr/share/locale/${LANG}/LC_MESSAGES")
-
-        # RPM destination
-        set(_RPM_WXMO_DEST "${RPM_STAGING_DIR}/usr/share/locale/${LANG}/LC_MESSAGES/wxstd.mo")
-        set(_RPM_WXMO_DIR  "${RPM_STAGING_DIR}/usr/share/locale/${LANG}/LC_MESSAGES")
-
-        # Always copy wxstd.mo if available
-        add_custom_command(TARGET ${PROJECT_NAME}
-            POST_BUILD
-            COMMAND ${CMAKE_COMMAND} -E echo "Copying wxWidgets ${LANG} translations to build and installer folders."
-            COMMAND ${CMAKE_COMMAND} -E copy "${_WX_USE_MO}" "$<TARGET_FILE_DIR:${PROJECT_NAME}>${RESOURCE_FOLDER}/${LANG}/wxstd.mo"
-            COMMAND ${CMAKE_COMMAND} -E make_directory "${_APPIMAGE_WXMO_DIR}"
-            COMMAND ${CMAKE_COMMAND} -E copy "${_WX_USE_MO}" "${_APPIMAGE_WXMO_DEST}"
-            COMMAND ${CMAKE_COMMAND} -E copy "${_WX_USE_MO}" "${WINDOWS_STAGING_DIR}/resources/${LANG}/wxstd.mo"
-            COMMAND ${CMAKE_COMMAND} -E make_directory "${_DEB_WXMO_DIR}"
-            COMMAND ${CMAKE_COMMAND} -E copy "${_WX_USE_MO}" "${_DEB_WXMO_DEST}"
-            COMMAND ${CMAKE_COMMAND} -E make_directory "${_RPM_WXMO_DIR}"
-            COMMAND ${CMAKE_COMMAND} -E copy "${_WX_USE_MO}" "${_RPM_WXMO_DEST}")
+    if(NOT _ARG_APP_DATA_NAME)
+        set(_ARG_APP_DATA_NAME "${TARGET}")
     endif()
+    if(NOT _ARG_TRANSLATION_DOMAIN)
+        set(_ARG_TRANSLATION_DOMAIN "${TARGET}")
+    endif()
+    if(NOT _ARG_LOCALE_DIR)
+        set(_ARG_LOCALE_DIR "${CMAKE_CURRENT_SOURCE_DIR}/locale")
+    endif()
+    if(NOT _ARG_WX_LOCALE_DIR AND DEFINED wxWidgets_BASEDIR)
+        set(_ARG_WX_LOCALE_DIR "${wxWidgets_BASEDIR}/locale")
+    endif()
+
+    foreach(_KEY IN LISTS _DIR_KEYS)
+        if(_ARG_${_KEY})
+            cmake_path(ABSOLUTE_PATH _ARG_${_KEY}
+                BASE_DIRECTORY "${CMAKE_CURRENT_SOURCE_DIR}" NORMALIZE)
+        endif()
+    endforeach()
+
+    foreach(_KEY IN LISTS _ALL_KEYS)
+        set_property(TARGET ${TARGET} PROPERTY STAGE_${_KEY} "${_ARG_${_KEY}}")
+    endforeach()
+    set_property(TARGET ${TARGET} PROPERTY STAGE_CONFIGURED TRUE)
+
+    message(STATUS "Staging configured for '${TARGET}':")
+    foreach(_KEY WINDOWS_DIR MACOS_DIR APPIMAGE_DIR DEB_DIR RPM_DIR)
+        if(_ARG_${_KEY})
+            message(STATUS "  ${_KEY}: ${_ARG_${_KEY}}")
+        endif()
+    endforeach()
 endfunction()
 
 # ==========================================================================================
-#  Function: copy_dir_to_staging
+#  Function: stage_directory
 #  ------------------------------------------------------------------------------------------
-#  Configures post-build commands to copy a directory (and its contents) into all packaging
-#  and staging locations for the current project:
-#
-#      • macOS staging directory
-#      • AppImage staging directory (for Linux packaging)
-#      • Windows staging directory
-#      • DEB staging directory (for Linux packaging)
-#
-#  For each destination, this function:
-#      1. Echoes the copy action to the build log for visibility.
-#      2. Ensures the target destination directory exists.
-#      3. Recursively copies all files from the source directory.
+#  Recursively copies a folder into the build folder and every resource staging area.
 #
 #  Usage:
-#      copy_dir_to_staging(<SRC> <DEST_REL>)
+#      stage_directory(<TARGET> <SRC> <DEST_REL>)
 #
 #  Example:
-#      copy_dir_to_staging("docs/readability-studio-manual/docs-manual" "readability-studio-manual")
-#      copy_dir_to_staging("resources/report-themes" "report-themes")
-#      copy_dir_to_staging("resources/scripting" "")
+#      stage_directory(myapp "resources/report-themes" "report-themes")
+#      stage_directory(myapp "resources/scripting" "")
 #
 #  Arguments:
 #      SRC
-#          Path (relative to ${CMAKE_CURRENT_SOURCE_DIR}) to the source directory to copy.
-#
+#          Source folder. Relative paths are resolved against ${CMAKE_CURRENT_SOURCE_DIR}.
 #      DEST_REL
-#          Relative subpath inside each destination root where the folder should be copied.
-#          Use an empty string ("") to copy directly into the resource root.
+#          Subfolder inside each resource root. Use "" to copy into the resource root.
 #
-#  Behavior:
-#      • If the source directory does not exist, a configure-time warning is printed and
-#        the copy step is skipped.
-#      • The build step echoes each resolved destination path (macOS, AppImage, Windows, DEB).
-#      • Directories are created automatically before copying.
-#
-#  Requirements:
-#      • Must be called after the target (${PROJECT_NAME}) is defined.
-#      • The following variables must be defined before use:
-#            PROJECT_NAME           – name of the build target
-#            RESOURCE_FOLDER        – relative path to resources in the macOS AppBundle
-#            APPIMAGE_STAGING_DIR   – path to AppImage staging directory
-#            WINDOWS_STAGING_DIR    – path to Windows staging directory
-#            DEB_STAGING_DIR        – path to DEB packaging root
+#  A missing source folder is a configure-time error, unless SRC uses a generator expression.
 # ==========================================================================================
-function(copy_dir_to_staging SRC DEST_REL)
-    set(_SRC "${CMAKE_CURRENT_SOURCE_DIR}/${SRC}")
+function(stage_directory TARGET SRC DEST_REL)
+    _stage_check_setup(${TARGET})
+    _stage_resolve_source("${SRC}" _SRC _HAS_GENEX)
 
-    if(NOT EXISTS "${_SRC}")
-        message(FATAL_ERROR "Source folder '${_SRC}' not found and will not be copied to staging areas.")
-        return()
+    if(NOT _HAS_GENEX AND NOT IS_DIRECTORY "${_SRC}")
+        message(FATAL_ERROR
+            "Source folder '${_SRC}' not found and cannot be copied to staging areas.")
     endif()
 
-    # Build the four destination paths
-    set(_MACOS_DEST "$<TARGET_FILE_DIR:${PROJECT_NAME}>${RESOURCE_FOLDER}/$<IF:$<STREQUAL:${DEST_REL},>,,${DEST_REL}>")
-    set(_APPIMAGE_DEST "${APPIMAGE_STAGING_DIR}/$<IF:$<STREQUAL:${DEST_REL},>,,${DEST_REL}>")
-    set(_WINDOWS_DEST "${WINDOWS_STAGING_DIR}/resources/$<IF:$<STREQUAL:${DEST_REL},>,,${DEST_REL}>")
-    set(_DEB_DEST "${DEB_STAGING_DIR}/usr/share/ReadabilityStudio/$<IF:$<STREQUAL:${DEST_REL},>,,${DEST_REL}>")
-    set(_RPM_DEST "${RPM_STAGING_DIR}/usr/share/ReadabilityStudio/$<IF:$<STREQUAL:${DEST_REL},>,,${DEST_REL}>")
+    _stage_resource_dirs(${TARGET} "${DEST_REL}" _DEST_DIRS)
 
-    add_custom_command(TARGET ${PROJECT_NAME}
-        POST_BUILD
+    set(_COMMANDS
+        COMMAND ${CMAKE_COMMAND} -E echo "Staging '${SRC}' into build and installer folders.")
+    foreach(_DIR IN LISTS _DEST_DIRS)
+        list(APPEND _COMMANDS
+            COMMAND ${CMAKE_COMMAND} -E make_directory "${_DIR}"
+            COMMAND ${CMAKE_COMMAND} -E copy_directory "${_SRC}" "${_DIR}")
+    endforeach()
 
-        # Echo each destination
-        COMMAND ${CMAKE_COMMAND} -E echo "Copying '${SRC}' → ${_MACOS_DEST}"
-        COMMAND ${CMAKE_COMMAND} -E echo "Copying '${SRC}' → ${_APPIMAGE_DEST}"
-        COMMAND ${CMAKE_COMMAND} -E echo "Copying '${SRC}' → ${_WINDOWS_DEST}"
-        COMMAND ${CMAKE_COMMAND} -E echo "Copying '${SRC}' → ${_DEB_DEST}"
-        COMMAND ${CMAKE_COMMAND} -E echo "Copying '${SRC}' → ${_RPM_DEST}"
-
-        # Ensure dirs exist, then copy
-        COMMAND ${CMAKE_COMMAND} -E make_directory "${_MACOS_DEST}"
-        COMMAND ${CMAKE_COMMAND} -E copy_directory "${_SRC}" "${_MACOS_DEST}"
-
-        COMMAND ${CMAKE_COMMAND} -E make_directory "${_APPIMAGE_DEST}"
-        COMMAND ${CMAKE_COMMAND} -E copy_directory "${_SRC}" "${_APPIMAGE_DEST}"
-
-        COMMAND ${CMAKE_COMMAND} -E make_directory "${_WINDOWS_DEST}"
-        COMMAND ${CMAKE_COMMAND} -E copy_directory "${_SRC}" "${_WINDOWS_DEST}"
-
-        COMMAND ${CMAKE_COMMAND} -E make_directory "${_DEB_DEST}"
-        COMMAND ${CMAKE_COMMAND} -E copy_directory "${_SRC}" "${_DEB_DEST}"
-
-        COMMAND ${CMAKE_COMMAND} -E make_directory "${_RPM_DEST}"
-        COMMAND ${CMAKE_COMMAND} -E copy_directory "${_SRC}" "${_RPM_DEST}"
-    )
+    add_custom_command(TARGET ${TARGET} POST_BUILD ${_COMMANDS} VERBATIM)
 endfunction()
 
 # ==========================================================================================
-#  Function: copy_citation_file
+#  Function: stage_file
 #  ------------------------------------------------------------------------------------------
-#  Configures post-build steps to copy a citation file into all target staging locations:
-#    • The macOS staging directory
-#    • The AppImage staging directory (for Linux packaging)
-#    • The Windows staging directory
-#    • The DEB staging directory (for Linux packaging)
-#
-#  Each invocation sets up a custom post-build command for ${PROJECT_NAME} that:
-#    1. Prints an echo message during the build for visibility.
-#    2. Copies the citation file into all relevant staging locations.
+#  Copies a single file into the build folder and every resource staging area.
 #
 #  Usage:
-#      copy_citation_file(<FILENAME>)
+#      stage_file(<TARGET> <SRC> [<DEST_REL>])
 #
 #  Example:
-#      copy_citation_file("citations.bib")
-#      copy_citation_file("citations.mla")
-#      copy_citation_file("citations.apa")
+#      stage_file(myapp "LICENSE")
+#      stage_file(myapp "${CMAKE_BINARY_DIR}/citations.bib")
+#      stage_file(myapp "src/import/glyphlist.txt" "pdf-tables")
+#      stage_file(myapp "$<TARGET_FILE_DIR:myapp>/res.wad")
 #
 #  Arguments:
-#      FILENAME
-#          The relative path to the citation file (usually located in the
-#          project's source directory). The file will be copied as-is
-#          to the build, AppImage, and Windows resource directories.
+#      SRC
+#          Source file. Relative paths are resolved against ${CMAKE_CURRENT_SOURCE_DIR}.
+#          Generator expressions are allowed (e.g., for files built after the target),
+#          but the file name itself must be literal.
+#      DEST_REL
+#          Optional subfolder inside each resource root.
 #
-#  Behavior:
-#      • Prints a configure-time message announcing setup of the copy rule.
-#      • Prints a build-time message when the copy actually runs.
-#      • Fails if ${PROJECT_NAME} is not yet defined (must be called after
-#        add_executable() or add_library()).
-#
-#  Requirements:
-#      Variables expected to be defined before calling:
-#          PROJECT_NAME           – the current target name
-#          RESOURCE_FOLDER        – path to macOS AppBundle resource directory
-#          APPIMAGE_STAGING_DIR   – path to AppImage packaging directory
-#          WINDOWS_STAGING_DIR    – path to Windows packaging directory
-#          DEB_STAGING_DIR        – path to DEB packaging root
+#  A missing source file is a configure-time error, unless SRC uses a generator expression.
 # ==========================================================================================
-function(copy_citation_file FILENAME)
-    get_filename_component(BASENAME "${FILENAME}" NAME)
+function(stage_file TARGET SRC)
+    _stage_check_setup(${TARGET})
 
-    message(STATUS "Configuring post-build copy for citation file: ${BASENAME}")
+    set(_DEST_REL "")
+    if(ARGC GREATER 2)
+        set(_DEST_REL "${ARGV2}")
+    endif()
 
-    add_custom_command(TARGET ${PROJECT_NAME}
-        POST_BUILD
-        # Echo to the build log
-        COMMAND ${CMAKE_COMMAND} -E echo "Copying ${BASENAME} to output and staging folders."
-        # Actual copy operations
-        COMMAND ${CMAKE_COMMAND} -E copy
-            "${CMAKE_CURRENT_SOURCE_DIR}/${FILENAME}"
-            "$<TARGET_FILE_DIR:${PROJECT_NAME}>${RESOURCE_FOLDER}/${BASENAME}"
-        COMMAND ${CMAKE_COMMAND} -E copy
-            "${CMAKE_CURRENT_SOURCE_DIR}/${FILENAME}"
-            "${APPIMAGE_STAGING_DIR}/${BASENAME}"
-        COMMAND ${CMAKE_COMMAND} -E copy
-            "${CMAKE_CURRENT_SOURCE_DIR}/${FILENAME}"
-            "${WINDOWS_STAGING_DIR}/resources/${BASENAME}"
-        COMMAND ${CMAKE_COMMAND} -E make_directory "${DEB_STAGING_DIR}/usr/share/ReadabilityStudio"
-        COMMAND ${CMAKE_COMMAND} -E copy
-            "${CMAKE_CURRENT_SOURCE_DIR}/${FILENAME}"
-            "${DEB_STAGING_DIR}/usr/share/ReadabilityStudio/${BASENAME}"
-        COMMAND ${CMAKE_COMMAND} -E make_directory "${RPM_STAGING_DIR}/usr/share/ReadabilityStudio"
-        COMMAND ${CMAKE_COMMAND} -E copy
-            "${CMAKE_CURRENT_SOURCE_DIR}/${FILENAME}"
-            "${RPM_STAGING_DIR}/usr/share/ReadabilityStudio/${BASENAME}"
-    )
+    _stage_resolve_source("${SRC}" _SRC _HAS_GENEX)
+
+    if(NOT _HAS_GENEX AND NOT EXISTS "${_SRC}")
+        message(FATAL_ERROR
+            "Source file '${_SRC}' not found and cannot be copied to staging areas.")
+    endif()
+
+    get_filename_component(_NAME "${SRC}" NAME)
+    _stage_resource_dirs(${TARGET} "${_DEST_REL}" _DEST_DIRS)
+    _stage_copy_file(${TARGET} "${_SRC}" "${_NAME}" "${_DEST_DIRS}" "${_NAME}")
+endfunction()
+
+# ==========================================================================================
+#  Function: stage_translations
+#  ------------------------------------------------------------------------------------------
+#  Copies a language's compiled translations into the build folder and every staging area.
+#  This includes the application's catalog (<TRANSLATION_DOMAIN>.mo) and the wxWidgets
+#  stock catalog (wxstd.mo).
+#
+#  A prebuilt .mo file is used if present. Otherwise, the .po file is compiled with msgfmt
+#  (if available). A missing catalog is reported but not an error.
+#
+#  Usage:
+#      stage_translations(<TARGET> <LANG>)
+#
+#  Example:
+#      stage_translations(myapp es)
+#
+#  Sources:
+#      <LOCALE_DIR>/<LANG>.mo or <LOCALE_DIR>/<LANG>.po
+#      <LOCALE_DIR>/<LANG>/wxstd.mo or <WX_LOCALE_DIR>/<LANG>.po
+#
+#  Destinations:
+#      Build folder and Windows:  <root>/<LANG>/<file>.mo
+#      AppImage, DEB, and RPM:    <root>/usr/share/locale/<LANG>/LC_MESSAGES/<file>.mo
+# ==========================================================================================
+function(stage_translations TARGET LANG)
+    _stage_check_setup(${TARGET})
+
+    _stage_get(${TARGET} TRANSLATION_DOMAIN _DOMAIN)
+    _stage_get(${TARGET} LOCALE_DIR _LOCALE_DIR)
+    _stage_get(${TARGET} WX_LOCALE_DIR _WX_LOCALE_DIR)
+
+    set(_BIN_DIR "${CMAKE_CURRENT_BINARY_DIR}/locale/${LANG}")
+
+    # Application catalog
+    _stage_catalog(${TARGET} ${LANG}
+        "${_LOCALE_DIR}/${LANG}.mo"
+        "${_LOCALE_DIR}/${LANG}.po"
+        "${_BIN_DIR}/${_DOMAIN}.mo"
+        "${_DOMAIN}.mo"
+        "${_DOMAIN}")
+
+    # wxWidgets stock catalog
+    set(_WX_SRC_PO "")
+    if(_WX_LOCALE_DIR)
+        set(_WX_SRC_PO "${_WX_LOCALE_DIR}/${LANG}.po")
+    endif()
+    _stage_catalog(${TARGET} ${LANG}
+        "${_LOCALE_DIR}/${LANG}/wxstd.mo"
+        "${_WX_SRC_PO}"
+        "${_BIN_DIR}/wxstd.mo"
+        "wxstd.mo"
+        "wxWidgets")
+endfunction()
+
+# ==========================================================================================
+#  Function: stage_binary
+#  ------------------------------------------------------------------------------------------
+#  Copies the built binary into the host platform's staging areas (Release config only):
+#    • Windows:  <WINDOWS_DIR>/release/
+#    • macOS:    the whole .app bundle into <MACOS_DIR>/
+#    • Linux:    <APPIMAGE_DIR>/usr/bin/, <DEB_DIR>/usr/bin/, and <RPM_DIR>/usr/bin/
+#
+#  The Release check happens at build time, so this also works with multi-config
+#  generators (Visual Studio, Xcode). Other configs skip these copies.
+#
+#  Usage:
+#      stage_binary(<TARGET>)
+#
+#  Call this after all other stage_*() functions, so that the copied macOS bundle
+#  includes the staged resources.
+# ==========================================================================================
+function(stage_binary TARGET)
+    _stage_check_setup(${TARGET})
+
+    set(_BINARY "$<TARGET_FILE:${TARGET}>")
+    set(_BINARY_NAME "$<TARGET_FILE_NAME:${TARGET}>")
+
+    # Each operation runs only for the Release config ("cmake -E true" does nothing)
+    set(_ECHO "$<IF:$<CONFIG:Release>,echo,true>")
+    set(_MKDIR "$<IF:$<CONFIG:Release>,make_directory,true>")
+    set(_COPY "$<IF:$<CONFIG:Release>,copy_if_different,true>")
+    set(_COPY_DIR "$<IF:$<CONFIG:Release>,copy_directory,true>")
+
+    set(_COMMANDS "")
+
+    if(WIN32)
+        _stage_get(${TARGET} WINDOWS_DIR _WINDOWS_DIR)
+        if(_WINDOWS_DIR)
+            list(APPEND _COMMANDS
+                COMMAND ${CMAKE_COMMAND} -E ${_MKDIR} "${_WINDOWS_DIR}/release"
+                COMMAND ${CMAKE_COMMAND} -E ${_COPY}
+                    "${_BINARY}" "${_WINDOWS_DIR}/release/${_BINARY_NAME}")
+        endif()
+    elseif(APPLE)
+        _stage_get(${TARGET} MACOS_DIR _MACOS_DIR)
+        get_target_property(_IS_BUNDLE ${TARGET} MACOSX_BUNDLE)
+        if(_MACOS_DIR AND _IS_BUNDLE)
+            list(APPEND _COMMANDS
+                COMMAND ${CMAKE_COMMAND} -E ${_MKDIR} "${_MACOS_DIR}"
+                COMMAND ${CMAKE_COMMAND} -E ${_COPY_DIR} "$<TARGET_BUNDLE_DIR:${TARGET}>"
+                    "${_MACOS_DIR}/$<TARGET_BUNDLE_DIR_NAME:${TARGET}>")
+        elseif(_MACOS_DIR)
+            list(APPEND _COMMANDS
+                COMMAND ${CMAKE_COMMAND} -E ${_MKDIR} "${_MACOS_DIR}"
+                COMMAND ${CMAKE_COMMAND} -E ${_COPY}
+                    "${_BINARY}" "${_MACOS_DIR}/${_BINARY_NAME}")
+        endif()
+    elseif(UNIX)
+        foreach(_KEY APPIMAGE_DIR DEB_DIR RPM_DIR)
+            _stage_get(${TARGET} ${_KEY} _ROOT)
+            if(_ROOT)
+                list(APPEND _COMMANDS
+                    COMMAND ${CMAKE_COMMAND} -E ${_MKDIR} "${_ROOT}/usr/bin"
+                    COMMAND ${CMAKE_COMMAND} -E ${_COPY}
+                        "${_BINARY}" "${_ROOT}/usr/bin/${_BINARY_NAME}")
+            endif()
+        endforeach()
+    endif()
+
+    if(_COMMANDS)
+        add_custom_command(TARGET ${TARGET} POST_BUILD
+            COMMAND ${CMAKE_COMMAND} -E ${_ECHO} "Staging '${TARGET}' binary into installer folders."
+            ${_COMMANDS}
+            VERBATIM)
+    endif()
+endfunction()
+
+# ==========================================================================================
+#  Internal helpers
+# ==========================================================================================
+
+# Reads a staging setting from a target, returning an empty string if unset
+function(_stage_get TARGET KEY OUT_VAR)
+    get_target_property(_VALUE ${TARGET} STAGE_${KEY})
+    if(NOT _VALUE)
+        set(_VALUE "")
+    endif()
+    set(${OUT_VAR} "${_VALUE}" PARENT_SCOPE)
+endfunction()
+
+# Fails if stage_setup() has not been called for the target
+function(_stage_check_setup TARGET)
+    if(NOT TARGET ${TARGET})
+        message(FATAL_ERROR "'${TARGET}' is not a target.")
+    endif()
+    get_target_property(_CONFIGURED ${TARGET} STAGE_CONFIGURED)
+    if(NOT _CONFIGURED)
+        message(FATAL_ERROR "Call stage_setup(${TARGET} ...) before staging files for it.")
+    endif()
+endfunction()
+
+# Resolves a relative source path against the caller's source folder
+function(_stage_resolve_source SRC OUT_VAR OUT_HAS_GENEX)
+    string(GENEX_STRIP "${SRC}" _STRIPPED)
+    if(NOT _STRIPPED STREQUAL SRC)
+        set(${OUT_VAR} "${SRC}" PARENT_SCOPE)
+        set(${OUT_HAS_GENEX} TRUE PARENT_SCOPE)
+        return()
+    endif()
+
+    set(_PATH "${SRC}")
+    if(NOT IS_ABSOLUTE "${_PATH}")
+        set(_PATH "${CMAKE_CURRENT_SOURCE_DIR}/${_PATH}")
+    endif()
+    set(${OUT_VAR} "${_PATH}" PARENT_SCOPE)
+    set(${OUT_HAS_GENEX} FALSE PARENT_SCOPE)
+endfunction()
+
+# Resource folder beside the binary (Contents/Resources inside a macOS bundle)
+function(_stage_build_resource_dir TARGET OUT_VAR)
+    get_target_property(_IS_BUNDLE ${TARGET} MACOSX_BUNDLE)
+    if(APPLE AND _IS_BUNDLE AND NOT CMAKE_SYSTEM_NAME STREQUAL "iOS")
+        set(${OUT_VAR} "$<TARGET_BUNDLE_CONTENT_DIR:${TARGET}>/Resources" PARENT_SCOPE)
+    else()
+        set(${OUT_VAR} "$<TARGET_FILE_DIR:${TARGET}>" PARENT_SCOPE)
+    endif()
+endfunction()
+
+# All resource roots (build folder and staging areas), with an optional subfolder appended
+function(_stage_resource_dirs TARGET DEST_REL OUT_VAR)
+    _stage_build_resource_dir(${TARGET} _BUILD_DIR)
+    _stage_get(${TARGET} APP_DATA_NAME _APP_DATA_NAME)
+    _stage_get(${TARGET} WINDOWS_DIR _WINDOWS_DIR)
+    _stage_get(${TARGET} APPIMAGE_DIR _APPIMAGE_DIR)
+    _stage_get(${TARGET} DEB_DIR _DEB_DIR)
+    _stage_get(${TARGET} RPM_DIR _RPM_DIR)
+
+    set(_DIRS "${_BUILD_DIR}")
+    if(_WINDOWS_DIR)
+        list(APPEND _DIRS "${_WINDOWS_DIR}/resources")
+    endif()
+    if(_APPIMAGE_DIR)
+        list(APPEND _DIRS "${_APPIMAGE_DIR}/usr/bin")
+    endif()
+    if(_DEB_DIR)
+        list(APPEND _DIRS "${_DEB_DIR}/usr/share/${_APP_DATA_NAME}")
+    endif()
+    if(_RPM_DIR)
+        list(APPEND _DIRS "${_RPM_DIR}/usr/share/${_APP_DATA_NAME}")
+    endif()
+
+    if(NOT DEST_REL STREQUAL "")
+        list(TRANSFORM _DIRS APPEND "/${DEST_REL}")
+    endif()
+    set(${OUT_VAR} "${_DIRS}" PARENT_SCOPE)
+endfunction()
+
+# All translation folders for a language (build folder and staging areas)
+function(_stage_locale_dirs TARGET LANG OUT_VAR)
+    _stage_build_resource_dir(${TARGET} _BUILD_DIR)
+    _stage_get(${TARGET} WINDOWS_DIR _WINDOWS_DIR)
+    _stage_get(${TARGET} APPIMAGE_DIR _APPIMAGE_DIR)
+    _stage_get(${TARGET} DEB_DIR _DEB_DIR)
+    _stage_get(${TARGET} RPM_DIR _RPM_DIR)
+
+    set(_DIRS "${_BUILD_DIR}/${LANG}")
+    if(_WINDOWS_DIR)
+        list(APPEND _DIRS "${_WINDOWS_DIR}/resources/${LANG}")
+    endif()
+    foreach(_ROOT IN ITEMS "${_APPIMAGE_DIR}" "${_DEB_DIR}" "${_RPM_DIR}")
+        if(_ROOT)
+            list(APPEND _DIRS "${_ROOT}/usr/share/locale/${LANG}/LC_MESSAGES")
+        endif()
+    endforeach()
+    set(${OUT_VAR} "${_DIRS}" PARENT_SCOPE)
+endfunction()
+
+# Copies a file into each destination folder (as DEST_NAME), creating the folders first
+function(_stage_copy_file TARGET SRC LABEL DEST_DIRS DEST_NAME)
+    set(_COMMANDS
+        COMMAND ${CMAKE_COMMAND} -E echo "Staging ${LABEL} into build and installer folders.")
+    foreach(_DIR IN LISTS DEST_DIRS)
+        list(APPEND _COMMANDS
+            COMMAND ${CMAKE_COMMAND} -E make_directory "${_DIR}"
+            COMMAND ${CMAKE_COMMAND} -E copy_if_different "${SRC}" "${_DIR}/${DEST_NAME}")
+    endforeach()
+
+    add_custom_command(TARGET ${TARGET} POST_BUILD ${_COMMANDS} VERBATIM)
+endfunction()
+
+# Stages a translation catalog, compiling it from its .po file if there is no prebuilt .mo
+function(_stage_catalog TARGET LANG SRC_MO SRC_PO BIN_MO DEST_NAME LABEL)
+    if(EXISTS "${SRC_MO}")
+        set(_USE_MO "${SRC_MO}")
+    elseif(SRC_PO AND EXISTS "${SRC_PO}" AND GETTEXT_MSGFMT_EXECUTABLE)
+        set(_USE_MO "${BIN_MO}")
+        get_filename_component(_BIN_DIR "${BIN_MO}" DIRECTORY)
+        add_custom_command(TARGET ${TARGET} POST_BUILD
+            COMMAND ${CMAKE_COMMAND} -E echo "Compiling ${SRC_PO} into ${BIN_MO}"
+            COMMAND ${CMAKE_COMMAND} -E make_directory "${_BIN_DIR}"
+            COMMAND "${GETTEXT_MSGFMT_EXECUTABLE}" -o "${BIN_MO}" "${SRC_PO}"
+            VERBATIM)
+    elseif(SRC_PO AND EXISTS "${SRC_PO}")
+        message(STATUS "gettext (msgfmt) not found. Cannot compile '${SRC_PO}'.")
+        return()
+    else()
+        set(_EXPECTED "'${SRC_MO}'")
+        if(SRC_PO)
+            string(APPEND _EXPECTED " or '${SRC_PO}'")
+        endif()
+        message(STATUS
+            "No ${LABEL} '${LANG}' translation found (expected ${_EXPECTED}). Skipping.")
+        return()
+    endif()
+
+    _stage_locale_dirs(${TARGET} ${LANG} _DEST_DIRS)
+    _stage_copy_file(${TARGET} "${_USE_MO}" "${LABEL} '${LANG}' translations"
+        "${_DEST_DIRS}" "${DEST_NAME}")
 endfunction()

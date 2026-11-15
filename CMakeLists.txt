@@ -669,54 +669,50 @@ endif()
 ##############################################################
 message(STATUS "Copying application resources...")
 
-# make staging area directories if missing to avoid a build error
-if(WIN32 AND NOT EXISTS "${CMAKE_CURRENT_SOURCE_DIR}/installers/windows/release/")
-    add_custom_command(TARGET ${PROJECT_NAME}
-                   POST_BUILD
-                   COMMAND ${CMAKE_COMMAND} -E make_directory
-                   "${CMAKE_CURRENT_SOURCE_DIR}/installers/windows/release/")
-endif()
-if(APPLE AND NOT EXISTS "${CMAKE_CURRENT_SOURCE_DIR}/installers/macos/release/")
-    add_custom_command(TARGET ${PROJECT_NAME}
-                   POST_BUILD
-                   COMMAND ${CMAKE_COMMAND} -E make_directory
-                   "${CMAKE_CURRENT_SOURCE_DIR}/installers/macos/release/")
-endif()
-
 # On macOS, move the resource files up from the binary folder to the resources folder
 # (note that iOS has a flat folder structure, so only do this for macOS).
 # Some of these files are compiled post build, and others are dynamic folders,
 # so that is why we copy them like this post build instead of including them
 # via RESOURCE like we do the icon.
 if(APPLE AND NOT CMAKE_SYSTEM_NAME STREQUAL "iOS")
-    set(RESOURCE_FOLDER "/../resources")
+    set(RESOURCE_FOLDER "/../Resources")
 else()
     set(RESOURCE_FOLDER "")
 endif()
 
-set(APPIMAGE_STAGING_DIR "${CMAKE_CURRENT_SOURCE_DIR}/installers/unix/AppDir/usr/bin")
-set(APPIMAGE_LOCALE_DIR "${CMAKE_CURRENT_SOURCE_DIR}/installers/unix/AppDir/usr/share/locale")
+set(APPIMAGE_DIR "${CMAKE_CURRENT_SOURCE_DIR}/installers/unix/AppDir")
+set(APPIMAGE_STAGING_DIR "${APPIMAGE_DIR}/usr/bin")
 set(DEB_STAGING_DIR "${CMAKE_CURRENT_SOURCE_DIR}/installers/unix/deb-stage")
 set(RPM_STAGING_DIR "${CMAKE_CURRENT_SOURCE_DIR}/installers/unix/rpm-stage")
 set(WINDOWS_STAGING_DIR "${CMAKE_CURRENT_SOURCE_DIR}/installers/windows")
+set(MACOS_STAGING_DIR "${CMAKE_CURRENT_SOURCE_DIR}/installers/macos/release")
 
 include(cmake/modules/StageFiles.cmake)
 
+stage_setup(${PROJECT_NAME}
+    APP_DATA_NAME      "ReadabilityStudio"
+    TRANSLATION_DOMAIN readstudio
+    WINDOWS_DIR        "${WINDOWS_STAGING_DIR}"
+    MACOS_DIR          "${MACOS_STAGING_DIR}"
+    APPIMAGE_DIR       "${APPIMAGE_DIR}"
+    DEB_DIR            "${DEB_STAGING_DIR}")
+# RPM buildroot is copied from the DEB staging folder in the Release block below
+
 # Copy resource and doc folders to staging areas for build and installers
-copy_dir_to_staging("docs/readability-studio-manual/docs-manual" "readability-studio-manual")
-copy_dir_to_staging("docs/readability-studio-manual/docs-online" "readability-studio-manual/online")
-copy_dir_to_staging("docs/shortcuts-cheatsheet/docs" "readability-studio-manual")
-copy_dir_to_staging("docs/readability-test-reference/docs" "readability-studio-manual")
-copy_dir_to_staging("docs/release-notes/docs" "readability-studio-manual")
-copy_dir_to_staging("docs/sysadmin/docs" "readability-studio-manual")
-copy_dir_to_staging("docs/readability-studio-api/docs" "readability-studio-manual")
-copy_dir_to_staging("docs/lua-5.4/doc" "readability-studio-manual/lua-5.4/doc")
-copy_dir_to_staging("resources/scripting" "")
-copy_dir_to_staging("resources/report-themes" "report-themes")
-copy_dir_to_staging("examples" "examples")
+stage_directory(${PROJECT_NAME} "docs/readability-studio-manual/docs-manual" "readability-studio-manual")
+stage_directory(${PROJECT_NAME} "docs/readability-studio-manual/docs-online" "readability-studio-manual/online")
+stage_directory(${PROJECT_NAME} "docs/shortcuts-cheatsheet/docs" "readability-studio-manual")
+stage_directory(${PROJECT_NAME} "docs/readability-test-reference/docs" "readability-studio-manual")
+stage_directory(${PROJECT_NAME} "docs/release-notes/docs" "readability-studio-manual")
+stage_directory(${PROJECT_NAME} "docs/sysadmin/docs" "readability-studio-manual")
+stage_directory(${PROJECT_NAME} "docs/readability-studio-api/docs" "readability-studio-manual")
+stage_directory(${PROJECT_NAME} "docs/lua-5.4/doc" "readability-studio-manual/lua-5.4/doc")
+stage_directory(${PROJECT_NAME} "resources/scripting" "")
+stage_directory(${PROJECT_NAME} "resources/report-themes" "report-themes")
+stage_directory(${PROJECT_NAME} "examples" "examples")
 
 # Translations
-copy_translations("es")
+stage_translations(${PROJECT_NAME} es)
 
 # Icons
 if(UNIX AND NOT APPLE)
@@ -733,59 +729,34 @@ if(UNIX AND NOT APPLE)
 endif()
 
 # License file
-add_custom_command(TARGET ${PROJECT_NAME}
-                   POST_BUILD
-                   COMMAND ${CMAKE_COMMAND} -E copy
-                       "${CMAKE_CURRENT_SOURCE_DIR}/LICENSE" "$<TARGET_FILE_DIR:${PROJECT_NAME}>${RESOURCE_FOLDER}/LICENSE"
-                   COMMAND ${CMAKE_COMMAND} -E copy
-                       "${CMAKE_CURRENT_SOURCE_DIR}/LICENSE" "${APPIMAGE_STAGING_DIR}/LICENSE"
-                   COMMAND ${CMAKE_COMMAND} -E copy
-                       "${CMAKE_CURRENT_SOURCE_DIR}/LICENSE" "${WINDOWS_STAGING_DIR}/resources/LICENSE")
+stage_file(${PROJECT_NAME} "LICENSE")
 
 # Citation files
-copy_citation_file("citations.bib")
-copy_citation_file("citations.mla")
-copy_citation_file("citations.apa")
+stage_file(${PROJECT_NAME} "citations.bib")
+stage_file(${PROJECT_NAME} "citations.mla")
+stage_file(${PROJECT_NAME} "citations.apa")
 
-# Zip up images and menu resources
-file(MAKE_DIRECTORY "${WINDOWS_STAGING_DIR}/resources/")
+# Zip up images and menu resources into the build folder, then stage it
 add_custom_command(TARGET ${PROJECT_NAME}
                    POST_BUILD
-                   COMMAND ${CMAKE_COMMAND} -E echo "Building resource bundle and copying to build and installer folders."
+                   COMMAND ${CMAKE_COMMAND} -E echo "Building resource bundle."
                    COMMAND ${CMAKE_COMMAND} -E tar "cvf" "$<TARGET_FILE_DIR:${PROJECT_NAME}>${RESOURCE_FOLDER}/res.wad" --format=zip --files-from="${CMAKE_CURRENT_SOURCE_DIR}/cmake/includes/images.cmake"
-                   COMMAND ${CMAKE_COMMAND} -E copy "$<TARGET_FILE_DIR:${PROJECT_NAME}>${RESOURCE_FOLDER}/res.wad" "${APPIMAGE_STAGING_DIR}/res.wad"
-                   COMMAND ${CMAKE_COMMAND} -E copy "$<TARGET_FILE_DIR:${PROJECT_NAME}>${RESOURCE_FOLDER}/res.wad" "${WINDOWS_STAGING_DIR}/resources/res.wad"
                    WORKING_DIRECTORY "${CMAKE_CURRENT_SOURCE_DIR}/resources/images")
+stage_file(${PROJECT_NAME} "$<TARGET_FILE_DIR:${PROJECT_NAME}>${RESOURCE_FOLDER}/res.wad")
 
 # Word lists
 add_custom_command(TARGET ${PROJECT_NAME}
                    POST_BUILD
-                   COMMAND ${CMAKE_COMMAND} -E echo "Building word lists and copying to build and installer folders."
+                   COMMAND ${CMAKE_COMMAND} -E echo "Building word lists."
                    COMMAND ${CMAKE_COMMAND} -E tar "cvf" "$<TARGET_FILE_DIR:${PROJECT_NAME}>${RESOURCE_FOLDER}/words.wad" --format=zip --files-from="${CMAKE_CURRENT_SOURCE_DIR}/cmake/includes/words.cmake"
-                   COMMAND ${CMAKE_COMMAND} -E copy "$<TARGET_FILE_DIR:${PROJECT_NAME}>${RESOURCE_FOLDER}/words.wad" "${APPIMAGE_STAGING_DIR}/words.wad"
-                   COMMAND ${CMAKE_COMMAND} -E copy "$<TARGET_FILE_DIR:${PROJECT_NAME}>${RESOURCE_FOLDER}/words.wad" "${WINDOWS_STAGING_DIR}/resources/words.wad"
                    WORKING_DIRECTORY "${CMAKE_CURRENT_SOURCE_DIR}/resources/words")
+stage_file(${PROJECT_NAME} "$<TARGET_FILE_DIR:${PROJECT_NAME}>${RESOURCE_FOLDER}/words.wad")
 
 # Copying PDF reader support files
 set(PDF_TABLE_SRC_DIR "${CMAKE_CURRENT_SOURCE_DIR}/src/Wisteria-Dataviz/src/import")
 set(PDF_TABLES glyphlist.txt UniAKR-UTF16-H UniCNS-UTF16-H UniGB-UTF16-H UniJIS-UTF16-H UniKS-UTF16-H)
-
-add_custom_command(TARGET ${PROJECT_NAME}
-                   POST_BUILD
-                   COMMAND ${CMAKE_COMMAND} -E make_directory "$<TARGET_FILE_DIR:${PROJECT_NAME}>${RESOURCE_FOLDER}/pdf-tables"
-                   COMMAND ${CMAKE_COMMAND} -E make_directory "${APPIMAGE_STAGING_DIR}/pdf-tables"
-                   COMMAND ${CMAKE_COMMAND} -E make_directory "${WINDOWS_STAGING_DIR}/resources/pdf-tables"
-                   COMMAND ${CMAKE_COMMAND} -E make_directory "${DEB_STAGING_DIR}/usr/share/ReadabilityStudio/pdf-tables"
-                   COMMAND ${CMAKE_COMMAND} -E make_directory "${RPM_STAGING_DIR}/usr/share/ReadabilityStudio/pdf-tables")
 foreach(pdf_table ${PDF_TABLES})
-    add_custom_command(TARGET ${PROJECT_NAME}
-                       POST_BUILD
-                       COMMAND ${CMAKE_COMMAND} -E echo "Copying ${pdf_table} to build and installer folders."
-                       COMMAND ${CMAKE_COMMAND} -E copy "${PDF_TABLE_SRC_DIR}/${pdf_table}" "$<TARGET_FILE_DIR:${PROJECT_NAME}>${RESOURCE_FOLDER}/pdf-tables/${pdf_table}"
-                       COMMAND ${CMAKE_COMMAND} -E copy "${PDF_TABLE_SRC_DIR}/${pdf_table}" "${APPIMAGE_STAGING_DIR}/pdf-tables/${pdf_table}"
-                       COMMAND ${CMAKE_COMMAND} -E copy "${PDF_TABLE_SRC_DIR}/${pdf_table}" "${WINDOWS_STAGING_DIR}/resources/pdf-tables/${pdf_table}"
-                       COMMAND ${CMAKE_COMMAND} -E copy "${PDF_TABLE_SRC_DIR}/${pdf_table}" "${DEB_STAGING_DIR}/usr/share/ReadabilityStudio/pdf-tables/${pdf_table}"
-                       COMMAND ${CMAKE_COMMAND} -E copy "${PDF_TABLE_SRC_DIR}/${pdf_table}" "${RPM_STAGING_DIR}/usr/share/ReadabilityStudio/pdf-tables/${pdf_table}")
+    stage_file(${PROJECT_NAME} "${PDF_TABLE_SRC_DIR}/${pdf_table}" "pdf-tables")
 endforeach()
 
 if(UNIX)
@@ -816,34 +787,25 @@ if(APPLE)
         message(STATUS "App Bundle: ${MACOS_APP_NAME}.app")
 endif()
 
-# Copy application (and resources) to installer folders (if a production build)
-if(${CMAKE_BUILD_TYPE} STREQUAL "Release")
-    if(WIN32)
-        add_custom_command(TARGET ${PROJECT_NAME}
-                           POST_BUILD
-                           COMMAND ${CMAKE_COMMAND} -E echo "Copying binary to installer folder."
-                           COMMAND ${CMAKE_COMMAND} -E copy "$<TARGET_FILE:${PROJECT_NAME}>" "${WINDOWS_STAGING_DIR}/release/")
-    elseif(UNIX AND NOT APPLE)
-        # AppImage packaging
-        add_custom_command(TARGET ${PROJECT_NAME}
-                           POST_BUILD
-                           COMMAND ${CMAKE_COMMAND} -E echo "Copying binary AppImage staging folder."
-                           COMMAND ${CMAKE_COMMAND} -E copy "$<TARGET_FILE:${PROJECT_NAME}>" "${APPIMAGE_STAGING_DIR}/${PROJECT_NAME}")
+# Copy application binary (or macOS bundle) to installer folders (Release builds only).
+# This must stay above the Release block below. Its copy into deb-stage/usr/bin has to run
+# before the RPM step copies deb-stage to rpm-stage.
+stage_binary(${PROJECT_NAME})
+
+# Package metadata for installers (if a production build)
+if(CMAKE_BUILD_TYPE STREQUAL "Release")
+    if(UNIX AND NOT APPLE)
         # DEB packaging
         add_custom_command(TARGET ${PROJECT_NAME}
                        POST_BUILD
                        COMMAND ${CMAKE_COMMAND} -E echo "Staging DEB package files."
                        # Create DEB directory structure
+                       # Binary is staged into usr/bin by stage_binary above
                        COMMAND ${CMAKE_COMMAND} -E make_directory "${DEB_STAGING_DIR}/DEBIAN"
-                       COMMAND ${CMAKE_COMMAND} -E make_directory "${DEB_STAGING_DIR}/usr/bin"
-                       COMMAND ${CMAKE_COMMAND} -E make_directory "${DEB_STAGING_DIR}/usr/share/ReadabilityStudio"
                        COMMAND ${CMAKE_COMMAND} -E make_directory "${DEB_STAGING_DIR}/usr/share/applications"
                        COMMAND ${CMAKE_COMMAND} -E make_directory "${DEB_STAGING_DIR}/usr/share/icons/hicolor/scalable/apps"
                        COMMAND ${CMAKE_COMMAND} -E make_directory "${DEB_STAGING_DIR}/usr/share/metainfo"
                        COMMAND ${CMAKE_COMMAND} -E make_directory "${DEB_STAGING_DIR}/usr/share/doc/readstudio"
-                       # Binary
-                       COMMAND ${CMAKE_COMMAND} -E copy
-                           "$<TARGET_FILE:${PROJECT_NAME}>" "${DEB_STAGING_DIR}/usr/bin/${PROJECT_NAME}"
                        # Control file, changelog, and maintainer scripts (already configured)
                        COMMAND ${CMAKE_COMMAND} -E copy
                            "${CMAKE_CURRENT_SOURCE_DIR}/installers/unix/deb/control" "${DEB_STAGING_DIR}/DEBIAN/"
@@ -869,27 +831,14 @@ if(${CMAKE_BUILD_TYPE} STREQUAL "Release")
                        COMMAND ${CMAKE_COMMAND} -E copy
                            "${CMAKE_CURRENT_SOURCE_DIR}/installers/unix/AppDir/usr/share/metainfo/readstudio.metainfo.xml"
                            "${DEB_STAGING_DIR}/usr/share/metainfo/readstudio.metainfo.xml"
-                       # Resources
-                       # (citations, Lua scripts/API definitions, report themes, translations,
-                       # help manuals, and examples are staged directly into DEB_STAGING_DIR by
-                       # the copy_dir_to_staging/copy_citation_file/copy_translations calls above)
+                       # Resources are staged directly into DEB_STAGING_DIR by the stage_*() calls above
                        COMMAND ${CMAKE_COMMAND} -E copy
-                           "${APPIMAGE_STAGING_DIR}/res.wad" "${DEB_STAGING_DIR}/usr/share/ReadabilityStudio/"
-                       COMMAND ${CMAKE_COMMAND} -E copy
-                           "${APPIMAGE_STAGING_DIR}/words.wad" "${DEB_STAGING_DIR}/usr/share/ReadabilityStudio/"
-                        COMMAND ${CMAKE_COMMAND} -E copy
-                            "${APPIMAGE_STAGING_DIR}/LICENSE" "${DEB_STAGING_DIR}/usr/share/doc/readstudio/")
+                           "${CMAKE_CURRENT_SOURCE_DIR}/LICENSE" "${DEB_STAGING_DIR}/usr/share/doc/readstudio/")
         # RPM packaging (reuse the DEB staging directory, minus the DEBIAN control directory)
         add_custom_command(TARGET ${PROJECT_NAME}
                        POST_BUILD
                        COMMAND ${CMAKE_COMMAND} -E echo "Staging RPM buildroot."
                        COMMAND ${CMAKE_COMMAND} -E copy_directory "${DEB_STAGING_DIR}" "${RPM_STAGING_DIR}"
                        COMMAND ${CMAKE_COMMAND} -E remove_directory "${RPM_STAGING_DIR}/DEBIAN")
-    elseif(APPLE)
-        add_custom_command(TARGET ${PROJECT_NAME}
-                           POST_BUILD
-                           COMMAND ${CMAKE_COMMAND} -E echo "Copying files to DMG staging folder."
-                           # copy the whole .app bundle, not just Contents/MacOS
-                           COMMAND ${CMAKE_COMMAND} -E copy_directory "$<TARGET_BUNDLE_DIR:${PROJECT_NAME}>" "${CMAKE_CURRENT_SOURCE_DIR}/installers/macos/release/$<TARGET_BUNDLE_DIR_NAME:${PROJECT_NAME}>")
     endif()
 endif()

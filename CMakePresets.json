@@ -41,6 +41,10 @@
       "name": "msw_base",
       "description": "Base configuration for MSW",
       "hidden": true,
+      "architecture": {
+        "value": "x64",
+        "strategy": "external"
+      },
       "condition": {
         "type": "equals",
         "lhs": "${hostSystemName}",
@@ -53,8 +57,7 @@
         "release",
         "msw_base"
       ],
-      "displayName": "Visual Studio 2022 Release",
-      "generator": "Visual Studio 17 2022"
+      "displayName": "Visual Studio Release"
     },
     {
       "name": "msw_debug",
@@ -62,8 +65,7 @@
         "debug",
         "msw_base"
       ],
-      "displayName": "Visual Studio 2022 Debug",
-      "generator": "Visual Studio 17 2022"
+      "displayName": "Visual Studio Debug"
     },
     {
       "name": "msw_debug_asan",
@@ -71,8 +73,7 @@
         "debug_with_ASAN",
         "msw_base"
       ],
-      "displayName": "Visual Studio 2022 Debug w/ ASAN",
-      "generator": "Visual Studio 17 2022"
+      "displayName": "Visual Studio Debug w/ ASAN"
     },
     {
       "name": "macos_base",
@@ -137,6 +138,44 @@
       ],
       "displayName": "macOS Make Debug w/ ASAN",
       "generator": "Unix Makefiles"
+    }
+  ],
+  "buildPresets": [
+    {
+      "name": "msw_release",
+      "displayName": "Visual Studio Release",
+      "configurePreset": "msw_release",
+      "configuration": "Release"
+    },
+    {
+      "name": "msw_debug",
+      "displayName": "Visual Studio Debug",
+      "configurePreset": "msw_debug",
+      "configuration": "Debug"
+    },
+    {
+      "name": "msw_debug_asan",
+      "displayName": "Visual Studio Debug w/ ASAN",
+      "configurePreset": "msw_debug_asan",
+      "configuration": "Debug"
+    },
+    {
+      "name": "macos_xcode_release",
+      "displayName": "macOS Xcode Release",
+      "configurePreset": "macos_xcode_release",
+      "configuration": "Release"
+    },
+    {
+      "name": "macos_xcode_debug",
+      "displayName": "macOS Xcode Debug",
+      "configurePreset": "macos_xcode_debug",
+      "configuration": "Debug"
+    },
+    {
+      "name": "macos_xcode_debug_asan",
+      "displayName": "macOS Xcode Debug w/ ASAN",
+      "configurePreset": "macos_xcode_debug_asan",
+      "configuration": "Debug"
     }
   ]
 }
