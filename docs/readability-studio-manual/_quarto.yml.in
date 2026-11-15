@@ -18,7 +18,7 @@ metadata:
   pdf-cover-background-color: "250, 244, 230"
   pdf-logo: "images/non-generated/cover-logo.png"
   authorbio: >-
-    \textsc{${PROGRAM_AUTHOR}} is the Director of Institutional Research at Edison State Community College.
+    \textsc{${PROGRAM_AUTHOR}} is a director of institutional research in higher education.
     He earned a Bachelor of Arts in English from the University of Dayton and has researched readability formulas for more than twenty years.
     Before entering academia, he spent eighteen years working in the statistical software industry, primarily in localization engineering.
   photography-credits: >-

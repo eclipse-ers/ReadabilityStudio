@@ -28,6 +28,21 @@ normalize_msgid <- function(text) {
     stringr::str_remove("^>\\s*")
 }
 
+# Escape text for a quoted PO string
+po_escape <- function(text) {
+  text %>%
+    stringr::str_replace_all('\\\\', '\\\\\\\\') %>%  # escape backslashes
+    stringr::str_replace_all('"', '\\\\\"')           # escape quotes
+}
+
+# Reverse po_escape() (also handles \n and \t from PO editors)
+po_unescape <- function(text) {
+  stringr::str_replace_all(text, "\\\\(.)", function(seqs) {
+    ch <- substring(seqs, 2)
+    dplyr::case_when(ch == "n" ~ "\n", ch == "t" ~ "\t", TRUE ~ ch)
+  })
+}
+
 ########################################
 # 2. Fence Scanner (YAML, code, math…) #
 ########################################
@@ -380,7 +395,7 @@ parse_po <- function(po_path) {
   
   commit <- function() {
     if (!fuzzy && !is.null(msgid) && !is.null(msgstr) && nzchar(msgid)) {
-      entries[[msgid]] <<- msgstr
+      entries[[po_unescape(msgid)]] <<- po_unescape(msgstr)
     }
   }
   
@@ -552,12 +567,7 @@ qmd2po <- function(input,
       ),
       
       # Escape msgid
-      msgid = sprintf(
-        'msgid "%s"',
-        text_clean %>%
-          stringr::str_replace_all('\\\\', '\\\\\\\\') %>%  # escape backslashes
-          stringr::str_replace_all('"', '\\\\\"')           # escape quotes
-      ),
+      msgid = sprintf('msgid "%s"', po_escape(text_clean)),
       
       # Apply existing translation if present
       msgstr = purrr::map_chr(
@@ -567,7 +577,7 @@ qmd2po <- function(input,
           idx <- match(norm_key, existing_norm$norm_key)
           if (has_existing && !is.na(idx)) {
             old <- existing_norm$msgstr[idx]
-            if (!is.na(old) && nzchar(old)) sprintf('msgstr "%s"', old)
+            if (!is.na(old) && nzchar(old)) sprintf('msgstr "%s"', po_escape(old))
             else 'msgstr ""'
           } else {
             'msgstr ""'
@@ -733,15 +743,10 @@ qmd2po_folder <- function(input_dir,
         ""
       ),
       
-      msgid = sprintf(
-        'msgid "%s"',
-        text_clean %>%
-          stringr::str_replace_all('\\\\', '\\\\\\\\') %>%
-          stringr::str_replace_all('"', '\\\\\"')
-      ),
+      msgid = sprintf('msgid "%s"', po_escape(text_clean)),
       msgstr = dplyr::if_else(
         !is.na(msgstr) & nzchar(msgstr),
-        sprintf('msgstr "%s"', msgstr),
+        sprintf('msgstr "%s"', po_escape(msgstr)),
         'msgstr ""'
       )
     ) %>%
