@@ -589,8 +589,8 @@ elseif(MINGW OR MSYS)
     target_compile_options(${PROJECT_NAME} PUBLIC
         -Wall -Wextra -Wpedantic -Wshadow -Werror
         $<$<OR:$<CXX_COMPILER_ID:GNU>,$<CXX_COMPILER_ID:Clang>>:-fstack-protector-strong>
-        $<$<OR:$<CXX_COMPILER_ID:GNU>,$<CXX_COMPILER_ID:Clang>>:-D_FORTIFY_SOURCE=2>
-        $<$<CONFIG:Debug>:-Og -g3 ${SANITIZER_FLAGS} ${SANITIZER_EXTRA_FLAGS}>
+        $<$<AND:$<OR:$<CXX_COMPILER_ID:GNU>,$<CXX_COMPILER_ID:Clang>>,$<NOT:$<CONFIG:Debug>>>:-D_FORTIFY_SOURCE=2>
+        $<$<CONFIG:Debug>:-O0 -g3 ${SANITIZER_FLAGS} ${SANITIZER_EXTRA_FLAGS}>
         $<$<CONFIG:Release>:-O2>)
     target_link_options(${PROJECT_NAME} PUBLIC
         $<$<CONFIG:Debug>:${SANITIZER_LINK_FLAGS}>)
@@ -603,8 +603,8 @@ elseif(APPLE)
     target_compile_options(${PROJECT_NAME} PUBLIC
         -Wall -Wextra -Wpedantic -Wshadow -Werror
         $<$<OR:$<CXX_COMPILER_ID:GNU>,$<CXX_COMPILER_ID:Clang>>:-fstack-protector-strong>
-        $<$<OR:$<CXX_COMPILER_ID:GNU>,$<CXX_COMPILER_ID:Clang>>:-D_FORTIFY_SOURCE=2>
-        $<$<CONFIG:Debug>:-Og -g3 ${SANITIZER_FLAGS} ${SANITIZER_EXTRA_FLAGS}>
+        $<$<AND:$<OR:$<CXX_COMPILER_ID:GNU>,$<CXX_COMPILER_ID:Clang>>,$<NOT:$<CONFIG:Debug>>>:-D_FORTIFY_SOURCE=2>
+        $<$<CONFIG:Debug>:-O0 -g3 ${SANITIZER_FLAGS} ${SANITIZER_EXTRA_FLAGS}>
         $<$<CONFIG:Release>:-O2>)
     target_link_options(${PROJECT_NAME} PUBLIC
         $<$<CONFIG:Debug>:${SANITIZER_LINK_FLAGS}>)
@@ -620,8 +620,8 @@ elseif(UNIX)
     target_compile_options(${PROJECT_NAME} PUBLIC
         -Wall -Wextra -Wpedantic -Wshadow -Werror
         $<$<OR:$<CXX_COMPILER_ID:GNU>,$<CXX_COMPILER_ID:Clang>>:-fstack-protector-strong>
-        $<$<OR:$<CXX_COMPILER_ID:GNU>,$<CXX_COMPILER_ID:Clang>>:-D_FORTIFY_SOURCE=2>
-        $<$<CONFIG:Debug>:-Og -g3 ${SANITIZER_FLAGS} ${SANITIZER_EXTRA_FLAGS}>
+        $<$<AND:$<OR:$<CXX_COMPILER_ID:GNU>,$<CXX_COMPILER_ID:Clang>>,$<NOT:$<CONFIG:Debug>>>:-D_FORTIFY_SOURCE=2>
+        $<$<CONFIG:Debug>:-O0 -g3 ${SANITIZER_FLAGS} ${SANITIZER_EXTRA_FLAGS}>
         $<$<CONFIG:Release>:-O2>)
     target_link_options(${PROJECT_NAME} PUBLIC
         $<$<OR:$<CXX_COMPILER_ID:GNU>,$<CXX_COMPILER_ID:Clang>>:-Wl,-z,relro,-z,now>

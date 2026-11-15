@@ -103,12 +103,12 @@ IF(MSVC)
 #    TARGET_COMPILE_DEFINITIONS(${PROJECT_NAME} PRIVATE __WXOSX__ __UNITTEST
 #        $<$<CONFIG:Debug>:__WXDEBUG__ wxDEBUG_LEVEL=2> $<$<CONFIG:Release>:wxDEBUG_LEVEL=0>)
 #    TARGET_COMPILE_OPTIONS(${PROJECT_NAME} PRIVATE -Wall -Wextra -Wpedantic
-#                           $<$<CONFIG:Debug>:-Og> $<$<CONFIG:Release>:-O2>)
+#                           $<$<CONFIG:Debug>:-O0> $<$<CONFIG:Release>:-O2>)
 ELSEIF(UNIX)
     TARGET_COMPILE_DEFINITIONS(${PROJECT_NAME} PRIVATE __WXGTK__ __UNITTEST
         $<$<CONFIG:Debug>:__WXDEBUG__ wxDEBUG_LEVEL=2> $<$<CONFIG:Release>:wxDEBUG_LEVEL=0>)
     TARGET_COMPILE_OPTIONS(${PROJECT_NAME} PRIVATE -Wall -Wextra -Wpedantic
-                           $<$<CONFIG:Debug>:-Og> $<$<CONFIG:Release>:-O2>)
+                           $<$<CONFIG:Debug>:-O0> $<$<CONFIG:Release>:-O2>)
 ENDIF()
 
 MESSAGE(STATUS "Finding Catch2...")
