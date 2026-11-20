@@ -33,7 +33,7 @@ endif()
 # (you will need to do this on Windows or macOS or if version 3 of Catch2 isn't installed)
 get_filename_component(_fullpath "${_dir}" REALPATH)
 if(EXISTS "${_fullpath}" AND EXISTS "${_fullpath}/../src/Catch2")
-    add_subdirectory(${CMAKE_CURRENT_SOURCE_DIR}/../src/Catch2 ${CMAKE_CURRENT_BINARY_DIR}/Catch2)
+    add_subdirectory(${CMAKE_CURRENT_SOURCE_DIR}/../src/Catch2 ${CMAKE_CURRENT_BINARY_DIR}/Catch2 EXCLUDE_FROM_ALL)
 else()
     # ...otherwise, see if it is installed
     find_package(Catch2 3 REQUIRED)

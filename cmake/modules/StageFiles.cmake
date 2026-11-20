@@ -157,10 +157,10 @@ endfunction()
 #  Recursively copies a folder into the build folder and every resource staging area.
 #
 #  Usage:
-#      stage_directory(<TARGET> <SRC> <DEST_REL>)
+#      stage_directory(<TARGET> <SRC> <DEST_REL> [CLEAN])
 #
 #  Example:
-#      stage_directory(myapp "resources/report-themes" "report-themes")
+#      stage_directory(myapp "resources/report-themes" "report-themes" CLEAN)
 #      stage_directory(myapp "resources/scripting" "")
 #
 #  Arguments:
@@ -168,11 +168,25 @@ endfunction()
 #          Source folder. Relative paths are resolved against ${CMAKE_CURRENT_SOURCE_DIR}.
 #      DEST_REL
 #          Subfolder inside each resource root. Use "" to copy into the resource root.
+#      CLEAN
+#          Deletes each destination folder before copying, so that files removed from SRC
+#          are also removed from the staging areas. Requires a non-empty DEST_REL.
 #
 #  A missing source folder is a configure-time error, unless SRC uses a generator expression.
 # ==========================================================================================
 function(stage_directory TARGET SRC DEST_REL)
     _stage_check_setup(${TARGET})
+
+    cmake_parse_arguments(PARSE_ARGV 3 _ARG "CLEAN" "" "")
+    if(_ARG_UNPARSED_ARGUMENTS)
+        message(FATAL_ERROR
+            "stage_directory(): unknown arguments '${_ARG_UNPARSED_ARGUMENTS}'.")
+    endif()
+    if(_ARG_CLEAN AND DEST_REL STREQUAL "")
+        message(FATAL_ERROR
+            "stage_directory(): CLEAN requires a DEST_REL, or it would delete the resource roots.")
+    endif()
+
     _stage_resolve_source("${SRC}" _SRC _HAS_GENEX)
 
     if(NOT _HAS_GENEX AND NOT IS_DIRECTORY "${_SRC}")
@@ -185,6 +199,9 @@ function(stage_directory TARGET SRC DEST_REL)
     set(_COMMANDS
         COMMAND ${CMAKE_COMMAND} -E echo "Staging '${SRC}' into build and installer folders.")
     foreach(_DIR IN LISTS _DEST_DIRS)
+        if(_ARG_CLEAN)
+            list(APPEND _COMMANDS COMMAND ${CMAKE_COMMAND} -E rm -rf "${_DIR}")
+        endif()
         list(APPEND _COMMANDS
             COMMAND ${CMAKE_COMMAND} -E make_directory "${_DIR}"
             COMMAND ${CMAKE_COMMAND} -E copy_directory "${_SRC}" "${_DIR}")
@@ -259,7 +276,13 @@ endfunction()
 #
 #  Destinations:
 #      Build folder and Windows:  <root>/<LANG>/<file>.mo
-#      AppImage, DEB, and RPM:    <root>/usr/share/locale/<LANG>/LC_MESSAGES/<file>.mo
+#      AppImage:                  <root>/usr/share/locale/<LANG>/LC_MESSAGES/<file>.mo
+#      DEB and RPM:               <root>/usr/share/locale/<LANG>/LC_MESSAGES/<DOMAIN>.mo
+#                                 <root>/usr/share/<APP_DATA_NAME>/locale/<LANG>/LC_MESSAGES/wxstd.mo
+#
+#  wxstd.mo goes into the app's data folder for DEB and RPM, because several packages
+#  installing it into /usr/share/locale would conflict. The application must add
+#  <data dir>/locale as a catalog lookup prefix before loading its locale.
 # ==========================================================================================
 function(stage_translations TARGET LANG)
     _stage_check_setup(${TARGET})
@@ -276,7 +299,8 @@ function(stage_translations TARGET LANG)
         "${_LOCALE_DIR}/${LANG}.po"
         "${_BIN_DIR}/${_DOMAIN}.mo"
         "${_DOMAIN}.mo"
-        "${_DOMAIN}")
+        "${_DOMAIN}"
+        FALSE)
 
     # wxWidgets stock catalog
     set(_WX_SRC_PO "")
@@ -288,7 +312,8 @@ function(stage_translations TARGET LANG)
         "${_WX_SRC_PO}"
         "${_BIN_DIR}/wxstd.mo"
         "wxstd.mo"
-        "wxWidgets")
+        "wxWidgets"
+        TRUE)
 endfunction()
 
 # ==========================================================================================
@@ -319,6 +344,7 @@ function(stage_binary TARGET)
     set(_MKDIR "$<IF:$<CONFIG:Release>,make_directory,true>")
     set(_COPY "$<IF:$<CONFIG:Release>,copy_if_different,true>")
     set(_COPY_DIR "$<IF:$<CONFIG:Release>,copy_directory,true>")
+    set(_REMOVE "$<IF:$<CONFIG:Release>,rm,true>")
 
     set(_COMMANDS "")
 
@@ -334,7 +360,10 @@ function(stage_binary TARGET)
         _stage_get(${TARGET} MACOS_DIR _MACOS_DIR)
         get_target_property(_IS_BUNDLE ${TARGET} MACOSX_BUNDLE)
         if(_MACOS_DIR AND _IS_BUNDLE)
+            # Replace the old bundle, so that removed resources don't linger in it
             list(APPEND _COMMANDS
+                COMMAND ${CMAKE_COMMAND} -E ${_REMOVE} -rf
+                    "${_MACOS_DIR}/$<TARGET_BUNDLE_DIR_NAME:${TARGET}>"
                 COMMAND ${CMAKE_COMMAND} -E ${_MKDIR} "${_MACOS_DIR}"
                 COMMAND ${CMAKE_COMMAND} -E ${_COPY_DIR} "$<TARGET_BUNDLE_DIR:${TARGET}>"
                     "${_MACOS_DIR}/$<TARGET_BUNDLE_DIR_NAME:${TARGET}>")
@@ -444,9 +473,11 @@ function(_stage_resource_dirs TARGET DEST_REL OUT_VAR)
     set(${OUT_VAR} "${_DIRS}" PARENT_SCOPE)
 endfunction()
 
-# All translation folders for a language (build folder and staging areas)
-function(_stage_locale_dirs TARGET LANG OUT_VAR)
+# All translation folders for a language (build folder and staging areas).
+# With PRIVATE, the DEB and RPM folders are under the app's data folder instead of the system one.
+function(_stage_locale_dirs TARGET LANG PRIVATE OUT_VAR)
     _stage_build_resource_dir(${TARGET} _BUILD_DIR)
+    _stage_get(${TARGET} APP_DATA_NAME _APP_DATA_NAME)
     _stage_get(${TARGET} WINDOWS_DIR _WINDOWS_DIR)
     _stage_get(${TARGET} APPIMAGE_DIR _APPIMAGE_DIR)
     _stage_get(${TARGET} DEB_DIR _DEB_DIR)
@@ -456,9 +487,16 @@ function(_stage_locale_dirs TARGET LANG OUT_VAR)
     if(_WINDOWS_DIR)
         list(APPEND _DIRS "${_WINDOWS_DIR}/resources/${LANG}")
     endif()
-    foreach(_ROOT IN ITEMS "${_APPIMAGE_DIR}" "${_DEB_DIR}" "${_RPM_DIR}")
+    if(_APPIMAGE_DIR)
+        list(APPEND _DIRS "${_APPIMAGE_DIR}/usr/share/locale/${LANG}/LC_MESSAGES")
+    endif()
+    set(_PACKAGE_LOCALE_DIR "usr/share/locale")
+    if(PRIVATE)
+        set(_PACKAGE_LOCALE_DIR "usr/share/${_APP_DATA_NAME}/locale")
+    endif()
+    foreach(_ROOT IN ITEMS "${_DEB_DIR}" "${_RPM_DIR}")
         if(_ROOT)
-            list(APPEND _DIRS "${_ROOT}/usr/share/locale/${LANG}/LC_MESSAGES")
+            list(APPEND _DIRS "${_ROOT}/${_PACKAGE_LOCALE_DIR}/${LANG}/LC_MESSAGES")
         endif()
     endforeach()
     set(${OUT_VAR} "${_DIRS}" PARENT_SCOPE)
@@ -478,7 +516,7 @@ function(_stage_copy_file TARGET SRC LABEL DEST_DIRS DEST_NAME)
 endfunction()
 
 # Stages a translation catalog, compiling it from its .po file if there is no prebuilt .mo
-function(_stage_catalog TARGET LANG SRC_MO SRC_PO BIN_MO DEST_NAME LABEL)
+function(_stage_catalog TARGET LANG SRC_MO SRC_PO BIN_MO DEST_NAME LABEL PRIVATE)
     if(EXISTS "${SRC_MO}")
         set(_USE_MO "${SRC_MO}")
     elseif(SRC_PO AND EXISTS "${SRC_PO}" AND GETTEXT_MSGFMT_EXECUTABLE)
@@ -502,7 +540,7 @@ function(_stage_catalog TARGET LANG SRC_MO SRC_PO BIN_MO DEST_NAME LABEL)
         return()
     endif()
 
-    _stage_locale_dirs(${TARGET} ${LANG} _DEST_DIRS)
+    _stage_locale_dirs(${TARGET} ${LANG} ${PRIVATE} _DEST_DIRS)
     _stage_copy_file(${TARGET} "${_USE_MO}" "${LABEL} '${LANG}' translations"
         "${_DEST_DIRS}" "${DEST_NAME}")
 endfunction()

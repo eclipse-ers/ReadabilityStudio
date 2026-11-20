@@ -699,7 +699,8 @@ stage_setup(${PROJECT_NAME}
 # RPM buildroot is copied from the DEB staging folder in the Release block below
 
 # Copy resource and doc folders to staging areas for build and installers
-stage_directory(${PROJECT_NAME} "docs/readability-studio-manual/docs-manual" "readability-studio-manual")
+# Clean the manual folder once here, since the following calls merge into it
+stage_directory(${PROJECT_NAME} "docs/readability-studio-manual/docs-manual" "readability-studio-manual" CLEAN)
 stage_directory(${PROJECT_NAME} "docs/readability-studio-manual/docs-online" "readability-studio-manual/online")
 stage_directory(${PROJECT_NAME} "docs/shortcuts-cheatsheet/docs" "readability-studio-manual")
 stage_directory(${PROJECT_NAME} "docs/readability-test-reference/docs" "readability-studio-manual")
@@ -708,8 +709,8 @@ stage_directory(${PROJECT_NAME} "docs/sysadmin/docs" "readability-studio-manual"
 stage_directory(${PROJECT_NAME} "docs/readability-studio-api/docs" "readability-studio-manual")
 stage_directory(${PROJECT_NAME} "docs/lua-5.4/doc" "readability-studio-manual/lua-5.4/doc")
 stage_directory(${PROJECT_NAME} "resources/scripting" "")
-stage_directory(${PROJECT_NAME} "resources/report-themes" "report-themes")
-stage_directory(${PROJECT_NAME} "examples" "examples")
+stage_directory(${PROJECT_NAME} "resources/report-themes" "report-themes" CLEAN)
+stage_directory(${PROJECT_NAME} "examples" "examples" CLEAN)
 
 # Translations
 stage_translations(${PROJECT_NAME} es)

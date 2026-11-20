@@ -3,6 +3,7 @@
 /tests/bin/
 /tests/.vs/
 /tests/out/
+/tests/build/
 /installers/windows/Output/
 /installers/windows/release/
 /installers/windows/resources
@@ -15,6 +16,7 @@
 /tests/gui-tests/.vs
 /tests/gui-tests/Bin
 /tests/gui-tests/out
+/tests/gui-tests/build
 /project-management/g11n/badges/.stamp
 *.log
 /Catch2
