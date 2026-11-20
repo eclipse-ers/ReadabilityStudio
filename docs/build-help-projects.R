@@ -95,6 +95,7 @@ clearFolders <- function()
 
   unlink(glue("{docFolder}/release-notes/images"), recursive=T)
   unlink(glue("{docFolder}/release-notes/_extensions"), recursive=T)
+  unlink(glue("{docFolder}/release-notes/fonts"), recursive=T)
 
   unlink(glue("{docFolder}/sysadmin/images"), recursive=T)
   unlink(glue("{docFolder}/sysadmin/latex"), recursive=T)
@@ -225,7 +226,10 @@ if (buildReleaseNotes)
   dir_copy(glue("{docFolder}/readability-studio-manual/_extensions"),
            glue("{docFolder}/release-notes/_extensions"),
            TRUE)
-  
+  dir_copy(glue("{docFolder}/readability-studio-manual/fonts"),
+           glue("{docFolder}/release-notes/fonts"),
+           TRUE)
+
   quarto::quarto_render(output_format="pdf", as_job=F)
   # create a thumbnail for the website
   thumbNail <- image_convert(image_read_pdf(glue("{docFolder}/release-notes/docs/release-notes.pdf"), 1),
