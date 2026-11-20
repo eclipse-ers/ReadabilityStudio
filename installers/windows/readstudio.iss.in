@@ -72,7 +72,6 @@ Name: Custom; Description: {cm:Custom}; Flags: iscustom
 Type: filesandordirs ; Name:"{commonprograms}\${readstudio_DESCRIPTION}"
 
 [UninstallDelete]
-Type: files; Name: {app}\rs.xml
 Name: {app}\res; Type: dirifempty
 Name: {app}; Type: dirifempty
 
