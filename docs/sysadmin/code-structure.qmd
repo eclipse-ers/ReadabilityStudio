@@ -32,5 +32,5 @@ source('R/appdown.r')
 
 ::: {.notesection data-latex=""}
 Although separate modules, *Wisteria-Dataviz*, *Oleander Stemming Library*, and *TinyExpr++* are all maintained by the author of *{{< var PROGRAM_NAME >}}*.
-These projects can also be contributed to and are available at [https://github.com/Blake-Madden/Wisteria-Dataviz](https://github.com/Blake-Madden/Wisteria-Dataviz), [https://github.com/Blake-Madden/OleanderStemmingLibrary](https://github.com/Blake-Madden/OleanderStemmingLibrary), and [https://github.com/Blake-Madden/tinyexpr-plusplus](https://github.com/Blake-Madden/tinyexpr-plusplus), respectively.
+These projects can also be contributed to and are available at [https://github.com/eclipse-wisteria-dataviz/Wisteria-Dataviz](https://github.com/eclipse-wisteria-dataviz/Wisteria-Dataviz), [https://github.com/Blake-Madden/OleanderStemmingLibrary](https://github.com/Blake-Madden/OleanderStemmingLibrary), and [https://github.com/Blake-Madden/tinyexpr-plusplus](https://github.com/Blake-Madden/tinyexpr-plusplus), respectively.
 :::
