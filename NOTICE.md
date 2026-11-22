@@ -111,7 +111,7 @@ https://github.com/eclipse-ers/ReadabilityStudio
 
 ### Wisteria-Dataviz
 
-* License: BSD 3-Clause "New" or "Revised" License
+* License: Apache License, Version 2.0
 
 ### FindR.cmake
 
