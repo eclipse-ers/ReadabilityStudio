@@ -687,7 +687,7 @@ set(RPM_STAGING_DIR "${CMAKE_CURRENT_SOURCE_DIR}/installers/unix/rpm-stage")
 set(WINDOWS_STAGING_DIR "${CMAKE_CURRENT_SOURCE_DIR}/installers/windows")
 set(MACOS_STAGING_DIR "${CMAKE_CURRENT_SOURCE_DIR}/installers/macos/release")
 
-include(cmake/modules/StageFiles.cmake)
+include(src/Wisteria-Dataviz/cmake/StageFiles.cmake)
 
 stage_setup(${PROJECT_NAME}
     APP_DATA_NAME      "ReadabilityStudio"

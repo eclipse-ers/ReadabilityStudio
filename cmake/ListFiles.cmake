@@ -16,7 +16,7 @@ win_loss_sparkline[.]cpp|multi_series_lineplot[.]cpp|likertchart[.]cpp|\
 pivot[.]cpp|kmlreader[.]cpp|geojsonreader[.]cpp|geojsonreader[.]cpp|geofeature[.]cpp|geodataset[.]cpp|geofeature[.]cpp|\
 funnelchart[.]cpp|duboisspiralchart[.]cpp|choroplethmap[.]cpp|wilmarth_bridge_plot[.]cpp|bulletchart[.]cpp|\
 objectgallery[.]cpp|waterfallchart[.]cpp|nightingale_rose_chart[.]cpp|racetrackchart[.]cpp|pictograph[.]cpp|\
-duelingpiechart[.]cpp|ishikawadiagram[.]cpp|runchart[.]cpp|spcchart[.]cpp|dataguidectrl[.]cpp|\
+duelingpiechart[.]cpp|ishikawadiagram[.]cpp|runchart[.]cpp|spcchart[.]cpp|kpicard[.]cpp|dataguidectrl[.]cpp|\
 pivot[.]cpp|join_inner[.]cpp|join_left[.]cpp|optionsdlg[.]cpp|xrc_menu_strings[.]cpp)")
 
 # these files get compiled into larger ones that are included with the distribution instead

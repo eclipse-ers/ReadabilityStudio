@@ -162,6 +162,7 @@ SET(APP_SRC_FILES
     src/Wisteria-Dataviz/src/ui/controls/searchpanel.cpp
     src/Wisteria-Dataviz/src/ui/controls/sidebar.cpp
     src/Wisteria-Dataviz/src/ui/controls/sidebarbook.cpp
+    src/Wisteria-Dataviz/src/ui/controls/tellmectrl.cpp
     src/Wisteria-Dataviz/src/ui/controls/thumbnail.cpp
     src/Wisteria-Dataviz/src/ui/dialogs/aboutdlg.cpp
     src/Wisteria-Dataviz/src/ui/dialogs/archivedlg.cpp
@@ -188,6 +189,7 @@ SET(APP_SRC_FILES
     src/Wisteria-Dataviz/src/ui/dialogs/svgexportdlg.cpp
     src/Wisteria-Dataviz/src/ui/dialogs/warningmessagesdlg.cpp
     src/Wisteria-Dataviz/src/ui/mainframe.cpp
+    src/Wisteria-Dataviz/src/ui/tellmeregistry.cpp
     src/Wisteria-Dataviz/src/util/downloadfile.cpp
     src/Wisteria-Dataviz/src/util/fileutil.cpp
     src/Wisteria-Dataviz/src/util/formulaformat.cpp
