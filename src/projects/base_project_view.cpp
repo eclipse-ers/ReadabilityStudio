@@ -1211,10 +1211,9 @@ bool BaseProjectView::OnCreate(wxDocument* doc, [[maybe_unused]] long flags)
 
     auto* mainSizer = new wxBoxSizer(wxVERTICAL);
 
-    auto* quickAccessToolbarSizer = new wxBoxSizer(wxHORIZONTAL);
     // quick access toolbar
     m_quickToolbar = new wxAuiToolBar(m_panel, wxID_ANY);
-    quickAccessToolbarSizer->Add(GetQuickToolbar(), wxSizerFlags{ 1 }.Expand());
+    mainSizer->Add(GetQuickToolbar(), wxSizerFlags{}.Expand());
     // save
     GetQuickToolbar()->AddTool(wxID_SAVE, _(L"Save the project"),
                                wxArtProvider::GetBitmapBundle(wxART_FILE_SAVE, wxART_BUTTON));
@@ -1225,10 +1224,6 @@ bool BaseProjectView::OnCreate(wxDocument* doc, [[maybe_unused]] long flags)
     GetQuickToolbar()->AddTool(wxID_PRINT, _(L"Print the selected window"),
                                wxArtProvider::GetBitmapBundle(wxART_PRINT, wxART_BUTTON));
     GetQuickToolbar()->Realize();
-
-    m_searchCtrl = new Wisteria::UI::SearchPanel(m_panel, wxID_ANY);
-    quickAccessToolbarSizer->Add(GetSearchPanel());
-    mainSizer->Add(quickAccessToolbarSizer, wxSizerFlags{}.Expand());
 
     m_ribbon = wxGetApp().CreateRibbon(m_panel, doc);
     mainSizer->Add(m_ribbon, wxSizerFlags{}.Expand());
@@ -1261,6 +1256,11 @@ bool BaseProjectView::OnCreate(wxDocument* doc, [[maybe_unused]] long flags)
     m_workSpaceSizer->Add(m_splitter, wxSizerFlags{ 1 }.Expand());
 
     mainSizer->Add(m_workSpaceSizer, wxSizerFlags{ 1 }.Expand());
+
+    // search bar along the bottom, hidden until the user requests it (Ctrl+F)
+    m_searchCtrl = new Wisteria::UI::SearchPanel(m_panel, wxID_ANY, true);
+    GetSearchPanel()->Hide();
+    mainSizer->Add(GetSearchPanel(), wxSizerFlags{}.Expand().Border(wxLEFT));
 
     m_panel->SetSizer(mainSizer);
 

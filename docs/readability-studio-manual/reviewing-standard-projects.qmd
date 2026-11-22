@@ -329,7 +329,7 @@ The same type of review can also be performed with the **6+ Characters** list by
 To help find the most difficult words for the New Dale-Chall list, select the **Dale-Chall (Unfamiliar)** subitem and sort the **Frequency** column.
 The most frequently occurring words are the ones that should be replaced with more familiar synonyms that most readers would recognize.
 
-To find a specific word in a list, type the word into the **Search** bar at the top of the program and hit the `r keys("Enter")` (`r os_logo('windows')`, `r os_logo('linux')`) or `r keys("\\enter")` (`r os_logo('apple')`) button on your keyboard.
+To find a specific word in a list, press `r keys(c('Ctrl','F'))` (`r os_logo('windows')`, `r os_logo('linux')`) or `r keys(c('\\cmd','F'))` (`r os_logo('apple')`) to show the **Search** bar at the bottom of the program, type the word into it, and hit the`r keys("Enter")` (`r os_logo('windows')`, `r os_logo('linux')`) or `r keys("\\enter")` (`r os_logo('apple')`) button on your keyboard.
 You can also select the list and begin typing the word.
 If the word is in the list, then the selection will move to it.
 

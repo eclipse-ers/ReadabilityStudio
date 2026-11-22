@@ -56,9 +56,8 @@
 #include "../graphs/frygraph.h"
 #include "../ui/dialogs/edit_text_dlg.h"
 #include "base_project_view.h"
-
-class WXDLLIMPEXP_FWD_WEBVIEW wxWebView;
-class WXDLLIMPEXP_FWD_WEBVIEW wxWebViewEvent;
+#include <wx/weakref.h>
+#include <wx/webview.h>
 
 /// @brief The results window interface for a standard project.
 class ProjectView final : public BaseProjectView
@@ -299,6 +298,9 @@ class ProjectView final : public BaseProjectView
     std::shared_ptr<Wisteria::UI::ListCtrlExDataProvider> m_statsListData{ nullptr };
 
     EditTextDlg* m_embeddedTextEditor{ nullptr };
+
+    // last report that was searched, which may still have a highlighted match
+    wxWeakRef<wxWebView> m_lastSearchedReport;
 
     wxDECLARE_DYNAMIC_CLASS(ProjectView);
     };

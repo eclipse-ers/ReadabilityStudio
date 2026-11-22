@@ -1824,7 +1824,17 @@ void ProjectView::OnMenuCommand(wxCommandEvent& event)
 //---------------------------------------------------
 void ProjectView::OnFind(wxFindDialogEvent& event)
     {
-    if (GetActiveProjectWindow() == nullptr)
+    const bool isClosing{ event.GetEventType() == wxEVT_COMMAND_FIND_CLOSE };
+    // clear the last searched report's highlighted match if the search bar is closing
+    // or if a different window is being searched now
+    if (m_lastSearchedReport &&
+        (isClosing || m_lastSearchedReport.get() != GetActiveProjectWindow()))
+        {
+        m_lastSearchedReport->Find(wxString{});
+        m_lastSearchedReport.Release();
+        }
+
+    if (isClosing || GetActiveProjectWindow() == nullptr)
         {
         return;
         }
@@ -1832,11 +1842,7 @@ void ProjectView::OnFind(wxFindDialogEvent& event)
     if (GetActiveProjectWindow()->IsKindOf(wxCLASSINFO(wxWebView)))
         {
         auto* webview = dynamic_cast<wxWebView*>(GetActiveProjectWindow());
-        if (event.GetEventType() == wxEVT_COMMAND_FIND_CLOSE)
-            {
-            webview->Find(wxString{});
-            return;
-            }
+        m_lastSearchedReport = webview;
         int webFlags = wxWEBVIEW_FIND_WRAP | wxWEBVIEW_FIND_HIGHLIGHT_RESULT;
         const int frFlags = event.GetFlags();
         if ((frFlags & wxFR_MATCHCASE) != 0)
@@ -1858,10 +1864,6 @@ void ProjectView::OnFind(wxFindDialogEvent& event)
         }
     else
         {
-        if (event.GetEventType() == wxEVT_COMMAND_FIND_CLOSE)
-            {
-            return;
-            }
         const ParentEventBlocker blocker(GetActiveProjectWindow());
         GetActiveProjectWindow()->ProcessWindowEvent(event);
         }
