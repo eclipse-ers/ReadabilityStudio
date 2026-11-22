@@ -111,6 +111,7 @@ SET(APP_SRC_FILES
     src/Wisteria-Dataviz/src/graphs/heatmap.cpp
     src/Wisteria-Dataviz/src/graphs/histogram.cpp
     src/Wisteria-Dataviz/src/graphs/inflesz.cpp
+    src/Wisteria-Dataviz/src/graphs/kpicard.cpp
     src/Wisteria-Dataviz/src/graphs/lineplot.cpp
     src/Wisteria-Dataviz/src/graphs/lixgauge.cpp
     src/Wisteria-Dataviz/src/graphs/lixgaugegerman.cpp
