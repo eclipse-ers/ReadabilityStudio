@@ -1,0 +1,20 @@
+::: {.minipage data-latex="{\textwidth}"}
+### `Wait` {-}
+
+Pauses the script for the specified number of milliseconds.
+
+#### Syntax {-}
+
+``` {.lua}
+Wait(number milliseconds)
+```
+
+
+#### Parameters {-}
+
+**Parameter** | **Description**
+| :-- | :-- |
+| `number` milliseconds | The number of milliseconds to pause the program. |
+
+
+:::

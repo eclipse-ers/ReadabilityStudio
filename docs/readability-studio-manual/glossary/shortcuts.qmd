@@ -128,8 +128,9 @@ Copy first column of selection          `r keys(c('Ctrl','Shift','C'))` (`r os_l
 
 &nbsp;                                  &nbsp;
 
-Copy column from selection<br>\linebreak     `r keys(c('Ctrl','Numpad [1–9]'))` (`r os_logo('windows')`, `r os_logo('linux')`) or<br>\linebreak
-(column corresponds to the number)           `r keys(c('\\cmd','Numpad [1–9]'))` (`r os_logo('apple')`)
+Copy column from selection              `r keys(c('Ctrl','Numpad [1–9]'))` (`r os_logo('windows')`, `r os_logo('linux')`) or<br>\linebreak
+<br>\linebreak (column corresponds      `r keys(c('\\cmd','Numpad [1–9]'))` (`r os_logo('apple')`)
+to the number)
 
 &nbsp;                                  &nbsp;
 
@@ -206,9 +207,10 @@ Save the script                         `r keys(c('Ctrl','Shift','S'))` (`r os_l
 &nbsp;                                  &nbsp;
 
 Run selection<br>\linebreak             `r keys('F5')`
-(or full script if no selection);<br>\linebreak
-also continues execution when
-paused at a breakpoint
+(or full script if no selection);
+<br>\linebreak also continues
+execution when paused at a
+breakpoint
 
 &nbsp;                                  &nbsp;
 
@@ -219,9 +221,15 @@ Stop running                            `r keys(c('Shift','F5'))` (`r os_logo('w
 
 Toggle breakpoint on the                `r keys('F9')`
 current line
+------------------------------------------------------------------------------------------------
+:::
 
-&nbsp;                                  &nbsp;
+::: {.minipage data-latex="{\textwidth}"}
+Table: Script Editor: Editing
 
+------------------------------------------------------------------------------------------------
+To do this                              Press
+--------------------------------------- --------------------------------------------------------
 Cut selected text                       `r keys(c('Ctrl','X'))` (`r os_logo('windows')`, `r os_logo('linux')`) or<br>\linebreak
                                         `r keys(c('\\cmd','X'))` (`r os_logo('apple')`)
 
