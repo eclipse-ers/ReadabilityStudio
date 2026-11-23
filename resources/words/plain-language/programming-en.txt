@@ -89,8 +89,8 @@ guard band; guard bands; guard band's	Reserved, space, regions	A gap between the
 GUI; GUIs; GUI's	Graphical, User, Interface	Graphical User Interface. A visual interface for interacting with software.
 HCF	Halt, Catch, Fire	Halt and Catch Fire. A literal CPU instruction that stops the processor. `HLT` on x86 halts it until an interrupt. In practice, people use it to mean “the system is completely stuck” or “intentionally crash.”
 header guard; header guards; header guard's	Prevents, double-inclusion	Implemented with an `#ifndef` / `#define` / `#endif` block. `#pragma once` is the non-standard (but widely supported) alternative.
-heap; heaps; heap's	Dynamically, allocated, memory	`new`, `malloc`, `operator new` allocate here; you manage the lifetime.
 heap corruption	Damage, heap, metadata	A buffer overflow overwrites the allocator’s bookkeeping (size fields, free lists, etc.). May not crash until much later. Hard to debug.
+heap; heaps; heap's	Dynamically, allocated, memory	`new`, `malloc`, `operator new` allocate here; you manage the lifetime.
 Heisenbug; Heisenbugs; Heisenbug's	Bug, changes, debugged	Observing it changes it. Usually caused by timing changes, added instrumentation, or shifted memory layout.
 hot path; hot paths; hot path's	Frequently, executing, code	The 20% of code that runs 80% of the time. Optimize this first. The profiler tells you where it is. Everything else is cold code.
 HTTP	Hypertext, Transfer, Protocol	Hypertext Transfer Protocol. The protocol commonly used to transfer requests and responses between web clients and servers.
@@ -184,8 +184,8 @@ ROM	Read-Only, Memory	Read-Only Memory. Memory traditionally used for data that 
 ROT	Running, Object, Table	Running Object Table. Maps monikers to running object pointers. Ask for a moniker and, if the object’s already running, you get the existing one instead of a duplicate. `GetRunningObjectTable` to access it.
 RTTI	Run-Time, Type, Information	Run-Time Type Information. Stores type info for `dynamic_cast` and `typeid`.
 rubber duck debugging	Explaining, code, aloud	Explaining your code out loud forces you to slow down and actually read it. You'll usually find the bug mid-sentence.
-rvalue; rvalues; rvalue's	Expression, no, identity	Often a temporary destroyed at the end of the statement. For example, `42` is an rvalue. Move semantics work on rvalues.
 rvalue reference; rvalue references; rvalue reference's	Reference, binds, rvalues	Written `T&&`. Enables move semantics. Used to “steal” resources from temporaries without copying.
+rvalue; rvalues; rvalue's	Expression, no, identity	Often a temporary destroyed at the end of the statement. For example, `42` is an rvalue. Move semantics work on rvalues.
 RVO	Return, Value, Optimization	Return Value Optimization. A compiler trick that eliminates the copy when returning a temporary object directly. “Copy elision” in standard terms.
 sampling profiler; sampling profilers; sampling profiler's	Periodically, snapshots, stack	Takes a stack trace every few milliseconds. Low overhead, good enough for most cases. Shows which functions are on the stack most often.
 SBO	Small, Buffer, Optimization	Small Buffer Optimization. Storing small objects inline (on the stack) instead of heap-allocating them. Common in `std::string` and `std::function`.
@@ -210,13 +210,13 @@ SSH	Secure, Shell	Secure Shell. A secure protocol commonly used to remotely acce
 SSL	Secure, Sockets, Layer	Secure Sockets Layer. The predecessor to TLS. Modern systems use TLS, although “SSL” is still commonly used as a generic term.
 SSO	Single, Sign-On	Single Sign-On. A system where logging in once provides access to multiple applications or services.
 STA	Single-Threaded, Apartment	Single-Threaded Apartment. Each STA apartment has exactly one thread. Calls from other threads are marshaled onto it.
-stack; stacks; stack's	Local, variables, frames	Automatically managed objects created on entering scope, destroyed on leaving.
 stack canary; stack canaries; stack canary's	Random, guarding, return, address	The compiler inserts a secret value near the return address and checks it before returning. If overwritten, the program aborts.
 stack dump; stack dumps; stack dump's	Snapshot, stack	Raw memory dump of the stack — local variables, return addresses, saved registers.
 stack overflow; stack overflows; stack overflow's	Recursion, exhausts, stack	Infinite recursion or very deep recursion. The stack pointer goes past the guard page and crashes. Not the same as a buffer overflow on the stack.
 stack smash; stack smashes; stack smash's	Overwriting, return, address	A function writes past a local buffer and clobbers the saved return address. When the function returns, it jumps to the attacker’s address (or just crashes).
 stack trace; stack traces; stack trace's	Calls, leading, current	Every function still on the stack, from the current one back to `main()`.
 stack walk; stack walks; stack walk's	Walking, call, stack	Walking stack frames to build a stack trace at runtime. Used by profilers, crash reporters, and logging.
+stack; stacks; stack's	Local, variables, frames	Automatically managed objects created on entering scope, destroyed on leaving.
 static storage	Exists, entire, program	Global variables and `static` locals. Created before `main()`, destroyed after. One copy, shared. Can cause SIOF if they depend on each other across TUs.
 STL	Standard, Template, Library	Standard Template Library. The C++ library of containers, algorithms, iterators, and related utilities.
 stripped binary; stripped binaries; stripped binary's	Debug, symbols, removed	Smaller file size, no source-level debugging. Production binaries are usually stripped. You need the matching PDB/DWARF file to debug a stripped binary.
@@ -236,6 +236,7 @@ TTL	Time, Live	Time To Live. A value indicating how long information should be c
 TU; TUs	Translation, Unit	Translation Unit. A single source file after preprocessing; what the compiler actually sees. Includes all the headers that were `#include`d.
 TUI	Text, User, Interface	Text User Interface. A text-based graphical-style interface using terminal characters for menus, panels, and controls.
 type erasure	Hiding, concrete, type	Techniques like `std::function`, `std::any`, or virtual dispatch that store “some type” without exposing it. The consumer only sees the interface, not the concrete type.
+UAF; UAFs	Use, after, free	Use after free. Accessing memory after being freed. The freed memory might be reused by something else. You're reading garbage or someone else’s data. Common vulnerability in security exploits.
 UB	Undefined, Behavior	Undefined Behavior. Anything the language standard doesn't define. The compiler can do whatever it wants.
 UBSan	UndefinedBehaviorSanitizer	UndefinedBehaviorSanitizer. A runtime checker for undefined behavior. Catches integer overflow, null pointer dereference, misaligned access, and more. Low overhead. Great for catching UB that compilers silently exploit.
 UDP	User, Datagram, Protocol	User Datagram Protocol. A network protocol that sends packets without guaranteeing delivery or ordering, often used where speed matters more than reliability.
@@ -244,7 +245,6 @@ universal reference; universal references; universal reference's	Forwarding, ref
 unreachable code	Statement, never, execute	Code that can never be executed because program flow can’t reach it.
 URI; URIs; URI's	Uniform, Resource, Identifier	Uniform Resource Identifier. A string used to identify a resource.
 URL; URLs; URL's	Uniform, Resource, Locator	Uniform Resource Locator. A type of URI that identifies a resource and provides information about where it can be accessed.
-UAF; UAFs	Use, after, free	Use after free. Accessing memory after being freed. The freed memory might be reused by something else. You're reading garbage or someone else’s data. Common vulnerability in security exploits.
 UX	User, Experience	User Experience. The overall experience a person has when using a product, including usability, clarity, efficiency, and satisfaction.
 value category; value categories; value category's	Expression, lvalue, rvalue	A fundamental classification of every expression. Determines which overloads are called, which constructors are used, and whether you can move from it.
 variadic templates; variadic template	Templates, accepting, number	Templates accepting a variable number of parameters.

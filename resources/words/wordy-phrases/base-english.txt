@@ -2574,6 +2574,24 @@ blew your own horn	boasted, bragged	2
 blew your stack	exploded in anger	2		
 blindsighted	blindsided	3		
 blindy	blindly	3		
+blink her eyes	blink	1		
+blink his eyes	blink	1		
+blink my eyes	blink	1		
+blink our eyes	blink	1		
+blink their eyes	blink	1		
+blink your eyes	blink	1		
+blinked her eyes	blinked	1		
+blinked his eyes	blinked	1		
+blinked my eyes	blinked	1		
+blinked our eyes	blinked	1		
+blinked their eyes	blinked	1		
+blinked your eyes	blinked	1		
+blinking her eyes	blinking	1		
+blinking his eyes	blinking	1		
+blinking my eyes	blinking	1		
+blinking our eyes	blinking	1		
+blinking their eyes	blinking	1		
+blinking your eyes	blinking	1		
 block out	block	0		
 bloks	blocks	3		
 blood is thicker than water	family is more important/reliable than friends	2		
@@ -2940,6 +2958,7 @@ can effect	can affect	3
 can goods	canned goods	3		
 can here	can hear	3		
 can not	cannot, can't (unless putting emphasis on the word 'not')	3		only
+can than be	can then be	3		
 can't hit the broadside of a barn	has poor aim/marksmanship	2		
 can't hold a candle to	can't compare to	2		
 can't not	can't, can (if double negative was intended)	3		
@@ -6374,6 +6393,7 @@ epsiode	episode	3
 eqivalent	equivalent	3		
 equable	even	0		
 equably	evenly	0		
+equal or greater than	equal to or greater than	3		
 equally as	equally	1		
 equatabilities	equabilities	3		
 equatability	equability	3		
@@ -10892,6 +10912,14 @@ muncipalities	municipalities	3
 muncipality	municipality	3		
 municipality	city	0		
 munnicipality	municipality	3		
+murmur quietly	murmur	1		
+murmur softly	murmur	1		
+murmured quietly	murmured	1		
+murmured softly	murmured	1		
+murmuring quietly	murmuring	1		
+murmuring softly	murmuring	1		
+murmurs quietly	murmurs	1		
+murmurs softly	murmurs	1		
 murphy's law	what can go wrong will go wrong	2		
 muscial	musical	3		
 muscician	musician	3		
@@ -11114,6 +11142,33 @@ no thing	nothing	3
 no where	nowhere	3		
 Noble Prize	Nobel Prize	3		
 Noble Prizes	Nobel Prizes	3		
+nod her head	nod	1		
+nod his head	nod	1		
+nod my head	nod	1		
+nod our heads	nod	1		
+nod their head	nod	1		
+nod their heads	nod	1		
+nod your head	nod	1		
+nod your heads	nod	1		
+nodded her head	nodded	1		
+nodded his head	nodded	1		
+nodded my head	nodded	1		
+nodded our heads	nodded	1		
+nodded their head	nodded	1		
+nodded their heads	nodded	1		
+nodded your head	nodded	1		
+nodded your heads	nodded	1		
+nodding her head	nodding	1		
+nodding his head	nodding	1		
+nodding my head	nodding	1		
+nodding our heads	nodding	1		
+nodding their head	nodding	1		
+nodding their heads	nodding	1		
+nodding your head	nodding	1		
+nodding your heads	nodding	1		
+nods her head	nods	1		
+nods his head	nods	1		
+nods their head	nods	1		
 nomally	normally	3		
 nomial	nominal	3		
 non-composities	non-composites	3		
@@ -14551,6 +14606,10 @@ scrape the bottom of the barrel	get desperate, take whatever is left	2
 scraped the bottom of the barrel	got desperate, took whatever was left	2		
 scrapes the bottom of the barrel	gets desperate, takes whatever is left	2		
 scraping the bottom of the barrel	getting desperate, taking whatever is left	2		
+scream loudly	scream	1		
+screamed loudly	screamed	1		
+screaming loudly	screaming	1		
+screams loudly	screams	1		
 screeenshot	screenshot	3		
 screeenshot's	screenshot's	3		
 screeenshots	screenshots	3		
@@ -14854,9 +14913,34 @@ shouldn't recommended	shouldn't recommend	3
 shouldnt	shouldn't	3		
 shoule	should	3		
 shouln't	shouldn't	3		
+shout loudly	shout	1		
+shouted loudly	shouted	1		
+shouting loudly	shouting	1		
+shouts loudly	shouts	1		
 shreak	shriek	3		
 shriniking	shrinking	3		
 shrinked	shrunk	3		
+shrug her shoulders	shrug	1		
+shrug his shoulders	shrug	1		
+shrug my shoulders	shrug	1		
+shrug our shoulders	shrug	1		
+shrug their shoulders	shrug	1		
+shrug your shoulders	shrug	1		
+shrugged her shoulders	shrugged	1		
+shrugged his shoulders	shrugged	1		
+shrugged my shoulders	shrugged	1		
+shrugged our shoulders	shrugged	1		
+shrugged their shoulders	shrugged	1		
+shrugged your shoulders	shrugged	1		
+shrugging her shoulders	shrugging	1		
+shrugging his shoulders	shrugging	1		
+shrugging my shoulders	shrugging	1		
+shrugging our shoulders	shrugging	1		
+shrugging their shoulders	shrugging	1		
+shrugging your shoulders	shrugging	1		
+shrugs her shoulders	shrugs	1		
+shrugs his shoulders	shrugs	1		
+shrugs their shoulders	shrugs	1		
 shuld	should	3		
 shutsdown	shuts down	3		
 shwon	shown	3		
@@ -15201,6 +15285,24 @@ spurios	spurious	3
 sqaure	square	3		
 square deal	fair deal	2		
 squiming	squirming	3		
+squint her eyes	squint	1		
+squint his eyes	squint	1		
+squint my eyes	squint	1		
+squint our eyes	squint	1		
+squint their eyes	squint	1		
+squint your eyes	squint	1		
+squinted her eyes	squinted	1		
+squinted his eyes	squinted	1		
+squinted my eyes	squinted	1		
+squinted our eyes	squinted	1		
+squinted their eyes	squinted	1		
+squinted your eyes	squinted	1		
+squinting her eyes	squinting	1		
+squinting his eyes	squinting	1		
+squinting my eyes	squinting	1		
+squinting our eyes	squinting	1		
+squinting their eyes	squinting	1		
+squinting your eyes	squinting	1		
 sreates	creates	3		
 srubbing	scrubbing	3		
 stablility	stability	3		
@@ -17592,6 +17694,14 @@ whihc	which	3
 whilst	while	0		
 whip cream	whipped cream	3		
 whish	wish	3		
+whisper quietly	whisper	1		
+whisper softly	whisper	1		
+whispered quietly	whispered	1		
+whispered softly	whispered	1		
+whispering quietly	whispering	1		
+whispering softly	whispering	1		
+whispers quietly	whispers	1		
+whispers softly	whispers	1		
 whith	with	3		
 whithout	without	3		
 whitspace	whitespace	3		
@@ -17634,6 +17744,33 @@ wing it	improvise	2
 winged it	improvised	2		
 winging it	improvising	2		
 wings it	improvises	2		
+wink her eye	wink	1		
+wink his eye	wink	1		
+wink my eye	wink	1		
+wink our eyes	wink	1		
+wink their eye	wink	1		
+wink their eyes	wink	1		
+wink your eye	wink	1		
+wink your eyes	wink	1		
+winked her eye	winked	1		
+winked his eye	winked	1		
+winked my eye	winked	1		
+winked our eyes	winked	1		
+winked their eye	winked	1		
+winked their eyes	winked	1		
+winked your eye	winked	1		
+winked your eyes	winked	1		
+winking her eye	winking	1		
+winking his eye	winking	1		
+winking my eye	winking	1		
+winking our eyes	winking	1		
+winking their eye	winking	1		
+winking their eyes	winking	1		
+winking your eye	winking	1		
+winking your eyes	winking	1		
+winks her eye	winks	1		
+winks his eye	winks	1		
+winks their eye	winks	1		
 winning hands down	winning easily	2		
 wins hands down	wins easily	2		
 winter season	winter	1		
@@ -17762,9 +17899,13 @@ yeilded	yielded	3
 yeilding	yielding	3		
 yeilds	yields	3		
 yell and scream	yell, scream	0		
+yell loudly	yell	1		
 yelled and screamed	yelled, screamed	0		
+yelled loudly	yelled	1		
 yelling and screaming	yelling, screaming	0		
+yelling loudly	yelling	1		
 yells and screams	yells, screams	0		
+yells loudly	yells	1		
 yera	year	3		
 yeras	years	3		
 yersa	years	3		
