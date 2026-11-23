@@ -33,7 +33,7 @@ Amstad offered these interpretations for scoring:
 ```{r, echo=F}
 kableExtra::kbl(read_delim("data/AmstadConversionTable.txt", "\t", escape_double=F, trim_ws=T),
                 booktabs=T, centering=T, linesep="",
-                caption="Amstad Conversion Table",
+                caption="Amstad Conversion Table", label=NA,
                 align='rll', escape=F) %>%
   kableExtra::kable_classic(full_width=F)
 ```

@@ -32,7 +32,7 @@ Then, find the index value in the following chart to acquire the final readabili
 ```{r, echo=F}
 kableExtra::kbl(read_delim("data/WheelerSmithBV.txt", "\t", escape_double=F, trim_ws=T),
                 booktabs=T, centering=T, linesep="",
-                caption="Wheeler-Smith (Bamberger-Vanecek) Conversion Table",
+                caption="Wheeler-Smith (Bamberger-Vanecek) Conversion Table", label=NA,
                 align='lr', escape=F)
 ```
 

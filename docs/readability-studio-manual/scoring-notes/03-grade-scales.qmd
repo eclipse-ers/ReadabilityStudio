@@ -11,7 +11,7 @@ englishKeyStages <- read_tsv("data/EnglandWalesGradeScale.txt", col_names=F)[[1]
 ```{r, echo=F, eval=knitr::is_html_output()}
 usaGradeScale <- split_column_into_table(usaGradeScale, 15, str_glue("Grade Levels{superscript('a,b')}"))
 kableExtra::kbl(usaGradeScale, booktabs=T, centering=T, linesep="",
-                caption="United States of America", align='l', escape=F) %>%
+                caption="United States of America", label=NA, align='l', escape=F) %>%
   kableExtra::kable_classic(full_width=F) %>%
   kableExtra::kable_styling(position = "float_left") %>%
   footnote(alphabet = c(url('www.ed.gov/k-12reforms'), url('www.education.ohio.gov/Topics/Learning-in-Ohio')),
@@ -21,7 +21,7 @@ kableExtra::kbl(usaGradeScale, booktabs=T, centering=T, linesep="",
 ```{r, echo=F, eval=knitr::is_html_output()}
 englishKeyStages <- split_column_into_table(englishKeyStages, 15, str_glue("Key Stages{superscript('a,b')}"))
 kableExtra::kbl(englishKeyStages, booktabs=T, centering=T, linesep="",
-                caption="England and Wales", align='l', escape=F) %>%
+                caption="England and Wales", label=NA, align='l', escape=F) %>%
   kableExtra::kable_classic(full_width=F) %>%
   kableExtra::kable_styling(position = "left") %>%
   footnote(alphabet = c(url('www.curriculum.qca.org.uk/index.aspx'), url('www.old.accac.org.uk/index.php')),
@@ -171,7 +171,7 @@ canadaTable <- tibble(V1 = c(str_glue("K–12+ (Alberta){superscript('a')}"),
   dplyr::rename("Grade Levels " = V2)
 
 kableExtra::kbl(canadaTable, longtable=T, booktabs=T, centering=T, escape=F, linesep="",
-                caption=str_glue("Canadian Provinces {ampersand()} Territories")) %>%
+                caption=str_glue("Canadian Provinces {ampersand()} Territories"), label=NA) %>%
   kableExtra::kable_classic(full_width=F) %>%
   kableExtra::column_spec(1, border_right=T) %>%
   kableExtra::kable_styling(latex_options = c("repeat_header"),

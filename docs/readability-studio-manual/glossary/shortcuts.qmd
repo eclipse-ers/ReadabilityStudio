@@ -225,7 +225,7 @@ current line
 :::
 
 ::: {.minipage data-latex="{\textwidth}"}
-Table: Script Editor: Editing
+Table: Script Editor (*continued...*)
 
 ------------------------------------------------------------------------------------------------
 To do this                              Press

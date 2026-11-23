@@ -26,7 +26,7 @@ To convert the Lix index score to a grade, this test uses the following table:
 kableExtra::kbl(dplyr::as_tibble(read_delim("data/LixGermanLixChildrensLit.txt", "\t", escape_double=F, trim_ws=T)) %>%
                   dplyr::mutate_all(markdown_to_kable_cell),
                 booktabs=T, centering=T, linesep="",
-                caption="Lix (German children's literature) Conversion Table",
+                caption="Lix (German children's literature) Conversion Table", label=NA,
                 align='rl', escape=F)
 ```
 :::
@@ -57,7 +57,7 @@ To convert the Lix index score to a grade, this test uses the following table:
 kableExtra::kbl(dplyr::as_tibble(read_delim("data/LixGermanLixTechLit.txt", "\t", escape_double=F, trim_ws=T)) %>%
                   dplyr::mutate_all(markdown_to_kable_cell),
                 booktabs=T, centering=T, linesep="",
-                caption="Lix (German technical literature) Conversion Table",
+                caption="Lix (German technical literature) Conversion Table", label=NA,
                 align='rl', escape=F)
 ```
 :::
