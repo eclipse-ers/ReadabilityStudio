@@ -126,6 +126,16 @@ clearFolders <- function()
   unlink(glue("{docFolder}/readability-test-reference/german"), recursive=T)
   unlink(glue("{docFolder}/readability-test-reference/index.ptc"))
 
+  # shared files staged from Wisteria
+  unlink(glue("{docFolder}/release-notes/latex"), recursive=T)
+
+  unlink(glue("{docFolder}/readability-studio-manual/latex"), recursive=T)
+  unlink(glue("{docFolder}/readability-studio-manual/fonts"), recursive=T)
+  unlink(glue("{docFolder}/readability-studio-manual/css"), recursive=T)
+  unlink(glue("{docFolder}/readability-studio-manual/_extensions"), recursive=T)
+  unlink(glue("{docFolder}/readability-studio-manual/LegrandOrangeBook.cls"))
+  unlink(glue("{docFolder}/readability-studio-manual/modern-language-association.csl"))
+
   unlink(glue("{docFolder}/readability-studio-manual/_bookdown_files"), recursive=T)
   unlink(glue("{docFolder}/readability-studio-manual/docs-manual/glossary"), recursive=T)
   unlink(glue("{docFolder}/readability-studio-manual/readability-studio-manual.aux"))
@@ -146,6 +156,21 @@ clearFolders <- function()
   }
 
 clearFolders()
+
+# stage the files shared with Wisteria's manual into the main project
+wisteriaDocsFolder <- glue("{scriptFolder}/../src/Wisteria-Dataviz/docs")
+for (sharedFolder in c("latex", "fonts", "css", "_extensions"))
+  {
+  dir_copy(glue("{wisteriaDocsFolder}/wisteria-dataviz-manual/{sharedFolder}"),
+           glue("{docFolder}/readability-studio-manual/{sharedFolder}"),
+           TRUE)
+  }
+for (sharedFile in c("LegrandOrangeBook.cls", "modern-language-association.csl"))
+  {
+  file_copy(glue("{wisteriaDocsFolder}/wisteria-dataviz-manual/{sharedFile}"),
+            glue("{docFolder}/readability-studio-manual/{sharedFile}"),
+            TRUE)
+  }
 
 # copy R script to parent so that single-chapter files can reference it
 dir_copy(glue("{docFolder}/readability-studio-manual/R"),
@@ -208,9 +233,13 @@ if (buildSysAdminManual)
 
 if (buildReleaseNotes)
   {
-  # Note that this book has its own LaTeX files (i.e., does not copy them from readability-studio-manual).
+  # Note that this book has its own LaTeX files (i.e., does not copy them from readability-studio-manual),
+  # which are shared with Wisteria's release notes.
   # This "book" doesn't have any front or back matter, so its preamble TeX file doesn't include that.
   setwd(glue("{docFolder}/release-notes/"))
+  dir_copy(glue("{wisteriaDocsFolder}/release-notes/latex"),
+           glue("{docFolder}/release-notes/latex"),
+           TRUE)
   file_copy(glue("{docFolder}/_variables.yml"),
             glue("{docFolder}/release-notes/_variables.yml"),
             TRUE)

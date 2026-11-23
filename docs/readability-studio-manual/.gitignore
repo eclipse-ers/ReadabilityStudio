@@ -1,1 +1,8 @@
 /.quarto/
+# staged from Wisteria-Dataviz
+/latex/
+/fonts/
+/css/
+/_extensions/
+/LegrandOrangeBook.cls
+/modern-language-association.csl
