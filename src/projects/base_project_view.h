@@ -53,6 +53,7 @@
 #include "../Wisteria-Dataviz/src/ui/controls/listctrlex.h"
 #include "../Wisteria-Dataviz/src/ui/controls/searchpanel.h"
 #include "../Wisteria-Dataviz/src/ui/controls/sidebar.h"
+#include "../Wisteria-Dataviz/src/ui/controls/tellmectrl.h"
 #include "../Wisteria-Dataviz/src/util/formulaformat.h"
 #include "../Wisteria-Dataviz/src/util/idhelpers.h"
 #include "../Wisteria-Dataviz/src/util/parentblocker.h"
@@ -877,6 +878,7 @@ class BaseProjectView : public wxView
     wxRibbonBar* m_ribbon{ nullptr };
     Wisteria::UI::SideBar* m_sideBar{ nullptr };
     wxAuiToolBar* m_quickToolbar{ nullptr };
+    Wisteria::UI::TellMeCtrl* m_tellMeCtrl{ nullptr };
     wxSplitterWindow* m_splitter{ nullptr };
     wxBoxSizer* m_workSpaceSizer{ nullptr };
     // status flags

@@ -55,6 +55,7 @@
 #include "readability_app.h"
 #include <algorithm>
 #include <wx/fontenum.h>
+#include <wx/tokenzr.h>
 
 wxDECLARE_APP(ReadabilityApp);
 
@@ -2265,6 +2266,14 @@ bool ReadabilityAppOptions::LoadOptionsFile(wxString optionsFile,
             readString(filePathsNode, XML_DOWNLOADS_PATH,
                        wxStandardPaths::Get().GetUserDir(wxStandardPaths::Dir_Downloads)));
         }
+    // recently used Tell Me features
+    m_recentTellMeIds.clear();
+    wxStringTokenizer tellMeTokenizer{ readString(configRootNode, XML_TELL_ME_RECENT, wxString{}),
+                                       L"," };
+    while (tellMeTokenizer.HasMoreTokens())
+        {
+        m_recentTellMeIds.push_back(tellMeTokenizer.GetNextToken());
+        }
     // log report settings
     auto* logSettingsNode = configRootNode->FirstChildElement(XML_LOG_SETTINGS.data());
     if (logSettingsNode != nullptr)
@@ -2877,6 +2886,20 @@ bool ReadabilityAppOptions::SaveOptionsFile(const wxString& optionsFile /*= wxSt
     userAgent->SetAttribute(XML_VALUE.data(),
                             wxString(ENCODE({ GetUserAgent().wc_str() }, false)).utf8_str());
     configSection->InsertEndChild(userAgent);
+
+    wxString recentTellMeIds;
+    for (const auto& tellMeId : GetRecentTellMeIds())
+        {
+        if (!recentTellMeIds.empty())
+            {
+            recentTellMeIds += L',';
+            }
+        recentTellMeIds += tellMeId;
+        }
+    auto* tellMeRecent = doc.NewElement(XML_TELL_ME_RECENT.data());
+    tellMeRecent->SetAttribute(XML_VALUE.data(),
+                               wxString(ENCODE({ recentTellMeIds.wc_str() }, false)).utf8_str());
+    configSection->InsertEndChild(tellMeRecent);
 
     auto* downloadReplaceExistingNode = doc.NewElement(XML_DOWNLOAD_REPLACE_EXISTING.data());
     downloadReplaceExistingNode->SetAttribute(

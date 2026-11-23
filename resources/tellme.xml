@@ -1,0 +1,1209 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- Tell Me ("What would you like to do?") entries for project windows.
+     Each item's ID is the XRC ID of a ribbon button, a menu command, a readability test,
+     or a help topic (help="...") opened from the help folder.
+     The name is the item's display name and should start with a verb (e.g., "Add Flesch Reading Ease test").
+     Phrases are optional search synonyms, separated by semicolons.
+     A description is optional text shown under the name (with a larger icon). It is not searched.
+     A button is an optional ribbon button ID that the item follows. The item is disabled
+     when that button is disabled or hidden (e.g., for a command inside a dropdown menu).
+     Don't use a dropdown button's ID as an item ID, because running it would open its menu.
+     List the menu's commands instead, each with the dropdown's ID as its button. -->
+<tellme>
+  <category name="Actions">
+    <!-- project -->
+    <item id="wxID_NEW" icon="ribbon/document.svg"
+          name="Create new project"
+          description="Start a new project"
+          phrases="New project;New document;Analyze a document"/>
+    <item id="wxID_OPEN" icon="ribbon/file-open.svg"
+          name="Open project"
+          description="Open an existing project"
+          phrases="Open a file"/>
+    <item id="ID_DOCUMENT_REFRESH" icon="ribbon/reload.svg"
+          name="Reload project"
+          description="Reanalyze the document"
+          phrases="Refresh;Reanalyze;Update results"/>
+    <item id="ID_REALTIME_UPDATE" icon="ribbon/realtime.svg"
+          name="Toggle real-time update"
+          description="Reload the project as the document is edited"
+          phrases="Real-time update;Auto refresh;Watch document"/>
+    <item id="ID_SAVE_PROJECT" icon="ribbon/file-save.svg"
+          name="Save project"
+          description="Save changes to the project"
+          phrases="Save"/>
+    <item id="ID_SAVE_PROJECT_AS" icon="ribbon/file-save.svg" button="ID_SAVE_PROJECT"
+          name="Save project as"
+          description="Save the project under a new name"
+          phrases="Save a copy"/>
+    <item id="ID_SAVE_ITEM" icon="ribbon/export.svg"
+          name="Export selected window"
+          description="Save the selected window to a file"
+          phrases="Export;Save window"/>
+    <item id="ID_EXPORT_ALL" icon="ribbon/export-all.svg" button="ID_SAVE_ITEM"
+          name="Export all windows"
+          description="Save every window in the project to files"
+          phrases="Export all;Export everything"/>
+    <item id="ID_EXPORT_FILTERED_DOCUMENT" icon="ribbon/filter.svg" button="ID_SAVE_ITEM"
+          name="Export filtered document"
+          description="Save the document's text without excluded text"
+          phrases="Filtered text;Export text"/>
+    <item id="ID_EXPORT_SCORES_AND_STATISTICS" icon="ribbon/report.svg" button="ID_SAVE_ITEM"
+          name="Export scores and statistics"
+          description="Save the scores and statistics of a batch project"
+          phrases="Export scores;Export results"/>
+    <item id="ID_EXPORT_STATISTICS" icon="ribbon/report.svg" button="ID_SAVE_ITEM"
+          name="Export statistics report"
+          description="Save the statistics report of a batch project"/>
+    <item id="ID_BATCH_EXPORT_FILTERED_DOCUMENTS" icon="ribbon/filter.svg" button="ID_SAVE_ITEM"
+          name="Export filtered documents"
+          description="Save each document's text without excluded text"
+          phrases="Batch export filtered documents"/>
+    <item id="wxID_PRINT" icon="ribbon/print.svg"
+          name="Print selected window"
+          description="Print the selected window"
+          phrases="Print"/>
+    <item id="wxID_PREVIEW" icon="ribbon/preview.svg" button="wxID_PRINT"
+          name="Preview printing"
+          description="See how the selected window will print"
+          phrases="Print preview"/>
+    <item id="wxID_PRINT_SETUP" icon="ribbon/print-setup.svg" button="wxID_PRINT"
+          name="Set up page"
+          description="Change the paper size and orientation"
+          phrases="Page setup;Paper size;Orientation"/>
+    <item id="ID_PRINTER_HEADER_FOOTER" icon="ribbon/print-header-footer.svg" button="wxID_PRINT"
+          name="Edit print headers and footers"
+          description="Change the text printed above and below pages"
+          phrases="Headers;Footers"/>
+    <item id="ID_EDIT_WATERMARK" icon="ribbon/watermark.svg" button="wxID_PRINT"
+          name="Edit watermark"
+          description="Change the watermark on printouts"
+          phrases="Watermark"/>
+    <item id="wxID_PROPERTIES" icon="ribbon/project-settings.svg"
+          name="Edit project properties"
+          description="Change the settings for this project"
+          phrases="Project settings;Properties"/>
+    <item id="ID_SHOW_SIDEBAR" icon="ribbon/toggle-sidebar.svg"
+          name="Toggle sidebar"
+          description="Show or hide the sidebar"
+          phrases="Sidebar;Show sidebar;Hide sidebar"/>
+    <item id="ID_SEND_TO_STANDARD_PROJECT" icon="ribbon/send-to-subproject.svg"
+          name="Create subproject from document"
+          description="Create a standard project from the selected document"
+          phrases="Subproject;Send to standard project"/>
+    <item id="ID_STATISTICS_WINDOW" icon="ribbon/stats.svg"
+          name="Toggle document statistics"
+          description="Show statistics for the selected document"
+          phrases="Statistics window"/>
+    <item id="ID_REMOVE_DOCUMENT" icon="ribbon/delete-document.svg"
+          name="Remove document"
+          description="Remove the selected document from the project"
+          phrases="Delete document"/>
+
+    <!-- lists, reports, and text windows -->
+    <item id="wxID_COPY" icon="ribbon/copy.svg"
+          name="Copy selection"
+          description="Copy the selected items"
+          phrases="Copy"/>
+    <item id="ID_COPY_WITH_COLUMN_HEADERS" icon="ribbon/copy.svg" button="wxID_COPY"
+          name="Copy with column headers"
+          description="Copy the selected rows and the column names"/>
+    <item id="ID_COPY_FIRST_COLUMN" icon="ribbon/copy.svg" button="wxID_COPY"
+          name="Copy first column only"
+          description="Copy only the first column of the selected rows"/>
+    <item id="ID_COPY_ALL" icon="ribbon/copy.svg" button="wxID_COPY"
+          name="Copy all"
+          description="Copy every row in the list"/>
+    <item id="wxID_SELECTALL" icon="ribbon/select-all.svg"
+          name="Select all"
+          description="Select everything in the window"/>
+    <item id="ID_VIEW_ITEM" icon="ribbon/view-spreadsheet-item.svg"
+          name="View selected row"
+          description="Show the selected row in a table"
+          phrases="View item"/>
+    <item id="ID_LIST_SORT" icon="ribbon/sort.svg"
+          name="Sort list"
+          description="Sort the list by its columns"
+          phrases="Sort"/>
+    <item id="ID_LONG_FORMAT" icon="ribbon/grade-display.svg"
+          name="Toggle long score format"
+          description="Show scores in long format"
+          phrases="Long format"/>
+    <item id="ID_SUMMATION" icon="ribbon/sum.svg"
+          name="Total selected column"
+          description="Add up the values in the selected column"
+          phrases="Sum;Total"/>
+    <item id="ID_EXCLUDE_SELECTED" icon="ribbon/exclude-selected.svg"
+          name="Exclude selected words"
+          description="Exclude the selected words from the analysis"/>
+    <item id="ID_EDIT_STATS_REPORT" icon="ribbon/edit-report.svg"
+          name="Edit statistics report"
+          description="Choose which statistics the report includes"
+          phrases="Statistics report"/>
+    <item id="ID_TEXT_WINDOW_COLORS" icon="ribbon/highlighting.svg"
+          name="Change highlight colors"
+          description="Change the colors used to highlight text"
+          phrases="Highlighting;Text colors"/>
+
+    <!-- grade scales -->
+    <item id="ID_K12_US" icon="ribbon/education.svg" button="ID_GRADE_SCALES"
+          name="Use K-12+ grade scale (United States)"
+          description="Show grade-level scores for the United States"
+          phrases="Grade scale;United States"/>
+    <item id="ID_K12_NEWFOUNDLAND" icon="ribbon/education.svg" button="ID_GRADE_SCALES"
+          name="Use K-12+ grade scale (Newfoundland and Labrador)"
+          description="Show grade-level scores for Newfoundland and Labrador"
+          phrases="Grade scale;Canada"/>
+    <item id="ID_K12_BC" icon="ribbon/education.svg" button="ID_GRADE_SCALES"
+          name="Use K-12+ grade scale (British Columbia/Yukon)"
+          description="Show grade-level scores for British Columbia and Yukon"
+          phrases="Grade scale;Canada"/>
+    <item id="ID_K12_NEW_BRUNSWICK" icon="ribbon/education.svg" button="ID_GRADE_SCALES"
+          name="Use K-12+ grade scale (New Brunswick)"
+          description="Show grade-level scores for New Brunswick"
+          phrases="Grade scale;Canada"/>
+    <item id="ID_K12_NOVA_SCOTIA" icon="ribbon/education.svg" button="ID_GRADE_SCALES"
+          name="Use K-12+ grade scale (Nova Scotia)"
+          description="Show grade-level scores for Nova Scotia"
+          phrases="Grade scale;Canada"/>
+    <item id="ID_K12_ONTARIO" icon="ribbon/education.svg" button="ID_GRADE_SCALES"
+          name="Use K-12+ grade scale (Ontario)"
+          description="Show grade-level scores for Ontario"
+          phrases="Grade scale;Canada"/>
+    <item id="ID_K12_SASKATCHEWAN" icon="ribbon/education.svg" button="ID_GRADE_SCALES"
+          name="Use K-12+ grade scale (Saskatchewan)"
+          description="Show grade-level scores for Saskatchewan"
+          phrases="Grade scale;Canada"/>
+    <item id="ID_K12_PE" icon="ribbon/education.svg" button="ID_GRADE_SCALES"
+          name="Use K-12+ grade scale (Prince Edward Island)"
+          description="Show grade-level scores for Prince Edward Island"
+          phrases="Grade scale;Canada"/>
+    <item id="ID_K12_MANITOBA" icon="ribbon/education.svg" button="ID_GRADE_SCALES"
+          name="Use K-12+ grade scale (Manitoba)"
+          description="Show grade-level scores for Manitoba"
+          phrases="Grade scale;Canada"/>
+    <item id="ID_K12_NT" icon="ribbon/education.svg" button="ID_GRADE_SCALES"
+          name="Use K-12+ grade scale (Northwest Territories)"
+          description="Show grade-level scores for the Northwest Territories"
+          phrases="Grade scale;Canada"/>
+    <item id="ID_K12_ALBERTA" icon="ribbon/education.svg" button="ID_GRADE_SCALES"
+          name="Use K-12+ grade scale (Alberta)"
+          description="Show grade-level scores for Alberta"
+          phrases="Grade scale;Canada"/>
+    <item id="ID_K12_NUNAVUT" icon="ribbon/education.svg" button="ID_GRADE_SCALES"
+          name="Use K-12+ grade scale (Nunavut)"
+          description="Show grade-level scores for Nunavut"
+          phrases="Grade scale;Canada"/>
+    <item id="ID_QUEBEC" icon="ribbon/education.svg" button="ID_GRADE_SCALES"
+          name="Use Quebec grade scale"
+          description="Show grade-level scores for Quebec"
+          phrases="Grade scale;Canada"/>
+    <item id="ID_ENGLAND" icon="ribbon/education.svg" button="ID_GRADE_SCALES"
+          name="Use key stages grade scale (England and Wales)"
+          description="Show grade-level scores as key stages"
+          phrases="Grade scale;Key stages;United Kingdom"/>
+
+    <!-- graphs -->
+    <item id="ID_EDIT_GRAPH_BKCOLOR" icon="ribbon/color-wheel.svg" button="ID_EDIT_GRAPH_BACKGROUND"
+          name="Change graph background color"
+          description="Set the color behind the graph"
+          phrases="Background color"/>
+    <item id="ID_GRAPH_BKCOLOR_FADE" icon="ribbon/photos.svg" button="ID_EDIT_GRAPH_BACKGROUND"
+          name="Toggle graph background fade"
+          description="Fade the graph's background color"
+          phrases="Fade background"/>
+    <item id="ID_EDIT_PLOT_BKCOLOR" icon="ribbon/color-wheel.svg" button="ID_EDIT_GRAPH_BACKGROUND"
+          name="Change plot color"
+          description="Set the color of the plotting area"
+          phrases="Plot background"/>
+    <item id="ID_EDIT_PLOT_BKCOLOR_OPACITY" icon="ribbon/opacity.svg" button="ID_EDIT_GRAPH_BACKGROUND"
+          name="Change plot color opacity"
+          description="Set how transparent the plot color is"/>
+    <item id="ID_EDIT_PLOT_BKIMAGE" icon="ribbon/image.svg" button="ID_EDIT_GRAPH_BACKGROUND"
+          name="Add plot background image"
+          description="Show an image behind the plotting area"
+          phrases="Background image;Picture"/>
+    <item id="ID_MERGE_PLOT_BKIMAGES" icon="ribbon/photos-merge.svg" button="ID_EDIT_GRAPH_BACKGROUND"
+          name="Merge plot background images"
+          description="Combine images into the plot's background"/>
+    <item id="ID_EDIT_PLOT_BKIMAGE_OPACITY" icon="ribbon/opacity.svg" button="ID_EDIT_GRAPH_BACKGROUND"
+          name="Change plot image opacity"
+          description="Set how transparent the background image is"/>
+    <item id="ID_PLOT_BKIMAGE_EFFECT_NO_EFFECT" icon="ribbon/image.svg" button="ID_EDIT_GRAPH_BACKGROUND"
+          name="Remove plot image effect"
+          description="Show the background image without an effect"
+          phrases="No effect"/>
+    <item id="ID_PLOT_BKIMAGE_EFFECT_GRAYSCALE" icon="ribbon/image.svg" button="ID_EDIT_GRAPH_BACKGROUND"
+          name="Apply grayscale to plot image"
+          description="Show the background image in grayscale"
+          phrases="Grayscale;Black and white"/>
+    <item id="ID_PLOT_BKIMAGE_EFFECT_BLUR_HORIZONTALLY" icon="ribbon/image.svg" button="ID_EDIT_GRAPH_BACKGROUND"
+          name="Blur plot image horizontally"
+          description="Blur the background image from side to side"
+          phrases="Blur"/>
+    <item id="ID_PLOT_BKIMAGE_EFFECT_BLUR_VERTICALLY" icon="ribbon/image.svg" button="ID_EDIT_GRAPH_BACKGROUND"
+          name="Blur plot image vertically"
+          description="Blur the background image from top to bottom"
+          phrases="Blur"/>
+    <item id="ID_PLOT_BKIMAGE_EFFECT_SEPIA" icon="ribbon/image.svg" button="ID_EDIT_GRAPH_BACKGROUND"
+          name="Apply sepia to plot image"
+          description="Show the background image in sepia tones"
+          phrases="Sepia"/>
+    <item id="ID_PLOT_BKIMAGE_EFFECT_FROSTED_GLASS" icon="ribbon/image.svg" button="ID_EDIT_GRAPH_BACKGROUND"
+          name="Apply frosted glass to plot image"
+          description="Show the background image behind frosted glass"
+          phrases="Frosted glass"/>
+    <item id="ID_PLOT_BKIMAGE_EFFECT_OIL_PAINTING" icon="ribbon/image.svg" button="ID_EDIT_GRAPH_BACKGROUND"
+          name="Apply oil painting to plot image"
+          description="Show the background image as an oil painting"
+          phrases="Oil painting"/>
+    <item id="ID_PLOT_BKIMAGE_EFFECT_COLOR_BALANCE" icon="ribbon/image.svg" button="ID_EDIT_GRAPH_BACKGROUND"
+          name="Apply color balance to plot image"
+          description="Balance the colors of the background image"
+          phrases="Color balance"/>
+    <item id="ID_PLOT_BKIMAGE_EFFECT_DESPECKLE" icon="ribbon/image.svg" button="ID_EDIT_GRAPH_BACKGROUND"
+          name="Despeckle plot image"
+          description="Remove noise from the background image"
+          phrases="Despeckle"/>
+    <item id="ID_PLOT_BKIMAGE_EFFECT_SHARPEN" icon="ribbon/image.svg" button="ID_EDIT_GRAPH_BACKGROUND"
+          name="Sharpen plot image"
+          description="Sharpen the background image"
+          phrases="Sharpen"/>
+    <item id="ID_PLOT_BKIMAGE_FIT_CROP_AND_CENTER" icon="ribbon/image.svg" button="ID_EDIT_GRAPH_BACKGROUND"
+          name="Crop and center plot image"
+          description="Fill the plot with the image, cropping its edges"
+          phrases="Crop;Center"/>
+    <item id="ID_PLOT_BKIMAGE_FIT_SHRINK" icon="ribbon/image.svg" button="ID_EDIT_GRAPH_BACKGROUND"
+          name="Shrink plot image to fit"
+          description="Fit the whole image inside the plot"
+          phrases="Shrink;Fit"/>
+    <item id="ID_EDIT_PLOT_BKIMAGE_REMOVE" icon="ribbon/delete.svg" button="ID_EDIT_GRAPH_BACKGROUND"
+          name="Remove plot background image"
+          description="Remove the image behind the plotting area"/>
+    <item id="ID_EDIT_X_AXIS_FONT" icon="ribbon/x-axis.svg" button="ID_EDIT_GRAPH_FONTS"
+          name="Change X axis font"
+          description="Set the font of the horizontal axis"
+          phrases="Font;Axis font"/>
+    <item id="ID_EDIT_Y_AXIS_FONT" icon="ribbon/y-axis.svg" button="ID_EDIT_GRAPH_FONTS"
+          name="Change Y axis font"
+          description="Set the font of the vertical axis"
+          phrases="Font;Axis font"/>
+    <item id="ID_EDIT_TOP_TITLES_FONT" icon="ribbon/top-titles.svg" button="ID_EDIT_GRAPH_FONTS"
+          name="Change top titles font"
+          description="Set the font of the titles above the graph"
+          phrases="Font;Title font"/>
+    <item id="ID_EDIT_BOTTOM_TITLES_FONT" icon="ribbon/bottom-titles.svg" button="ID_EDIT_GRAPH_FONTS"
+          name="Change bottom titles font"
+          description="Set the font of the titles below the graph"
+          phrases="Font;Title font"/>
+    <item id="ID_EDIT_LEFT_TITLES_FONT" icon="ribbon/left-titles.svg" button="ID_EDIT_GRAPH_FONTS"
+          name="Change left titles font"
+          description="Set the font of the titles left of the graph"
+          phrases="Font;Title font"/>
+    <item id="ID_EDIT_RIGHT_TITLES_FONT" icon="ribbon/right-titles.svg" button="ID_EDIT_GRAPH_FONTS"
+          name="Change right titles font"
+          description="Set the font of the titles right of the graph"
+          phrases="Font;Title font"/>
+    <item id="ID_EDIT_LOGO" icon="ribbon/logo.svg"
+          name="Add logo to graph"
+          description="Show a logo image on the graph"
+          phrases="Logo"/>
+    <item id="ID_DROP_SHADOW" icon="ribbon/shadow.svg"
+          name="Toggle drop shadows"
+          description="Show drop shadows on the graphs"
+          phrases="Shadows"/>
+    <item id="wxID_ZOOM_IN" icon="ribbon/zoom-in.svg"
+          name="Zoom in"
+          description="Make the selected window larger"
+          phrases="Zoom;Magnify"/>
+    <item id="wxID_ZOOM_OUT" icon="ribbon/zoom-out.svg" button="wxID_ZOOM_IN"
+          name="Zoom out"
+          description="Make the selected window smaller"
+          phrases="Zoom"/>
+    <item id="wxID_ZOOM_FIT" icon="ribbon/zoom-to-fit.svg" button="wxID_ZOOM_IN"
+          name="Reset zoom"
+          description="Return the selected window to its normal size"
+          phrases="Zoom to fit;Actual size"/>
+    <item id="ID_EDIT_GRAPH_COLOR_SCHEME" icon="ribbon/color-wheel.svg"
+          name="Change graph colors"
+          description="Select the graph's color scheme"
+          phrases="Color scheme;Colors"/>
+    <item id="ID_EDIT_GRAPH_SHOWCASE_KEY_ITEMS" icon="ribbon/showcase.svg"
+          name="Toggle showcasing"
+          description="Draw attention to the graph's key items"
+          phrases="Showcase;Highlight"/>
+    <item id="ID_USE_ENGLISH_LABELS" icon="ribbon/german2english.svg"
+          name="Toggle English labels"
+          description="Use English labels for the graph's brackets"
+          phrases="Translate labels"/>
+    <item id="ID_INVALID_REGION_COLOR" icon="ribbon/invalid-region.svg"
+          name="Change invalid region color"
+          description="Set the color of the graph's invalid regions"/>
+    <item id="ID_EDIT_GRAPH_RAYGOR_ORIGINAL" icon="ribbon/raygor-style.svg" button="ID_EDIT_GRAPH_RAYGOR_STYLE"
+          name="Use original Raygor style"
+          description="Draw the Raygor graph in its original layout"
+          phrases="Raygor style"/>
+    <item id="ID_EDIT_GRAPH_RAYGOR_BALDWIN_KAUFMAN" icon="ribbon/raygor-style.svg" button="ID_EDIT_GRAPH_RAYGOR_STYLE"
+          name="Use Baldwin-Kaufman Raygor style"
+          description="Draw the Raygor graph in the Baldwin-Kaufman layout"
+          phrases="Raygor style"/>
+    <item id="ID_EDIT_GRAPH_RAYGOR_MODERN" icon="ribbon/raygor-style.svg" button="ID_EDIT_GRAPH_RAYGOR_STYLE"
+          name="Use modern Raygor style"
+          description="Draw the Raygor graph in a modern layout"
+          phrases="Raygor style"/>
+    <item id="ID_FLESCH_DISPLAY_LINES" icon="ribbon/flesch-line.svg"
+          name="Toggle Flesch connecting line"
+          description="Draw the line through the factors and score"
+          phrases="Connect points"/>
+
+    <!-- bar charts -->
+    <item id="ID_EDIT_BAR_COLOR" icon="ribbon/color-wheel.svg" button="ID_EDIT_BAR_STYLE"
+          name="Change bar color"
+          description="Set the color of the bars"
+          phrases="Bar style"/>
+    <item id="ID_EDIT_BAR_OPACITY" icon="ribbon/bar-top-to-bottom.svg" button="ID_EDIT_BAR_STYLE"
+          name="Change bar opacity"
+          description="Set how transparent the bars are"
+          phrases="Bar style;Transparency"/>
+    <item id="ID_BAR_SELECT_STIPPLE_IMAGE" icon="ribbon/image.svg" button="ID_EDIT_BAR_STYLE"
+          name="Select bar stipple image"
+          description="Choose the image that fills the bars"
+          phrases="Bar style"/>
+    <item id="ID_BAR_SELECT_STIPPLE_SHAPE" icon="ribbon/apple.svg" button="ID_EDIT_BAR_STYLE"
+          name="Select bar stipple shape"
+          description="Choose the shape that fills the bars"
+          phrases="Bar style"/>
+    <item id="ID_BAR_SELECT_COMMON_IMAGE" icon="ribbon/image.svg" button="ID_EDIT_BAR_STYLE"
+          name="Select bar common image"
+          description="Choose one image drawn across all bars"
+          phrases="Bar style"/>
+    <item id="ID_BAR_STYLE_SOLID" icon="ribbon/bar-solid.svg" button="ID_EDIT_BAR_STYLE"
+          name="Use solid bars"
+          description="Fill the bars with a solid color"
+          phrases="Bar style"/>
+    <item id="ID_BAR_STYLE_GLASS" icon="ribbon/bar-glass.svg" button="ID_EDIT_BAR_STYLE"
+          name="Use glass effect bars"
+          description="Draw the bars with a glass effect"
+          phrases="Bar style"/>
+    <item id="ID_BAR_STYLE_BTOT" icon="ribbon/bar-bottom-to-top.svg" button="ID_EDIT_BAR_STYLE"
+          name="Use bottom-to-top color fade bars"
+          description="Fade the bars' color from bottom to top"
+          phrases="Bar style;Gradient"/>
+    <item id="ID_BAR_STYLE_TTOB" icon="ribbon/bar-top-to-bottom.svg" button="ID_EDIT_BAR_STYLE"
+          name="Use top-to-bottom color fade bars"
+          description="Fade the bars' color from top to bottom"
+          phrases="Bar style;Gradient"/>
+    <item id="ID_BAR_STYLE_STIPPLE_IMAGE" icon="ribbon/image.svg" button="ID_EDIT_BAR_STYLE"
+          name="Use stipple image bars"
+          description="Fill the bars with repeated images"
+          phrases="Bar style"/>
+    <item id="ID_BAR_STYLE_STIPPLE_SHAPE" icon="ribbon/apple.svg" button="ID_EDIT_BAR_STYLE"
+          name="Use stipple shape bars"
+          description="Fill the bars with repeated shapes"
+          phrases="Bar style"/>
+    <item id="ID_BAR_STYLE_WATERCOLOR" icon="ribbon/brush.svg" button="ID_EDIT_BAR_STYLE"
+          name="Use watercolor bars"
+          description="Draw the bars like watercolor paint"
+          phrases="Bar style"/>
+    <item id="ID_BAR_STYLE_THICK_WATERCOLOR" icon="ribbon/brush.svg" button="ID_EDIT_BAR_STYLE"
+          name="Use thick watercolor bars"
+          description="Draw the bars like thick watercolor paint"
+          phrases="Bar style"/>
+    <item id="ID_BAR_STYLE_MARKER" icon="ribbon/highlighter.svg" button="ID_EDIT_BAR_STYLE"
+          name="Use marker bars"
+          description="Draw the bars like a highlighter marker"
+          phrases="Bar style"/>
+    <item id="ID_BAR_STYLE_COMMON_IMAGE" icon="ribbon/image.svg" button="ID_EDIT_BAR_STYLE"
+          name="Use common image bars"
+          description="Draw one image across all bars"
+          phrases="Bar style"/>
+    <item id="ID_EDIT_BAR_LABELS" icon="ribbon/bar-labels.svg"
+          name="Toggle bar labels"
+          description="Show or hide the bars' labels"
+          phrases="Labels"/>
+    <item id="ID_BAR_HORIZONTAL" icon="ribbon/bar-chart.svg" button="ID_EDIT_BAR_ORIENTATION"
+          name="Use horizontal bars"
+          description="Draw the bars from left to right"
+          phrases="Orientation"/>
+    <item id="ID_BAR_VERTICAL" icon="ribbon/histogram.svg" button="ID_EDIT_BAR_ORIENTATION"
+          name="Use vertical bars"
+          description="Draw the bars from bottom to top"
+          phrases="Orientation;Columns"/>
+    <item id="ID_SORT_ASCENDING" icon="ribbon/bar-sort-ascending.svg" button="ID_GRAPH_SORT"
+          name="Sort bars ascending"
+          description="Order the bars from smallest to largest"
+          phrases="Sort"/>
+    <item id="ID_SORT_DESCENDING" icon="ribbon/bar-sort-descending.svg" button="ID_GRAPH_SORT"
+          name="Sort bars descending"
+          description="Order the bars from largest to smallest"
+          phrases="Sort"/>
+
+    <!-- histograms -->
+    <item id="ID_EDIT_HISTOGRAM_BAR_COLOR" icon="ribbon/color-wheel.svg" button="ID_EDIT_HISTOGRAM_BAR_STYLE"
+          name="Change histogram bar color"
+          description="Set the color of the histogram's bars"
+          phrases="Bar style"/>
+    <item id="ID_EDIT_HISTOBAR_OPACITY" icon="ribbon/bar-top-to-bottom.svg" button="ID_EDIT_HISTOGRAM_BAR_STYLE"
+          name="Change histogram bar opacity"
+          description="Set how transparent the histogram's bars are"
+          phrases="Bar style;Transparency"/>
+    <item id="ID_HISTOGRAM_BAR_SELECT_BRUSH" icon="ribbon/image.svg" button="ID_EDIT_HISTOGRAM_BAR_STYLE"
+          name="Select histogram stipple image"
+          description="Choose the image that fills the histogram's bars"
+          phrases="Bar style"/>
+    <item id="ID_HISTOGRAM_BAR_SELECT_STIPPLE_SHAPE" icon="ribbon/apple.svg" button="ID_EDIT_HISTOGRAM_BAR_STYLE"
+          name="Select histogram stipple shape"
+          description="Choose the shape that fills the histogram's bars"
+          phrases="Bar style"/>
+    <item id="ID_HISTOGRAM_BAR_SELECT_COMMON_IMAGE" icon="ribbon/image.svg" button="ID_EDIT_HISTOGRAM_BAR_STYLE"
+          name="Select histogram common image"
+          description="Choose one image drawn across all of the histogram's bars"
+          phrases="Bar style"/>
+    <item id="ID_HISTOGRAM_BAR_STYLE_SOLID" icon="ribbon/bar-solid.svg" button="ID_EDIT_HISTOGRAM_BAR_STYLE"
+          name="Use solid histogram bars"
+          description="Fill the histogram's bars with a solid color"
+          phrases="Bar style"/>
+    <item id="ID_HISTOGRAM_BAR_STYLE_GLASS" icon="ribbon/bar-glass.svg" button="ID_EDIT_HISTOGRAM_BAR_STYLE"
+          name="Use glass effect histogram bars"
+          description="Draw the histogram's bars with a glass effect"
+          phrases="Bar style"/>
+    <item id="ID_HISTOGRAM_BAR_STYLE_BTOT" icon="ribbon/bar-bottom-to-top.svg" button="ID_EDIT_HISTOGRAM_BAR_STYLE"
+          name="Use bottom-to-top color fade histogram bars"
+          description="Fade the histogram bars' color from bottom to top"
+          phrases="Bar style;Gradient"/>
+    <item id="ID_HISTOGRAM_BAR_STYLE_TTOB" icon="ribbon/bar-top-to-bottom.svg" button="ID_EDIT_HISTOGRAM_BAR_STYLE"
+          name="Use top-to-bottom color fade histogram bars"
+          description="Fade the histogram bars' color from top to bottom"
+          phrases="Bar style;Gradient"/>
+    <item id="ID_HISTOGRAM_BAR_STYLE_STIPPLE_IMAGE" icon="ribbon/image.svg" button="ID_EDIT_HISTOGRAM_BAR_STYLE"
+          name="Use stipple image histogram bars"
+          description="Fill the histogram's bars with repeated images"
+          phrases="Bar style"/>
+    <item id="ID_HISTOGRAM_BAR_STYLE_STIPPLE_SHAPE" icon="ribbon/apple.svg" button="ID_EDIT_HISTOGRAM_BAR_STYLE"
+          name="Use stipple shape histogram bars"
+          description="Fill the histogram's bars with repeated shapes"
+          phrases="Bar style"/>
+    <item id="ID_HISTOGRAM_BAR_STYLE_WATERCOLOR" icon="ribbon/brush.svg" button="ID_EDIT_HISTOGRAM_BAR_STYLE"
+          name="Use watercolor histogram bars"
+          description="Draw the histogram's bars like watercolor paint"
+          phrases="Bar style"/>
+    <item id="ID_HISTOGRAM_BAR_STYLE_THICK_WATERCOLOR" icon="ribbon/brush.svg" button="ID_EDIT_HISTOGRAM_BAR_STYLE"
+          name="Use thick watercolor histogram bars"
+          description="Draw the histogram's bars like thick watercolor paint"
+          phrases="Bar style"/>
+    <item id="ID_HISTOGRAM_BAR_STYLE_MARKER" icon="ribbon/highlighter.svg" button="ID_EDIT_HISTOGRAM_BAR_STYLE"
+          name="Use marker histogram bars"
+          description="Draw the histogram's bars like a highlighter marker"
+          phrases="Bar style"/>
+    <item id="ID_HISTOGRAM_BAR_STYLE_COMMON_IMAGE" icon="ribbon/image.svg" button="ID_EDIT_HISTOGRAM_BAR_STYLE"
+          name="Use common image histogram bars"
+          description="Draw one image across all of the histogram's bars"
+          phrases="Bar style"/>
+    <item id="ID_HISTOBAR_LABELS_COUNT" icon="ribbon/bar-labels.svg" button="ID_EDIT_HISTOBAR_LABELS"
+          name="Show counts on histogram bars"
+          description="Label each bar with its count"
+          phrases="Labels"/>
+    <item id="ID_HISTOBAR_LABELS_PERCENTAGE" icon="ribbon/bar-labels.svg" button="ID_EDIT_HISTOBAR_LABELS"
+          name="Show percentages on histogram bars"
+          description="Label each bar with its percentage"
+          phrases="Labels"/>
+    <item id="ID_HISTOBAR_LABELS_COUNT_AND_PERCENT" icon="ribbon/bar-labels.svg" button="ID_EDIT_HISTOBAR_LABELS"
+          name="Show counts and percentages on histogram bars"
+          description="Label each bar with its count and percentage"
+          phrases="Labels"/>
+    <item id="ID_HISTOBAR_NO_LABELS" icon="ribbon/bar-labels.svg" button="ID_EDIT_HISTOBAR_LABELS"
+          name="Hide histogram bar labels"
+          description="Show the histogram's bars without labels"
+          phrases="Labels"/>
+
+    <!-- box plots -->
+    <item id="ID_EDIT_BOX_COLOR" icon="ribbon/color-wheel.svg" button="ID_EDIT_BOX_STYLE"
+          name="Change box color"
+          description="Set the color of the box plot's boxes"
+          phrases="Box style"/>
+    <item id="ID_EDIT_BOX_OPACITY" icon="ribbon/bar-top-to-bottom.svg" button="ID_EDIT_BOX_STYLE"
+          name="Change box opacity"
+          description="Set how transparent the boxes are"
+          phrases="Box style;Transparency"/>
+    <item id="ID_BOX_SELECT_STIPPLE_IMAGE" icon="ribbon/image.svg" button="ID_EDIT_BOX_STYLE"
+          name="Select box stipple image"
+          description="Choose the image that fills the boxes"
+          phrases="Box style"/>
+    <item id="ID_BOX_BAR_SELECT_STIPPLE_SHAPE" icon="ribbon/apple.svg" button="ID_EDIT_BOX_STYLE"
+          name="Select box stipple shape"
+          description="Choose the shape that fills the boxes"
+          phrases="Box style"/>
+    <item id="ID_BOX_SELECT_COMMON_IMAGE" icon="ribbon/image.svg" button="ID_EDIT_BOX_STYLE"
+          name="Select box common image"
+          description="Choose one image drawn across all boxes"
+          phrases="Box style"/>
+    <item id="ID_BOX_STYLE_SOLID" icon="ribbon/bar-solid.svg" button="ID_EDIT_BOX_STYLE"
+          name="Use solid boxes"
+          description="Fill the boxes with a solid color"
+          phrases="Box style"/>
+    <item id="ID_BOX_STYLE_GLASS" icon="ribbon/bar-glass.svg" button="ID_EDIT_BOX_STYLE"
+          name="Use glass effect boxes"
+          description="Draw the boxes with a glass effect"
+          phrases="Box style"/>
+    <item id="ID_BOX_STYLE_LTOR" icon="ribbon/bar-left-to-right.svg" button="ID_EDIT_BOX_STYLE"
+          name="Use left-to-right color fade boxes"
+          description="Fade the boxes' color from left to right"
+          phrases="Box style;Gradient"/>
+    <item id="ID_BOX_STYLE_RTOL" icon="ribbon/bar-right-to-left.svg" button="ID_EDIT_BOX_STYLE"
+          name="Use right-to-left color fade boxes"
+          description="Fade the boxes' color from right to left"
+          phrases="Box style;Gradient"/>
+    <item id="ID_BOX_STYLE_STIPPLE_IMAGE" icon="ribbon/image.svg" button="ID_EDIT_BOX_STYLE"
+          name="Use stipple image boxes"
+          description="Fill the boxes with repeated images"
+          phrases="Box style"/>
+    <item id="ID_BOX_STYLE_STIPPLE_SHAPE" icon="ribbon/apple.svg" button="ID_EDIT_BOX_STYLE"
+          name="Use stipple shape boxes"
+          description="Fill the boxes with repeated shapes"
+          phrases="Box style"/>
+    <item id="ID_BOX_STYLE_WATERCOLOR" icon="ribbon/brush.svg" button="ID_EDIT_BOX_STYLE"
+          name="Use watercolor boxes"
+          description="Draw the boxes like watercolor paint"
+          phrases="Box style"/>
+    <item id="ID_BOX_STYLE_THICK_WATERCOLOR" icon="ribbon/brush.svg" button="ID_EDIT_BOX_STYLE"
+          name="Use thick watercolor boxes"
+          description="Draw the boxes like thick watercolor paint"
+          phrases="Box style"/>
+    <item id="ID_BOX_STYLE_MARKER" icon="ribbon/highlighter.svg" button="ID_EDIT_BOX_STYLE"
+          name="Use marker boxes"
+          description="Draw the boxes like a highlighter marker"
+          phrases="Box style"/>
+    <item id="ID_BOX_STYLE_COMMON_IMAGE" icon="ribbon/image.svg" button="ID_EDIT_BOX_STYLE"
+          name="Use common image boxes"
+          description="Draw one image across all boxes"
+          phrases="Box style"/>
+    <item id="ID_BOX_PLOT_DISPLAY_LABELS" icon="ribbon/show-all-labels.svg"
+          name="Toggle box plot labels"
+          description="Show labels on the boxes and whiskers"
+          phrases="Labels"/>
+    <item id="ID_BOX_PLOT_DISPLAY_ALL_POINTS" icon="ribbon/show-all-points.svg"
+          name="Toggle box plot points"
+          description="Show every data point on the box plot"
+          phrases="Points"/>
+
+    <!-- document analysis -->
+    <item id="ID_LAUNCH_SOURCE_FILE" icon="ribbon/edit-document.svg"
+          name="Edit document"
+          description="Open the analyzed document in its editor"
+          phrases="Open document;Source file"/>
+    <item id="ID_LS_LONGER_THAN" icon="ribbon/long-sentence.svg" button="ID_SENTENCE_LENGTHS"
+          name="Set long sentence length"
+          description="Treat sentences longer than a word count as long"
+          phrases="Long sentences"/>
+    <item id="ID_LS_OUTLIER_RANGE" icon="ribbon/long-sentence.svg" button="ID_SENTENCE_LENGTHS"
+          name="Use outlier range for long sentences"
+          description="Treat sentences outside the outlier range as long"
+          phrases="Long sentences"/>
+    <item id="ID_LE_ONLY_AFTER_VALID_SENTENCE" icon="ribbon/paragraph.svg" button="ID_LINE_ENDS"
+          name="Begin paragraphs only after valid sentences"
+          description="Start a new paragraph at a line end after a valid sentence"
+          phrases="Line ends;Paragraphs"/>
+    <item id="ID_LE_ALWAYS_NEW_PARAGRAPH" icon="ribbon/paragraph.svg" button="ID_LINE_ENDS"
+          name="Begin a new paragraph at every line end"
+          description="Start a new paragraph at each line end"
+          phrases="Line ends;Paragraphs"/>
+    <item id="ID_IGNORE_BLANK_LINES" icon="ribbon/blank-lines.svg"
+          name="Toggle ignoring blank lines"
+          description="Choose whether blank lines start paragraphs"
+          phrases="Blank lines;Paragraphs"/>
+    <item id="ID_IGNORE_INDENTING" icon="ribbon/indenting.svg"
+          name="Toggle ignoring indenting"
+          description="Choose whether indenting starts paragraphs"
+          phrases="Indenting;Paragraphs"/>
+    <item id="ID_SENTENCES_CAPITALIZED" icon="ribbon/capital-letter.svg"
+          name="Toggle strict capitalization"
+          description="Choose whether sentences must begin with capital letters"
+          phrases="Capitalization;Sentences"/>
+    <item id="ID_TE_ALL_INCOMPLETE" icon="ribbon/proofreading-delete.svg" button="ID_TEXT_EXCLUSION"
+          name="Exclude all incomplete sentences"
+          description="Leave incomplete sentences out of the analysis"
+          phrases="Text exclusion"/>
+    <item id="ID_TE_NO_EXCLUDE" icon="ribbon/proofreading-delete.svg" button="ID_TEXT_EXCLUSION"
+          name="Include all text"
+          description="Don't exclude any text from the analysis"
+          phrases="Text exclusion;Do not exclude any text"/>
+    <item id="ID_TE_ALL_INCOMPLETE_EXCEPT_HEADERS" icon="ribbon/proofreading-delete.svg" button="ID_TEXT_EXCLUSION"
+          name="Exclude incomplete sentences except headings"
+          description="Leave incomplete sentences out, but keep headings"
+          phrases="Text exclusion"/>
+    <item id="ID_INCOMPLETE_THRESHOLD" icon="ribbon/period-needed.svg"
+          name="Set incomplete sentence threshold"
+          description="Set when an incomplete sentence is long enough to count"
+          phrases="Incomplete threshold"/>
+    <item id="ID_EXCLUDE_AGGRESSIVELY" icon="ribbon/aggressive-list.svg"
+          name="Toggle aggressive exclusion"
+          description="Aggressively exclude list items, citations, and copyrights"
+          phrases="Aggressive"/>
+    <item id="ID_EXCLUDE_COPYRIGHT_NOTICES" icon="ribbon/ignore-copyright.svg"
+          name="Toggle excluding copyright notices"
+          description="Leave trailing copyright statements out of the analysis"
+          phrases="Copyrights"/>
+    <item id="ID_EXCLUDE_TRAILING_CITATIONS" icon="ribbon/citation.svg"
+          name="Toggle excluding citations"
+          description="Leave trailing citations out of the analysis"
+          phrases="Citations;References"/>
+    <item id="ID_EXCLUDE_FILE_ADDRESSES" icon="ribbon/internet.svg"
+          name="Toggle excluding file names and web addresses"
+          description="Leave file names and websites out of the analysis"
+          phrases="File names;URLs;Web addresses"/>
+    <item id="ID_EXCLUDE_NUMERALS" icon="ribbon/ignore-numerals.svg"
+          name="Toggle excluding numerals"
+          description="Leave numbers out of the analysis"
+          phrases="Numerals;Numbers"/>
+    <item id="ID_EXCLUDE_PROPER_NOUNS" icon="ribbon/person.svg"
+          name="Toggle excluding proper nouns"
+          description="Leave proper names out of the analysis"
+          phrases="Proper nouns;Names"/>
+    <item id="ID_EXCLUDE_WORD_LIST" icon="ribbon/exclusion-list.svg"
+          name="Edit excluded words"
+          description="Add a list of words and phrases to exclude"
+          phrases="Exclude words;Exclusion list"/>
+    <item id="ID_EXCLUSION_TAGS_NOT_ENABLED" icon="ribbon/exclusion-tags.svg" button="ID_EXCLUSION_TAGS"
+          name="Turn off exclusion tags"
+          description="Don't exclude text between tags"
+          phrases="Exclusion tags"/>
+    <item id="ID_EXCLUSION_TAGS_CAROTS" icon="ribbon/exclusion-tags.svg" button="ID_EXCLUSION_TAGS"
+          name="Exclude text between ^ and ^"
+          description="Leave text between carets out of the analysis"
+          phrases="Exclusion tags;Carets"/>
+    <item id="ID_EXCLUSION_TAGS_ANGLES" icon="ribbon/exclusion-tags.svg" button="ID_EXCLUSION_TAGS"
+          name="Exclude text between &lt; and &gt;"
+          description="Leave text between angle brackets out of the analysis"
+          phrases="Exclusion tags;Angle brackets"/>
+    <item id="ID_EXCLUSION_TAGS_BRACES" icon="ribbon/exclusion-tags.svg" button="ID_EXCLUSION_TAGS"
+          name="Exclude text between [ and ]"
+          description="Leave text between square brackets out of the analysis"
+          phrases="Exclusion tags;Square brackets"/>
+    <item id="ID_EXCLUSION_TAGS_CURLIES" icon="ribbon/exclusion-tags.svg" button="ID_EXCLUSION_TAGS"
+          name="Exclude text between { and }"
+          description="Leave text between braces out of the analysis"
+          phrases="Exclusion tags;Braces;Curly brackets"/>
+    <item id="ID_EXCLUSION_TAGS_PARANS" icon="ribbon/exclusion-tags.svg" button="ID_EXCLUSION_TAGS"
+          name="Exclude text between ( and )"
+          description="Leave text between parentheses out of the analysis"
+          phrases="Exclusion tags;Parentheses"/>
+    <item id="ID_NUMSYL_ONE" icon="ribbon/number-syllabize.svg" button="ID_NUMERAL_SYLLABICATION"
+          name="Count numerals as one syllable"
+          description="Treat each number as a single syllable"
+          phrases="Syllabication;Numbers"/>
+    <item id="ID_NUMSYL_EACH_DIGIT" icon="ribbon/number-syllabize.svg" button="ID_NUMERAL_SYLLABICATION"
+          name="Sound out each digit"
+          description="Count syllables for every digit of a number"
+          phrases="Syllabication;Numbers"/>
+    <item id="ID_EDIT_DICTIONARY" icon="ribbon/misspellings.svg"
+          name="Edit spell checker dictionary"
+          description="Edit the spell checker's custom dictionary"
+          phrases="Spell checker;Dictionary;Spelling"/>
+    <item id="ID_ADD_ITEM_TO_DICTIONARY" icon="ribbon/misspellings.svg" button="ID_EDIT_DICTIONARY"
+          name="Add selected words to dictionary"
+          description="Stop flagging the selected words as misspelled"
+          phrases="Spell checker;Dictionary;Spelling"/>
+    <item id="ID_EDIT_DICTIONARY_PROJECT_SETTINGS" icon="ribbon/misspellings.svg" button="ID_EDIT_DICTIONARY"
+          name="Edit spell checker settings for this project"
+          description="Change what the spell checker ignores in this project"
+          phrases="Spell checker;Spelling"/>
+    <item id="ID_EDIT_DICTIONARY_SETTINGS" icon="ribbon/misspellings.svg" button="ID_EDIT_DICTIONARY"
+          name="Edit global spell checker settings"
+          description="Change what the spell checker ignores in all projects"
+          phrases="Spell checker;Spelling"/>
+
+    <!-- readability tests -->
+    <item id="ID_DOLCH" icon="tests/dolch.svg"
+          name="Add Dolch sight words"
+          description="English sight words for primary-age materials"
+          phrases="Dolch"/>
+    <item id="ID_AMSTAD" icon="tests/amstad.svg"
+          name="Add Amstad test"
+          description="German test for secondary-age and adult materials"
+          phrases="Amstad;Readability test"/>
+    <item id="ID_SCHWARTZ" icon="tests/schwartz.svg"
+          name="Add Schwartz German Readability Graph"
+          description="German test for primary-age and secondary-age materials"
+          phrases="Schwartz;Readability test"/>
+    <item id="ID_NEUE_WIENER_SACHTEXTFORMEL1" icon="tests/neue-wiener-sachtextformel1.svg"
+          name="Add Neue Wiener Sachtextformel (1) test"
+          description="German test for secondary-age materials"
+          phrases="1.nWS;Readability test"/>
+    <item id="ID_NEUE_WIENER_SACHTEXTFORMEL2" icon="tests/neue-wiener-sachtextformel2.svg"
+          name="Add Neue Wiener Sachtextformel (2) test"
+          description="German test for primary-age materials"
+          phrases="2.nWS;Readability test"/>
+    <item id="ID_NEUE_WIENER_SACHTEXTFORMEL3" icon="tests/neue-wiener-sachtextformel3.svg"
+          name="Add Neue Wiener Sachtextformel (3) test"
+          description="German test for primary-age materials"
+          phrases="3.nWS;Readability test"/>
+    <item id="ID_WHEELER_SMITH_BAMBERGER_VANECEK" icon="tests/wheeler-smith-bamberger-vanecek.svg"
+          name="Add Wheeler-Smith (Bamberger-Vanecek) test"
+          description="German test for primary-age materials"
+          phrases="Wheeler-Smith (Bamberger-Vanecek);Readability test"/>
+    <item id="ID_RIX_GERMAN_FICTION" icon="tests/rix-german-fiction.svg"
+          name="Add Rix (German fiction) test"
+          description="German test for primary-age and secondary-age materials"
+          phrases="Rix (German fiction);Readability test"/>
+    <item id="ID_RIX_GERMAN_NONFICTION" icon="tests/rix-german-nonfiction.svg"
+          name="Add Rix (German non-fiction) test"
+          description="German test for secondary-age and adult materials"
+          phrases="Rix (German non-fiction);Readability test"/>
+    <item id="ID_LIX_GERMAN_CHILDRENS_LITERATURE" icon="tests/lix-german-childrens-literature.svg"
+          name="Add Lix (German children&apos;s literature) test"
+          description="German test for primary-age and secondary-age materials"
+          phrases="Lix (German children&apos;s literature);Readability test"/>
+    <item id="ID_LIX_GERMAN_TECHNICAL" icon="tests/lix-german-technical.svg"
+          name="Add Lix (German technical literature) test"
+          description="German test for secondary-age and adult materials"
+          phrases="Lix (German technical literature);Readability test"/>
+    <item id="ID_QU" icon="tests/qu-bamberger-vanecek.svg"
+          name="Add Qu (Quadratwurzelverfahren) test"
+          description="German test for secondary-age materials"
+          phrases="Qu;Readability test"/>
+    <item id="ID_SMOG_BAMBERGER_VANECEK" icon="tests/smog-bamberger-vanecek.svg"
+          name="Add SMOG (Bamberger-Vanecek) test"
+          description="German test for secondary-age and adult materials"
+          phrases="SMOG (Bamberger-Vanecek);Readability test"/>
+    <item id="ID_SOL_SPANISH" icon="tests/sol-spanish.svg"
+          name="Add SOL (Spanish SMOG) test"
+          description="Spanish test for secondary-age and adult materials"
+          phrases="SOL;Readability test"/>
+    <item id="ID_GPM_FRY" icon="tests/gilliam-pena-mountain-fry-graph.svg"
+          name="Add Gilliam-Peña-Mountain Graph"
+          description="Spanish test for primary-age and secondary-age materials"
+          phrases="Gilliam-Peña-Mountain;Readability test"/>
+    <item id="ID_FRASE" icon="tests/frase.svg"
+          name="Add FRASE Graph"
+          description="Spanish test for primary-age, secondary-age, and second-language materials"
+          phrases="FRASE;Readability test"/>
+    <item id="ID_CRAWFORD" icon="tests/crawford.svg"
+          name="Add Crawford test"
+          description="Spanish test for primary-age materials"
+          phrases="Crawford;Readability test"/>
+    <item id="ID_INFLESZ" icon="tests/inflesz-test.svg"
+          name="Add INFLESZ test"
+          description="Spanish test for secondary-age and adult materials"
+          phrases="INFLESZ;Readability test"/>
+    <item id="ID_HARRIS_JACOBSON" icon="tests/harris-jacobson.svg"
+          name="Add Harris-Jacobson Wide Range Formula"
+          description="English test for primary-age and secondary-age materials"
+          phrases="Harris-Jacobson;Readability test"/>
+    <item id="ID_SPACHE" icon="tests/spache-test.svg"
+          name="Add Spache Revised test"
+          description="English test for primary-age materials"
+          phrases="Spache Revised;Spache;Readability test"/>
+    <item id="ID_NEW_DALE_CHALL" icon="tests/dale-chall-test.svg"
+          name="Add New Dale-Chall test"
+          description="English test for secondary-age materials"
+          phrases="New Dale-Chall;Dale-Chall;Readability test"/>
+    <item id="ID_PSK_DALE_CHALL" icon="tests/psk-dale-chall.svg"
+          name="Add Powers-Sumner-Kearl (Dale-Chall) test"
+          description="English test for secondary-age materials"
+          phrases="PSK Dale-Chall;Readability test"/>
+    <item id="ID_FRY" icon="tests/fry-test.svg"
+          name="Add Fry test"
+          description="English test for primary-age and secondary-age materials"
+          phrases="Fry;Readability test"/>
+    <item id="ID_RAYGOR" icon="tests/raygor-test.svg"
+          name="Add Raygor Estimate test"
+          description="English test for secondary-age materials"
+          phrases="Raygor Estimate;Raygor;Readability test"/>
+    <item id="ID_DEGREES_OF_READING_POWER" icon="tests/degrees-of-reading-power.svg"
+          name="Add Degrees of Reading Power test"
+          description="English test for primary-age and secondary-age materials"
+          phrases="Degrees of Reading Power;DRP;Readability test"/>
+    <item id="ID_DEGREES_OF_READING_POWER_GE" icon="tests/degrees-of-reading-power-grade-equivalent.svg"
+          name="Add Degrees of Reading Power (grade equivalent) test"
+          description="English test for primary-age and secondary-age materials"
+          phrases="Degrees of Reading Power (GE);Readability test"/>
+    <item id="ID_BORMUTH_GRADE_PLACEMENT_35" icon="tests/bormuth-grade-placement-35-machine-passage.svg"
+          name="Add Bormuth Grade Placement test"
+          description="English test for secondary-age materials"
+          phrases="Bormuth Grade Placement;Readability test"/>
+    <item id="ID_BORMUTH_CLOZE_MEAN" icon="tests/bormuth-cloze-mean-machine-passage.svg"
+          name="Add Bormuth Cloze Mean test"
+          description="English test for secondary-age materials"
+          phrases="Bormuth Cloze Mean;Readability test"/>
+    <item id="ID_WHEELER_SMITH" icon="tests/wheeler-smith.svg"
+          name="Add Wheeler-Smith test"
+          description="English test for primary-age materials"
+          phrases="Wheeler-Smith;Readability test"/>
+    <item id="ID_ARI" icon="tests/ari-test.svg"
+          name="Add Automated Readability Index test"
+          description="English test for adult materials"
+          phrases="ARI;Readability test"/>
+    <item id="ID_ELF" icon="tests/easy-listening-formula.svg"
+          name="Add Easy Listening Formula"
+          description="English test for adult materials"
+          phrases="ELF;Readability test"/>
+    <item id="ID_FOG" icon="tests/gunning-fog-test.svg"
+          name="Add Gunning Fog test"
+          description="English test for secondary-age and adult materials"
+          phrases="Gunning Fog;Readability test"/>
+    <item id="ID_PSK_FOG" icon="tests/psk-fog.svg"
+          name="Add Powers-Sumner-Kearl (Gunning Fog) test"
+          description="English test for secondary-age materials"
+          phrases="PSK Gunning Fog;Readability test"/>
+    <item id="ID_LIX" icon="tests/lix-test.svg"
+          name="Add Läsbarhetsindex (Lix) test"
+          description="Test for secondary-age and adult materials"
+          phrases="Lix;Readability test"/>
+    <item id="ID_RIX" icon="tests/rix-test.svg"
+          name="Add Rate Index (Rix) test"
+          description="Test for secondary-age and adult materials"
+          phrases="Rix;Readability test"/>
+    <item id="ID_COLEMAN_LIAU" icon="tests/coleman-liau-test.svg"
+          name="Add Coleman-Liau test"
+          description="English test for secondary-age materials"
+          phrases="Coleman-Liau;Readability test"/>
+    <item id="ID_DANIELSON_BRYAN_1" icon="tests/danielson-bryan-1.svg"
+          name="Add Danielson-Bryan 1 test"
+          description="English test for secondary-age materials"
+          phrases="Danielson-Bryan 1;Readability test"/>
+    <item id="ID_DANIELSON_BRYAN_2" icon="tests/danielson-bryan-2.svg"
+          name="Add Danielson-Bryan 2 test"
+          description="English test for secondary-age materials"
+          phrases="Danielson-Bryan 2;Readability test"/>
+    <item id="ID_FORCAST" icon="tests/forcast-test.svg"
+          name="Add FORCAST test"
+          description="English test for adult materials"
+          phrases="FORCAST;Readability test"/>
+    <item id="ID_FARR_JENKINS_PATERSON" icon="tests/farr-jenkins-paterson.svg"
+          name="Add Farr-Jenkins-Paterson test"
+          description="English test for secondary-age materials"
+          phrases="Farr-Jenkins-Paterson;Readability test"/>
+    <item id="ID_NEW_FARR_JENKINS_PATERSON" icon="tests/new-farr-jenkins-paterson.svg"
+          name="Add New Farr-Jenkins-Paterson (Kincaid) test"
+          description="English test for adult materials"
+          phrases="New Farr-Jenkins-Paterson;Readability test"/>
+    <item id="ID_PSK_FARR_JENKINS_PATERSON" icon="tests/psk-farr-jenkins-paterson.svg"
+          name="Add Powers-Sumner-Kearl (Farr-Jenkins-Paterson) test"
+          description="English test for secondary-age materials"
+          phrases="PSK Farr-Jenkins-Paterson;Readability test"/>
+    <item id="ID_FLESCH" icon="tests/flesch-test.svg"
+          name="Add Flesch Reading Ease test"
+          description="English test for secondary-age and adult materials"
+          phrases="Flesch Reading Ease;Flesch;Readability test"/>
+    <item id="ID_FLESCH_KINCAID" icon="tests/flesch-kincaid-test.svg"
+          name="Add Flesch-Kincaid test"
+          description="English test for secondary-age and adult materials"
+          phrases="Flesch-Kincaid;Readability test"/>
+    <item id="ID_FLESCH_KINCAID_SIMPLIFIED" icon="tests/flesch-kincaid-test-simplified.svg"
+          name="Add Flesch-Kincaid (simplified) test"
+          description="English test for secondary-age and adult materials"
+          phrases="Flesch-Kincaid (simplified);Readability test"/>
+    <item id="ID_NEW_FOG_COUNT" icon="tests/new-fog-count-test.svg"
+          name="Add New Fog Count (Kincaid) test"
+          description="English test for adult materials"
+          phrases="New Fog Count;Readability test"/>
+    <item id="ID_EFLAW" icon="tests/eflaw-test.svg"
+          name="Add McAlpine EFLAW test"
+          description="English test for second-language materials"
+          phrases="EFLAW;Readability test"/>
+    <item id="ID_SMOG" icon="tests/smog-test.svg"
+          name="Add SMOG test"
+          description="English test for secondary-age and adult materials"
+          phrases="SMOG;Readability test"/>
+    <item id="ID_SMOG_SIMPLIFIED" icon="tests/smog-test-simplified.svg"
+          name="Add SMOG (simplified) test"
+          description="English test for secondary-age and adult materials"
+          phrases="SMOG (simplified);Readability test"/>
+    <item id="ID_SMOG_MODIFIED" icon="tests/modified-smog.svg"
+          name="Add Modified SMOG test"
+          description="English test for primary-age materials"
+          phrases="Modified SMOG;Readability test"/>
+    <item id="ID_SIMPLIFIED_ARI" icon="tests/new-ari-simplified.svg"
+          name="Add New Automated Readability Index (Kincaid, simplified) test"
+          description="English test for adult materials"
+          phrases="SARI;Readability test"/>
+    <item id="ID_NEW_ARI" icon="tests/new-ari.svg"
+          name="Add New Automated Readability Index (Kincaid) test"
+          description="English test for adult materials"
+          phrases="New ARI;Readability test"/>
+    <item id="ID_PSK_FLESCH" icon="tests/psk-test.svg"
+          name="Add Powers-Sumner-Kearl (Flesch) test"
+          description="English test for secondary-age materials"
+          phrases="PSK Flesch;Readability test"/>
+    <item id="ID_ADD_CUSTOM_TEST" icon="ribbon/add.svg" button="ID_CUSTOM_TESTS"
+          name="Create custom test"
+          description="Write your own readability formula"
+          phrases="Custom test;New test;Formula"/>
+    <item id="ID_ADD_CUSTOM_TEST_BASED_ON" icon="ribbon/add.svg" button="ID_CUSTOM_TESTS"
+          name="Create custom test based on another test"
+          description="Start a custom test from an existing formula"
+          phrases="Custom test;Copy test"/>
+    <item id="ID_ADD_CUSTOM_NEW_DALE_CHALL_TEST" icon="tests/dale-chall-test.svg" button="ID_CUSTOM_TESTS"
+          name="Create custom New Dale-Chall test"
+          description="Use New Dale-Chall with your own word list"
+          phrases="Custom test;Dale-Chall"/>
+    <item id="ID_ADD_CUSTOM_SPACHE_TEST" icon="tests/spache-test.svg" button="ID_CUSTOM_TESTS"
+          name="Create custom Spache test"
+          description="Use Spache with your own word list"
+          phrases="Custom test;Spache"/>
+    <item id="ID_ADD_CUSTOM_HARRIS_JACOBSON_TEST" icon="tests/harris-jacobson.svg" button="ID_CUSTOM_TESTS"
+          name="Create custom Harris-Jacobson test"
+          description="Use Harris-Jacobson with your own word list"
+          phrases="Custom test;Harris-Jacobson"/>
+    <item id="ID_ADD_CHILDRENS_PUBLISHING_TEST_BUNDLE" icon="ribbon/bundles.svg" button="ID_TEST_BUNDLES"
+          name="Add children's publishing tests"
+          description="Add the tests meant for children's publishing"
+          phrases="Test bundle;Bundles"/>
+    <item id="ID_ADD_ADULT_PUBLISHING_TEST_BUNDLE" icon="ribbon/bundles.svg" button="ID_TEST_BUNDLES"
+          name="Add young adult and adult publishing tests"
+          description="Add the tests meant for young adult and adult publishing"
+          phrases="Test bundle;Bundles"/>
+    <item id="ID_ADD_CHILDRENS_HEALTHCARE_TEST_BUNDLE" icon="ribbon/bundles.svg" button="ID_TEST_BUNDLES"
+          name="Add children's healthcare tests"
+          description="Add the tests meant for children's healthcare materials"
+          phrases="Test bundle;Bundles;Medical"/>
+    <item id="ID_ADD_ADULT_HEALTHCARE_TEST_BUNDLE" icon="ribbon/bundles.svg" button="ID_TEST_BUNDLES"
+          name="Add adult healthcare tests"
+          description="Add the tests meant for adult healthcare materials"
+          phrases="Test bundle;Bundles;Medical"/>
+    <item id="ID_ADD_MILITARY_COVERNMENT_TEST_BUNDLE" icon="ribbon/bundles.svg" button="ID_TEST_BUNDLES"
+          name="Add military and government tests"
+          description="Add the tests meant for military and government materials"
+          phrases="Test bundle;Bundles"/>
+    <item id="ID_ADD_SECOND_LANGUAGE_TEST_BUNDLE" icon="ribbon/bundles.svg" button="ID_TEST_BUNDLES"
+          name="Add second language education tests"
+          description="Add the tests meant for second-language materials"
+          phrases="Test bundle;Bundles;ESL"/>
+    <item id="ID_ADD_BROADCASTING_TEST_BUNDLE" icon="ribbon/bundles.svg" button="ID_TEST_BUNDLES"
+          name="Add broadcasting tests"
+          description="Add the tests meant for broadcast scripts"
+          phrases="Test bundle;Bundles"/>
+    <item id="ID_GENERAL_DOCUMENT_TEST_BUNDLE" icon="ribbon/bundles.svg" button="ID_TEST_BUNDLES"
+          name="Add general document tests"
+          description="Add the tests meant for general documents"
+          phrases="Test bundle;Bundles"/>
+    <item id="ID_TECHNICAL_DOCUMENT_TEST_BUNDLE" icon="ribbon/bundles.svg" button="ID_TEST_BUNDLES"
+          name="Add technical document tests"
+          description="Add the tests meant for technical documents"
+          phrases="Test bundle;Bundles"/>
+    <item id="ID_NONNARRATIVE_DOCUMENT_TEST_BUNDLE" icon="ribbon/bundles.svg" button="ID_TEST_BUNDLES"
+          name="Add structured form tests"
+          description="Add the tests meant for forms and other non-narrative text"
+          phrases="Test bundle;Bundles;Forms"/>
+    <item id="ID_ADULT_LITERATURE_DOCUMENT_TEST_BUNDLE" icon="ribbon/bundles.svg" button="ID_TEST_BUNDLES"
+          name="Add literature tests"
+          description="Add the tests meant for young adult and adult literature"
+          phrases="Test bundle;Bundles"/>
+    <item id="ID_CHILDRENS_LITERATURE_DOCUMENT_TEST_BUNDLE" icon="ribbon/bundles.svg" button="ID_TEST_BUNDLES"
+          name="Add children's literature tests"
+          description="Add the tests meant for children's literature"
+          phrases="Test bundle;Bundles"/>
+    <item id="ID_ADD_CUSTOM_TEST_BUNDLE" icon="ribbon/add.svg" button="ID_TEST_BUNDLES"
+          name="Create test bundle"
+          description="Group tests to add to projects at once"
+          phrases="Test bundle;New bundle"/>
+    <item id="ID_EDIT_CUSTOM_TEST_BUNDLE" icon="ribbon/bundles.svg" button="ID_TEST_BUNDLES"
+          name="Edit test bundle"
+          description="Change the tests in a bundle"
+          phrases="Test bundle"/>
+    <item id="ID_REMOVE_TEST" icon="ribbon/delete.svg"
+          name="Remove selected test"
+          description="Remove the selected test from the project"
+          phrases="Delete test"/>
+    <item id="ID_TESTS_OVERVIEW" icon="ribbon/tests-overview.svg"
+          name="View tests overview"
+          description="See information about each readability test"
+          phrases="Tests overview;Compare tests"/>
+    <item id="ID_TEST_EXPLANATIONS_WINDOW" icon="ribbon/formula.svg"
+          name="Toggle test explanations"
+          description="Read an explanation of the selected test score"
+          phrases="Test explanations"/>
+    <item id="ID_WORD_LISTS" icon="tests/dale-chall-test.svg"
+          name="View word lists"
+          description="See the word lists used by readability tests"
+          phrases="Word lists"/>
+    <item id="ID_DOLCH_WORD_LIST_WINDOW" icon="tests/dolch.svg" button="ID_WORD_LISTS"
+          name="View Dolch sight words list"
+          description="See the Dolch sight words"
+          phrases="Word lists;Dolch"/>
+    <item id="ID_HARRIS_JACOBSON_WORD_LIST_WINDOW" icon="tests/harris-jacobson.svg" button="ID_WORD_LISTS"
+          name="View Harris-Jacobson word list"
+          description="See the Harris-Jacobson familiar words"
+          phrases="Word lists"/>
+    <item id="ID_DC_WORD_LIST_WINDOW" icon="tests/dale-chall-test.svg" button="ID_WORD_LISTS"
+          name="View New Dale-Chall word list"
+          description="See the New Dale-Chall familiar words"
+          phrases="Word lists"/>
+    <item id="ID_SPACHE_WORD_LIST_WINDOW" icon="tests/spache-test.svg" button="ID_WORD_LISTS"
+          name="View Spache Revised word list"
+          description="See the Spache Revised familiar words"
+          phrases="Word lists"/>
+    <item id="ID_STOCKER_CATHOLIC_WORD_LIST_WINDOW" icon="tests/stocker.svg" button="ID_WORD_LISTS"
+          name="View Stocker's Catholic supplement"
+          description="See the Stocker's Catholic supplement words"
+          phrases="Word lists;Stocker"/>
+    <item id="ID_EDIT_WORD_LIST" icon="ribbon/edit-document.svg" button="ID_WORD_LISTS"
+          name="Edit word list"
+          description="Edit a word list file"
+          phrases="Word lists"/>
+    <item id="ID_BLANK_DB2_GRAPH" icon="tests/danielson-bryan-2.svg" button="ID_BLANK_GRAPHS"
+          name="Create blank Danielson-Bryan 2 graph"
+          description="Print or save an empty Danielson-Bryan 2 template"
+          phrases="Blank graphs;Template"/>
+    <item id="ID_BLANK_FLESCH_GRAPH" icon="tests/flesch-test.svg" button="ID_BLANK_GRAPHS"
+          name="Create blank Flesch Reading Ease chart"
+          description="Print or save an empty Flesch chart template"
+          phrases="Blank graphs;Template"/>
+    <item id="ID_BLANK_FRY_GRAPH" icon="tests/fry-test.svg" button="ID_BLANK_GRAPHS"
+          name="Create blank Fry graph"
+          description="Print or save an empty Fry graph template"
+          phrases="Blank graphs;Template"/>
+    <item id="ID_BLANK_LIX_GRAPH" icon="tests/lix-test.svg" button="ID_BLANK_GRAPHS"
+          name="Create blank Lix gauge"
+          description="Print or save an empty Lix gauge template"
+          phrases="Blank graphs;Template"/>
+    <item id="ID_BLANK_RAYGOR_GRAPH" icon="tests/raygor-test.svg" button="ID_BLANK_GRAPHS"
+          name="Create blank Raygor graph"
+          description="Print or save an empty Raygor graph template"
+          phrases="Blank graphs;Template"/>
+    <item id="ID_BLANK_CRAWFORD_GRAPH" icon="tests/crawford.svg" button="ID_BLANK_GRAPHS"
+          name="Create blank Crawford graph"
+          description="Print or save an empty Crawford graph template"
+          phrases="Blank graphs;Template;Spanish"/>
+    <item id="ID_BLANK_FRASE_GRAPH" icon="tests/frase.svg" button="ID_BLANK_GRAPHS"
+          name="Create blank FRASE graph"
+          description="Print or save an empty FRASE graph template"
+          phrases="Blank graphs;Template;Spanish"/>
+    <item id="ID_BLANK_GPM_GRAPH" icon="tests/gilliam-pena-mountain-fry-graph.svg" button="ID_BLANK_GRAPHS"
+          name="Create blank Gilliam-Peña-Mountain graph"
+          description="Print or save an empty Gilliam-Peña-Mountain template"
+          phrases="Blank graphs;Template;Spanish"/>
+    <item id="ID_BLANK_INFLESZ_GRAPH" icon="tests/inflesz-test.svg" button="ID_BLANK_GRAPHS"
+          name="Create blank INFLESZ chart"
+          description="Print or save an empty INFLESZ template"
+          phrases="Blank graphs;Template;Spanish"/>
+    <item id="ID_BLANK_GERMAN_LIX_GRAPH" icon="tests/lix-test.svg" button="ID_BLANK_GRAPHS"
+          name="Create blank German Lix gauge"
+          description="Print or save an empty German Lix gauge template"
+          phrases="Blank graphs;Template;German"/>
+    <item id="ID_BLANK_SCHWARTZ_GRAPH" icon="tests/schwartz.svg" button="ID_BLANK_GRAPHS"
+          name="Create blank Schwartz graph"
+          description="Print or save an empty Schwartz graph template"
+          phrases="Blank graphs;Template;German"/>
+
+    <!-- tools -->
+    <item id="ID_WEB_HARVEST" icon="ribbon/web-export.svg"
+          name="Harvest webpages"
+          description="Download and analyze multiple webpages"
+          phrases="Web harvester;Download;Website"/>
+    <item id="wxID_PREFERENCES" icon="ribbon/configure.svg"
+          name="Edit program options"
+          description="Change the program's general options"
+          phrases="Options;Preferences;Settings"/>
+    <item id="ID_VIEW_LOG_REPORT" icon="ribbon/log-book.svg"
+          name="View log report"
+          description="Show the program's messages and warnings"
+          phrases="Log;Errors"/>
+    <item id="ID_SCRIPT_WINDOW" icon="ribbon/dev-tools.svg"
+          name="Open developer tools"
+          description="Write and run Lua scripts"
+          phrases="Lua;Scripting;Script"/>
+    <item id="ID_TOOLS_MERGE_IMAGES" icon="ribbon/photos-merge.svg"
+          name="Merge images"
+          description="Combine images into a single image"
+          phrases="Combine images"/>
+    <item id="ID_TOOLS_IMAGE_EFFECT" icon="ribbon/paint.svg"
+          name="Apply image effect"
+          description="Apply an effect to an image and save the result"
+          phrases="Image effect;Edit image"/>
+  </category>
+  <category name="Help">
+    <item id="wxID_HELP" icon="ribbon/electronic-help.svg"
+          name="Open help"
+          description="Read the documentation in a browser"
+          phrases="Help;Documentation"/>
+    <item id="ID_HELP_MANUAL" icon="ribbon/help.svg"
+          name="Read the manual"
+          description="Open the full user manual"
+          phrases="Manual;User guide"/>
+    <item id="ID_TESTS_REFERENCE" icon="ribbon/tests-overview.svg"
+          name="Read the readability tests reference"
+          description="Learn about each readability test"
+          phrases="Tests reference"/>
+    <item id="ID_SHORTCUTS_CHEATSHEET" icon="ribbon/keyboard-shortcuts.svg"
+          name="View keyboard shortcuts"
+          description="Read the keyboard shortcuts cheatsheet"
+          phrases="Shortcuts;Hotkeys"/>
+    <item id="ID_RELEASE_NOTES" icon="ribbon/paper-notes.svg"
+          name="View release notes"
+          description="See what changed in this version"
+          phrases="Release notes;What's new"/>
+    <item id="ID_PROGRAMMING_MANUAL" icon="ribbon/lua-dark-mode.svg"
+          name="Read the Lua programming manual"
+          description="Learn how to automate the program with Lua"
+          phrases="Programming manual;Lua;Scripting"/>
+    <item id="ID_SYSADMIN" icon="ribbon/system-admin.svg"
+          name="Read the system administrator manual"
+          description="Learn how to deploy and configure the program"
+          phrases="System admin;Installation"/>
+    <item id="ID_CHECK_FOR_UPDATES" icon="ribbon/updates.svg"
+          name="Check for updates"
+          description="See whether a newer version is available"
+          phrases="Updates;Upgrade"/>
+    <item id="ID_SUPPORT" icon="ribbon/support.svg"
+          name="Contact support"
+          description="Get help from the program's support"
+          phrases="Support;Feedback"/>
+    <item id="wxID_ABOUT" icon="ribbon/app-logo.svg"
+          name="View version information"
+          description="Show the version and license"
+          phrases="About;Version;License"/>
+    <item id="help-getting-started" icon="ribbon/help.svg"
+          help="online/examples-getting-started.html"
+          name="Get started"
+          description="Learn the basics with an example"
+          phrases="Tutorial;Introduction;Getting started"/>
+    <item id="help-creating-a-new-project" icon="ribbon/help.svg"
+          help="online/creating-a-new-project.html"
+          name="Get help on creating a project"
+          description="Learn how to start a standard or batch project"
+          phrases="How do I create a project"/>
+    <item id="help-reviewing-standard-projects" icon="ribbon/help.svg"
+          help="online/reviewing-standard-projects.html"
+          name="Get help on reviewing standard projects"
+          description="Learn about a standard project's results"/>
+    <item id="help-reviewing-batch-project" icon="ribbon/help.svg"
+          help="online/reviewing-batch-project.html"
+          name="Get help on reviewing batch projects"
+          description="Learn about a batch project's results"/>
+    <item id="help-customizing-results" icon="ribbon/help.svg"
+          help="online/customizing-results.html"
+          name="Get help on customizing results"
+          description="Learn how to change the graphs and reports"/>
+    <item id="help-publishing" icon="ribbon/help.svg"
+          help="online/publishing.html"
+          name="Get help on publishing"
+          description="Learn how to print and export results"
+          phrases="How do I export;How do I print"/>
+    <item id="help-custom-tests-and-bundles" icon="ribbon/help.svg"
+          help="online/custom-tests-and-bundles.html"
+          name="Get help on custom tests and bundles"
+          description="Learn how to create tests and test bundles"/>
+    <item id="help-program-options" icon="ribbon/help.svg"
+          help="online/program-options.html"
+          name="Get help on program options"
+          description="Learn about the program's settings"/>
+    <item id="help-analysis-notes" icon="ribbon/help.svg"
+          help="online/analysis-notes.html"
+          name="Get help on how documents are analyzed"
+          description="Learn how text is excluded and sentences and syllables are counted"
+          phrases="Analysis notes"/>
+    <item id="help-readability-tests-english" icon="ribbon/help.svg"
+          help="online/readability-tests-english.html"
+          name="Get help on English readability tests"
+          description="Learn about the English tests"/>
+    <item id="help-readability-tests-spanish" icon="ribbon/help.svg"
+          help="online/readability-tests-spanish.html"
+          name="Get help on Spanish readability tests"
+          description="Learn about the Spanish tests"/>
+    <item id="help-readability-tests-german" icon="ribbon/help.svg"
+          help="online/readability-tests-german.html"
+          name="Get help on German readability tests"
+          description="Learn about the German tests"/>
+  </category>
+</tellme>

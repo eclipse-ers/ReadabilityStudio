@@ -710,6 +710,7 @@ stage_directory(${PROJECT_NAME} "docs/readability-studio-api/docs" "readability-
 stage_directory(${PROJECT_NAME} "docs/lua-5.4/doc" "readability-studio-manual/lua-5.4/doc")
 stage_directory(${PROJECT_NAME} "resources/scripting" "")
 stage_directory(${PROJECT_NAME} "resources/report-themes" "report-themes" CLEAN)
+stage_file(${PROJECT_NAME} "resources/tellme.xml")
 stage_directory(${PROJECT_NAME} "examples" "examples" CLEAN)
 
 # Translations

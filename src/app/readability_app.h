@@ -432,6 +432,8 @@ class ReadabilityApp final : public Wisteria::UI::BaseApp
 #endif
     void LoadInterface();
     void LoadMenus();
+    /// @brief Connects the Tell Me features to their commands and loads them.
+    void RegisterTellMeFeatures();
 
     /// @brief Constructs the options handler.
     /// @warning This must be called after `BaseApp::OnInit()` has be called

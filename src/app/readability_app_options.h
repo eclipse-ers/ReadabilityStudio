@@ -1541,6 +1541,17 @@ class ReadabilityAppOptions
 
     void SetUserAgent(const wxString& path) { m_userAgent = path; }
 
+    /// @returns The recently used Tell Me feature IDs, newest first.
+    [[nodiscard]]
+    const std::vector<wxString>& GetRecentTellMeIds() const noexcept
+        {
+        return m_recentTellMeIds;
+        }
+
+    /// @brief Sets the recently used Tell Me feature IDs.
+    /// @param ids The IDs, newest first.
+    void SetRecentTellMeIds(std::vector<wxString> ids) { m_recentTellMeIds = std::move(ids); }
+
     /** @brief Disable SSL certificate verification.
         @details This can be used to connect to self-signed servers or
             other invalid SSL connections.\n
@@ -2655,6 +2666,7 @@ class ReadabilityAppOptions
     // so avoid using those words.
     wxString m_userAgent{ _DT(L"Mozilla/5.0 (") + wxGetOsDescription() +
                           _DT(L") WebKit/12.0 WebLion") };
+    std::vector<wxString> m_recentTellMeIds;
     bool m_disablePeerVerify{ false };
     bool m_useJsCookies{ false };
     bool m_persistJsCookies{ false };
@@ -3089,6 +3101,7 @@ class ReadabilityAppOptions
     inline constexpr static std::string_view XML_WINDOW_WIDTH{ _DT("app-window-width") };
     inline constexpr static std::string_view XML_WINDOW_HEIGHT{ _DT("app-window-height") };
     inline constexpr static std::string_view XML_UI_LANGUAGE{ _DT("ui-language") };
+    inline constexpr static std::string_view XML_TELL_ME_RECENT{ _DT("tell-me-recent") };
     // web harvester options
     inline constexpr static std::string_view XML_USER_AGENT{ _DT("user-agent") };
     inline constexpr static std::string_view XML_DISABLE_PEER_VERIFY{ _DT("disable-peer-verify") };

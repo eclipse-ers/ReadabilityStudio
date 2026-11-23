@@ -473,8 +473,21 @@ ProjectDocChildFrame::ProjectDocChildFrame(wxDocument* doc, wxView* view, wxFram
          XRCID("ID_BATCH_EXPORT_FILTERED_DOCUMENTS"));
     Bind(wxEVT_MENU, &ProjectDocChildFrame::OnMenuCapture, this,
          XRCID("ID_ADD_ITEM_TO_DICTIONARY"));
-    Bind(wxEVT_MENU, &ProjectDocChildFrame::OnMenuCapture, this,
-         XRCID("ID_ADD_ITEM_TO_DICTIONARY"));
+
+    // batch-only commands aren't in other projects' ribbons or menus, so report them as
+    // disabled to anything that asks (e.g., the Tell Me search)
+    if (!doc->IsKindOf(wxCLASSINFO(BatchProjectDoc)))
+        {
+        for (const auto batchCommandId :
+             { XRCID("ID_SEND_TO_STANDARD_PROJECT"), XRCID("ID_STATISTICS_WINDOW"),
+               XRCID("ID_REMOVE_DOCUMENT"), XRCID("ID_EXPORT_SCORES_AND_STATISTICS"),
+               XRCID("ID_EXPORT_STATISTICS"), XRCID("ID_BATCH_EXPORT_FILTERED_DOCUMENTS") })
+            {
+            Bind(
+                wxEVT_UPDATE_UI, [](wxUpdateUIEvent& event) { event.Enable(false); },
+                batchCommandId);
+            }
+        }
 
     // bind the test menu items to their handlers
     if (doc->IsKindOf(wxCLASSINFO(BatchProjectDoc)) &&

@@ -1213,7 +1213,26 @@ bool BaseProjectView::OnCreate(wxDocument* doc, [[maybe_unused]] long flags)
 
     // quick access toolbar
     m_quickToolbar = new wxAuiToolBar(m_panel, wxID_ANY);
-    mainSizer->Add(GetQuickToolbar(), wxSizerFlags{}.Expand());
+    // quick access toolbar and Tell Me share the row above the ribbon
+    auto* quickAccessSizer = new wxBoxSizer(wxHORIZONTAL);
+    quickAccessSizer->Add(GetQuickToolbar(), wxSizerFlags{ 1 }.Expand());
+    m_tellMeCtrl = new Wisteria::UI::TellMeCtrl(m_panel, wxID_ANY, nullptr,
+                                                m_frame->FromDIP(wxSize{ 300, -1 }));
+    m_tellMeCtrl->EnableFindRow(true);
+    quickAccessSizer->Add(m_tellMeCtrl, wxSizerFlags{}.CentreVertical().Border(wxRIGHT));
+    mainSizer->Add(quickAccessSizer, wxSizerFlags{}.Expand());
+    // finding text from Tell Me runs it through the search bar
+    m_tellMeCtrl->Bind(wxEVT_SEARCH,
+                       [this](wxCommandEvent& event)
+                       {
+                           if (GetSearchPanel() != nullptr && !event.GetString().empty())
+                               {
+                               GetSearchPanel()->SetFindString(event.GetString());
+                               GetSearchPanel()->Activate();
+                               const wxCommandEvent cmd{ wxEVT_NULL };
+                               GetSearchPanel()->OnSearch(cmd);
+                               }
+                       });
     // save
     GetQuickToolbar()->AddTool(wxID_SAVE, _(L"Save the project"),
                                wxArtProvider::GetBitmapBundle(wxART_FILE_SAVE, wxART_BUTTON));
@@ -1268,7 +1287,7 @@ bool BaseProjectView::OnCreate(wxDocument* doc, [[maybe_unused]] long flags)
     frameSizer->Add(m_panel, wxSizerFlags{ 1 }.Expand());
     m_frame->SetSizer(frameSizer);
 
-    const std::array<wxAcceleratorEntry, 18> accelEntries = {
+    std::vector<wxAcceleratorEntry> accelEntries{
         wxAcceleratorEntry(wxACCEL_NORMAL, WXK_F1, wxID_HELP),
         wxAcceleratorEntry(wxACCEL_CMD, 'N', wxID_NEW),
         wxAcceleratorEntry(wxACCEL_CMD, 'O', wxID_OPEN),
@@ -1292,8 +1311,28 @@ bool BaseProjectView::OnCreate(wxDocument* doc, [[maybe_unused]] long flags)
         wxAcceleratorEntry(wxACCEL_CMD, WXK_RIGHT, XRCID("ID_SEND_TO_STANDARD_PROJECT")),
         wxAcceleratorEntry(wxACCEL_NORMAL, WXK_F6, XRCID("ID_LAUNCH_SOURCE_FILE")),
     };
+#if defined(__WXOSX__)
+    // Option+Q types a character on macOS, so use Control+Option+Q
+    accelEntries.emplace_back(wxACCEL_RAW_CTRL | wxACCEL_ALT, L'Q', XRCID("ID_TELL_ME"));
+#else
+    accelEntries.emplace_back(wxACCEL_ALT, L'Q', XRCID("ID_TELL_ME"));
+#endif
 
-    m_frame->SetAcceleratorTable(wxAcceleratorTable{ accelEntries.size(), accelEntries.data() });
+    m_frame->SetAcceleratorTable(
+        wxAcceleratorTable{ static_cast<int>(accelEntries.size()), accelEntries.data() });
+    m_frame->Bind(
+        wxEVT_MENU,
+        [this]([[maybe_unused]]
+               wxCommandEvent& event)
+        {
+            if (m_tellMeCtrl != nullptr)
+                {
+                m_tellMeCtrl->SetFocus();
+                m_tellMeCtrl->SelectAll();
+                m_tellMeCtrl->ShowResults();
+                }
+        },
+        XRCID("ID_TELL_ME"));
 
     Bind(wxEVT_RIBBONBAR_TAB_LEFT_DCLICK, &BaseProjectView::OnDClickRibbonBar, this, wxID_ANY);
     Bind(wxEVT_RIBBONBAR_PAGE_CHANGED, &BaseProjectView::OnClickRibbonBar, this, wxID_ANY);

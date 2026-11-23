@@ -86,6 +86,7 @@
 #include "../ui/dialogs/test_bundle_dlg.h"
 #include "../ui/dialogs/tools_options_dlg.h"
 #include <algorithm>
+#include <array>
 #include <utility>
 #include <wx/dir.h>
 #include <wx/richmsgdlg.h>
@@ -760,6 +761,7 @@ bool ReadabilityApp::OnInit()
 
     // load the full set of user settings
     GetAppOptions()->LoadOptionsFile(appSettingFolderPath + L"Settings.xml", false);
+    GetTellMeRegistry().SetRecentIds(GetAppOptions()->GetRecentTellMeIds());
 
     // theme the exported header row of list controls to match the report theme's
     // banner color (the secondary accent, as used for the summary report's banner heading)
@@ -1585,6 +1587,7 @@ void ReadabilityApp::LoadInterface()
 
     InitProjectSidebar();
     InitStartPage();
+    RegisterTellMeFeatures();
 
     // show the interface
     GetMainFrame()->Centre();
@@ -1595,10 +1598,88 @@ void ReadabilityApp::LoadInterface()
     }
 
 //-----------------------------------
+void ReadabilityApp::RegisterTellMeFeatures()
+    {
+    auto& registry = GetTellMeRegistry();
+
+    // the project document of a project frame
+    const auto getProjectDoc = [](wxWindow* frame) -> const BaseProjectDoc*
+    {
+        const auto* docFrame = dynamic_cast<wxDocChildFrame*>(frame);
+        return (docFrame != nullptr) ?
+                   dynamic_cast<const BaseProjectDoc*>(docFrame->GetDocument()) :
+                   nullptr;
+    };
+    const auto sendMenuCommand = [](wxWindow* frame, const wxWindowID commandId)
+    {
+        if (frame != nullptr)
+            {
+            wxCommandEvent cmd{ wxEVT_MENU, commandId };
+            cmd.SetEventObject(frame);
+            frame->ProcessWindowEvent(cmd);
+            }
+    };
+
+    // readability tests are added from the test dropdown menus, so they are available
+    // when one of those buttons is and the test supports the project's language
+    const std::array<wxWindowID, 4> testButtonIds{ XRCID("ID_PRIMARY_AGE_TESTS_BUTTON"),
+                                                   XRCID("ID_SECONDARY_AGE_TESTS_BUTTON"),
+                                                   XRCID("ID_ADULT_TESTS_BUTTON"),
+                                                   XRCID("ID_SECOND_LANGUAGE_TESTS_BUTTON") };
+    const auto isTestMenuAvailable = [testButtonIds](wxWindow* frame)
+    {
+        return std::ranges::any_of(
+            testButtonIds, [frame](const wxWindowID buttonId)
+            { return Wisteria::UI::TellMeRegistry::IsRibbonButtonAvailable(frame, buttonId); });
+    };
+    for (const auto& test : BaseProject::GetDefaultReadabilityTestsTemplate().get_tests())
+        {
+        const wxWindowID interfaceId{ test.get_interface_id() };
+        const wxString testId{ wxXmlResource::FindXRCIDById(interfaceId) };
+        if (testId.empty())
+            {
+            continue;
+            }
+        registry.RegisterAction(
+            testId, [interfaceId, sendMenuCommand](wxWindow* frame)
+            { sendMenuCommand(frame, interfaceId); },
+            [test, getProjectDoc, isTestMenuAvailable](wxWindow* frame)
+            {
+                const auto* projectDoc = getProjectDoc(frame);
+                return projectDoc != nullptr &&
+                       test.has_language(projectDoc->GetProjectLanguage()) &&
+                       isTestMenuAvailable(frame);
+            });
+        }
+    // Dolch is English only
+    registry.RegisterAction(
+        L"ID_DOLCH",
+        [sendMenuCommand](wxWindow* frame) { sendMenuCommand(frame, XRCID("ID_DOLCH")); },
+        [getProjectDoc, isTestMenuAvailable](wxWindow* frame)
+        {
+            const auto* projectDoc = getProjectDoc(frame);
+            return projectDoc != nullptr &&
+                   projectDoc->GetProjectLanguage() == readability::test_language::english_test &&
+                   isTestMenuAvailable(frame);
+        });
+
+    // everything else in the file is a ribbon button or menu command, named by its XRC ID
+    registry.SetCommandResolver([](const wxString& name) -> std::optional<wxWindowID>
+                                { return wxXmlResource::GetXRCID(name); });
+
+    const wxString localizedFile{ _DT(L"tellme_es.xml") };
+    LoadTellMeFile((m_preInitOptions.m_uiLanguage == UiLanguage::Spanish &&
+                    !FindResourceFile(localizedFile).empty()) ?
+                       localizedFile :
+                       wxString{ _DT(L"tellme.xml") });
+    }
+
+//-----------------------------------
 int ReadabilityApp::OnExit()
     {
     wxLogDebug(__func__);
     m_webHarvester.CancelPending();
+    GetAppOptions()->SetRecentTellMeIds(GetTellMeRegistry().GetRecentIds());
     GetAppOptions()->SaveOptionsFile();
 
     return BaseApp::OnExit();
