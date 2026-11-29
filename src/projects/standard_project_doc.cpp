@@ -62,7 +62,10 @@
 #include "../Wisteria-Dataviz/src/ui/dialogs/listdlg.h"
 #include "../graphs/schwartzgraph.h"
 #include "../indexing/diacritics.h"
+#include "../Wisteria-Dataviz/src/reporting/htmldashboardprintout.h"
+#include "../Wisteria-Dataviz/src/reporting/svgreportprintout.h"
 #include "../readability/readability.h"
+#include "../results-format/dashboard_format.h"
 #include "../results-format/project_report_format.h"
 #include "../results-format/word_collection_text_formatting.h"
 #include "../ui/dialogs/project_wizard_dlg.h"
@@ -197,6 +200,7 @@ void ProjectDoc::RefreshStatisticsReports()
     const wxWindowUpdateLocker noUpdates(GetDocumentWindow());
     const BaseProjectProcessingLock processingLock(this);
     DisplayStatistics();
+    DisplayDashboard();
 
     view->UpdateSideBarIcons();
     view->UpdateRibbonState();
@@ -236,6 +240,7 @@ void ProjectDoc::RefreshGraphs()
     DisplayReadabilityGraphs();
     DisplayWordCharts();
     DisplaySentenceCharts();
+    DisplayDashboard();
 
     GetDocumentWindow()->Refresh();
     ResetRefreshRequired();
@@ -293,6 +298,7 @@ void ProjectDoc::RefreshProject()
             {
             UpdateHighlightedTextWindows();
             }
+        DisplayDashboard();
 
         view->UpdateSideBarIcons();
         view->UpdateRibbonState();
@@ -399,6 +405,7 @@ void ProjectDoc::RefreshProject()
         DisplayGrammar();
         DisplayPlainLanguageGuide();
         DisplaySightWords();
+        DisplayDashboard();
 
         DeleteUniqueWordMap();
 
@@ -711,6 +718,7 @@ bool ProjectDoc::OnOpenDocument(const wxString& filename)
         DisplayGrammar();
         DisplayPlainLanguageGuide();
         DisplaySightWords();
+        DisplayDashboard();
 
         DeleteUniqueWordMap();
         }
@@ -729,8 +737,14 @@ bool ProjectDoc::OnOpenDocument(const wxString& filename)
     view->Present();
     UpdateAllViews();
 
-    const auto selectedIndex =
-        view->GetSideBar()->FindFolder(BaseProjectView::SIDEBAR_READABILITY_SCORES_SECTION_ID);
+    // show the dashboard first (or the scores if there isn't one)
+    auto selectedIndex =
+        view->GetSideBar()->FindFolder(BaseProjectView::SIDEBAR_DASHBOARD_SECTION_ID);
+    if (!selectedIndex.has_value())
+        {
+        selectedIndex =
+            view->GetSideBar()->FindFolder(BaseProjectView::SIDEBAR_READABILITY_SCORES_SECTION_ID);
+        }
     view->GetSideBar()->SelectFolder(selectedIndex.value_or(0), true);
 
     ShowQueuedMessages();
@@ -1151,6 +1165,7 @@ void ProjectDoc::DisplayReadabilityScores(const bool setFocus)
         {
         view->GetReadabilityScoresList()->Clear();
         }
+    m_dashboardTestResults.clear();
 
     for (auto& rTest : GetReadabilityTests().get_tests())
         {
@@ -1543,6 +1558,7 @@ bool ProjectDoc::OnNewDocument()
         DisplayGrammar();
         DisplayPlainLanguageGuide();
         DisplaySightWords();
+        DisplayDashboard();
 
         DeleteUniqueWordMap();
 
@@ -1554,8 +1570,14 @@ bool ProjectDoc::OnNewDocument()
         UpdateAllViews();
         }
 
-    const auto selectedIndex =
-        view->GetSideBar()->FindFolder(BaseProjectView::SIDEBAR_READABILITY_SCORES_SECTION_ID);
+    // show the dashboard first (or the scores if there isn't one)
+    auto selectedIndex =
+        view->GetSideBar()->FindFolder(BaseProjectView::SIDEBAR_DASHBOARD_SECTION_ID);
+    if (!selectedIndex.has_value())
+        {
+        selectedIndex =
+            view->GetSideBar()->FindFolder(BaseProjectView::SIDEBAR_READABILITY_SCORES_SECTION_ID);
+        }
     view->GetSideBar()->SelectFolder(selectedIndex.value_or(0), true);
 
     if (GetTotalWords() == 0)
@@ -4287,6 +4309,226 @@ void ProjectDoc::DisplayStatistics()
     }
 
 //-------------------------------------------------------
+std::vector<std::wstring> ProjectDoc::GetDashboardTestRanking() const
+    {
+    const auto& ranking = GetDashboardRankings().GetTests(GetProjectLanguage());
+    if (!ranking.empty())
+        {
+        return ranking;
+        }
+    // by default, every test is ranked (with the language's preferred tests first)
+    auto defaultRanking = BaseProjectView::GetDefaultDashboardTestRanking(GetProjectLanguage());
+    for (const auto& result : m_dashboardTestResults)
+        {
+        if (std::ranges::find(defaultRanking, result.m_id) == defaultRanking.cend())
+            {
+            defaultRanking.push_back(result.m_id);
+            }
+        }
+    return defaultRanking;
+    }
+
+//-------------------------------------------------------
+std::vector<std::wstring> ProjectDoc::GetDashboardReadabilityGraphRanking() const
+    {
+    const auto& ranking = GetDashboardRankings().GetReadabilityGraphs(GetProjectLanguage());
+    return ranking.empty() ?
+               BaseProjectView::GetDefaultDashboardReadabilityGraphRanking(GetProjectLanguage()) :
+               ranking;
+    }
+
+//-------------------------------------------------------
+void ProjectDoc::DisplayDashboard()
+    {
+    auto* view = dynamic_cast<ProjectView*>(GetFirstView());
+    wxASSERT_MSG(view, L"Project view is null in DisplayDashboard()!");
+    if (view == nullptr)
+        {
+        return;
+        }
+
+    DashboardContent content;
+    content.m_title = GetTitle();
+
+    // scores
+    content.m_testResults = m_dashboardTestResults;
+    content.m_primaryTest =
+        DashboardData::SelectPrimaryTest(GetDashboardTestRanking(), content.m_testResults);
+
+    // goals
+    for (const auto& goal : GetTestGoals())
+        {
+        if (!goal.HasGoals())
+            {
+            continue;
+            }
+        const auto [sTest, found] = GetReadabilityTests().find_test(goal.GetName().c_str());
+        content.m_goals.push_back({ found ? wxString{ sTest->get_test().get_long_name().c_str() } :
+                                            wxString{ goal.GetName().c_str() },
+                                    goal.GetPassFailFlags().all() });
+        }
+    for (const auto& goal : GetStatGoals())
+        {
+        if (!goal.HasGoals())
+            {
+            continue;
+            }
+        const auto statGoalLabel = GetStatGoalLabels().find({ goal.GetName(), goal.GetName() });
+        content.m_goals.push_back({ (statGoalLabel != GetStatGoalLabels().cend()) ?
+                                        wxString{ statGoalLabel->first.second.c_str() } :
+                                        wxString{ goal.GetName().c_str() },
+                                    goal.GetPassFailFlags().all() });
+        }
+
+    // statistics
+    content.m_wordCount = GetTotalWords();
+    content.m_sentenceCount = GetTotalSentences();
+    content.m_averageSentenceLength = safe_divide<double>(GetTotalWords(), GetTotalSentences());
+    content.m_complexWordPercentage =
+        DashboardData::Percentage(GetTotal3PlusSyllabicWords(), GetTotalWords());
+    content.m_difficultSentenceCount = GetTotalOverlyLongSentences();
+
+    // longest sentence (if there is a tie, this will be the first one)
+    if (GetWords() != nullptr && LoadingOriginalTextSucceeded() &&
+        static_cast<size_t>(GetLongestSentenceIndex()) < GetWords()->get_sentences().size())
+        {
+        const auto sentenceIndex = static_cast<size_t>(GetLongestSentenceIndex());
+        auto punctPos = GetWords()->get_punctuation().cbegin();
+        content.m_longestSentence =
+            ProjectReportFormat::FormatSentence(this, GetWords()->get_sentences()[sentenceIndex],
+                                                punctPos, GetWords()->get_punctuation().cend());
+        content.m_longestSentenceNumber = sentenceIndex + 1;
+        content.m_longestSentenceWordCount = static_cast<size_t>(GetLongestSentence());
+        }
+
+    // egregious grammar errors
+    if (GetGrammarInfo().IsMisspellingsEnabled())
+        {
+        content.m_grammarIssues.push_back({ _(L"Misspellings"), GetMisspelledWordCount(),
+                                            DashboardFormat::ToAnchor(NavLink::Misspellings) });
+        }
+    if (GetGrammarInfo().IsRepeatedWordsEnabled())
+        {
+        content.m_grammarIssues.push_back({ BaseProjectView::GetRepeatedWordsLabel(),
+                                            GetDuplicateWordCount(),
+                                            DashboardFormat::ToAnchor(NavLink::RepeatedWords) });
+        }
+    if (GetGrammarInfo().IsArticleMismatchesEnabled())
+        {
+        content.m_grammarIssues.push_back(
+            { _(L"Article mismatches"), GetMismatchedArticleCount(),
+              DashboardFormat::ToAnchor(NavLink::MismatchedArticles) });
+        }
+    if (GetGrammarInfo().IsWordingErrorsEnabled())
+        {
+        content.m_grammarIssues.push_back({ BaseProjectView::GetPhrasingErrorsTabLabel(),
+                                            GetWordingErrorCount(),
+                                            DashboardFormat::ToAnchor(NavLink::WordingErrors) });
+        }
+
+    // sentence lengths throughout the document
+    // (already filtered by how invalid sentences are handled)
+    const auto lengthColumn =
+        m_sentenceWordLengths->GetContinuousColumn(GetSentenceWordCountsColumnName());
+    if (lengthColumn != m_sentenceWordLengths->GetContinuousColumns().end())
+        {
+        content.m_sentenceLengths = lengthColumn->GetValues();
+        }
+    content.m_difficultSentenceLength = GetDifficultSentenceLength();
+
+    // graphs, inlined as SVG so that the dashboard's stylesheet can adapt them to dark mode
+    const wxSize graphRenderSize{ DashboardFormat::GRAPH_RENDER_WIDTH,
+                                  DashboardFormat::GRAPH_RENDER_HEIGHT };
+    const auto renderGraph = [&graphRenderSize](Wisteria::Canvas* canvas, const wxString& scope)
+    {
+        // each graph's element IDs are scoped, since they are numbered from zero
+        // for every render and would otherwise collide on the page
+        return Wisteria::HtmlDashboardPrintout::ScopeSvgIds(
+            Wisteria::HtmlDashboardPrintout::AddSvgFontFallbacks(
+                Wisteria::SVGReportPrintout::RenderCanvasToSvg(canvas, graphRenderSize)),
+            scope);
+    };
+
+    // the readability graphs available in the project, keyed by their navigation anchors
+    const std::array<std::pair<std::wstring_view, int>, 11> readabilityGraphs{
+        { { NavLink::FryGraph, BaseProjectView::FRY_PAGE_ID },
+          { NavLink::RaygorGraph, BaseProjectView::RAYGOR_PAGE_ID },
+          { NavLink::FleschChart, BaseProjectView::FLESCH_CHART_PAGE_ID },
+          { NavLink::FraseGraph, BaseProjectView::FRASE_PAGE_ID },
+          { NavLink::GilliamPenaMountainGraph, BaseProjectView::GPM_FRY_PAGE_ID },
+          { NavLink::Inflesz, BaseProjectView::INFLESZ_GRAPH_PAGE_ID },
+          { NavLink::CrawfordGraph, BaseProjectView::CRAWFORD_GRAPH_PAGE_ID },
+          { NavLink::Schwartz, BaseProjectView::SCHWARTZ_PAGE_ID },
+          { NavLink::GermanLixGauge, BaseProjectView::LIX_GAUGE_GERMAN_PAGE_ID },
+          { NavLink::LixGauge, BaseProjectView::LIX_GAUGE_PAGE_ID },
+          { NavLink::DanielsonBryan2, BaseProjectView::DB2_PAGE_ID } }
+    };
+    std::vector<std::wstring> availableGraphs;
+    for (const auto& [anchor, pageId] : readabilityGraphs)
+        {
+        if (dynamic_cast<Wisteria::Canvas*>(
+                view->GetReadabilityResultsView().FindWindowById(pageId)) != nullptr)
+            {
+            availableGraphs.emplace_back(anchor);
+            }
+        }
+    const auto favoriteGraph =
+        DashboardData::SelectFavoriteGraph(GetDashboardReadabilityGraphRanking(), availableGraphs);
+    if (favoriteGraph.has_value())
+        {
+        const auto graphPos =
+            std::ranges::find_if(readabilityGraphs, [&favoriteGraph](const auto& graph)
+                                 { return graph.first == favoriteGraph.value(); });
+        auto* graphCanvas =
+            (graphPos != readabilityGraphs.cend()) ?
+                dynamic_cast<Wisteria::Canvas*>(
+                    view->GetReadabilityResultsView().FindWindowById(graphPos->second)) :
+                nullptr;
+        if (graphCanvas != nullptr)
+            {
+            content.m_graphLabel = graphCanvas->GetName();
+            content.m_graphAnchor = DashboardFormat::ToAnchor(graphPos->first);
+            content.m_graphSvg = renderGraph(graphCanvas, _DT(L"dash-graph"));
+            content.m_graphSize = graphRenderSize;
+            }
+        }
+
+    auto* pieCanvas = dynamic_cast<Wisteria::Canvas*>(
+        view->GetWordsBreakdownView().FindWindowById(BaseProjectView::SYLLABLE_PIECHART_PAGE_ID));
+    if (pieCanvas != nullptr)
+        {
+        content.m_syllablePieSvg = renderGraph(pieCanvas, _DT(L"dash-pie"));
+        content.m_syllablePieSize = graphRenderSize;
+        }
+
+    auto* dashboardWindow = dynamic_cast<wxWebView*>(
+        view->GetDashboardView().FindWindowById(BaseProjectView::DASHBOARD_PAGE_ID));
+    if (dashboardWindow == nullptr)
+        {
+        dashboardWindow = wxWebView::New(view->GetSplitter(), BaseProjectView::DASHBOARD_PAGE_ID);
+        if (dashboardWindow == nullptr)
+            {
+            return;
+            }
+        dashboardWindow->Hide();
+        dashboardWindow->SetLabel(BaseProjectView::GetDashboardLabel());
+        dashboardWindow->SetName(BaseProjectView::GetDashboardLabel());
+#ifndef NDEBUG
+        dashboardWindow->EnableContextMenu(true);
+        dashboardWindow->EnableAccessToDevTools();
+#else
+        dashboardWindow->EnableContextMenu(false);
+#endif
+        dashboardWindow->Bind(wxEVT_WEBVIEW_NAVIGATING, &ProjectView::OnExplanationNavigating,
+                              view);
+        view->GetDashboardView().InsertWindow(0, dashboardWindow);
+        }
+    dashboardWindow->SetPage(
+        DashboardFormat::FormatDashboard(content, wxGetApp().GetAppOptions()->GetReportTheme()),
+        wxString{});
+    }
+
+//-------------------------------------------------------
 void ProjectDoc::DisplayPlainLanguageGuide()
     {
     auto* view = dynamic_cast<ProjectView*>(GetFirstView());
@@ -4907,6 +5149,53 @@ void ProjectDoc::SetReadabilityTestResult(const wxString& testId, const wxString
     {
     BaseProject::SetReadabilityTestResult(testId, testName, description, USGradeLevel, readerAge,
                                           indexScore, clozeScore, setFocus);
+
+    // collect the results for the dashboard (Dolch isn't a test, so skip that)
+    if (testId != ReadabilityMessages::GetDolchLabel())
+        {
+        DashboardTestResult result;
+        result.m_id = testId.ToStdWstring();
+        result.m_name = testName.ToStdWstring();
+        result.m_gradeLevel = USGradeLevel.first;
+        result.m_indexScore = indexScore;
+        result.m_clozeScore = clozeScore;
+        // custom tests aren't in the standard test collection,
+        // so deduce the result type from the scores provided
+        if (!std::isnan(USGradeLevel.first))
+            {
+            result.m_testType =
+                !std::isnan(clozeScore) ?
+                    readability::readability_test_type::grade_level_and_predicted_cloze_score :
+                !std::isnan(indexScore) ?
+                    readability::readability_test_type::index_value_and_grade_level :
+                    readability::readability_test_type::grade_level;
+            }
+        else
+            {
+            result.m_testType = !std::isnan(clozeScore) ?
+                                    readability::readability_test_type::predicted_cloze_score :
+                                    readability::readability_test_type::index_value;
+            }
+        // goals were reviewed by the base class above
+        const auto goalPos = GetTestGoals().find(TestGoal{ testId.wc_str() });
+        if (goalPos != GetTestGoals().cend() && goalPos->HasGoals())
+            {
+            result.m_goalPassed = goalPos->GetPassFailFlags().all();
+            }
+
+        // a single test may be re-added later, so replace its previous results
+        const auto existingPos =
+            std::ranges::find_if(m_dashboardTestResults, [&result](const auto& prevResult)
+                                 { return prevResult.m_id == result.m_id; });
+        if (existingPos != m_dashboardTestResults.end())
+            {
+            *existingPos = std::move(result);
+            }
+        else
+            {
+            m_dashboardTestResults.push_back(std::move(result));
+            }
+        }
 
     auto* view = dynamic_cast<ProjectView*>(GetFirstView());
     wxASSERT_MSG(view, L"Invalid view when adding test!");

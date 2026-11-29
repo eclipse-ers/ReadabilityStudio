@@ -105,6 +105,7 @@ ExportAllDlg::ExportAllDlg(wxWindow* parent, BaseProjectDoc* doc, const bool fil
     m_exportTestResults = BaseProjectDoc::IsExportingTestResults();
     m_exportStatistics = BaseProjectDoc::IsExportingStatistics();
     m_exportWordiness = BaseProjectDoc::IsExportingWordiness();
+    m_exportDashboard = BaseProjectDoc::IsExportingDashboard();
     m_exportPlainLanguageGuide = BaseProjectDoc::IsExportingPlainLanguageGuide();
     m_exportSightWords = BaseProjectDoc::IsExportingSightWords();
     m_exportWarnings = BaseProjectDoc::IsExportingWarnings();
@@ -137,7 +138,8 @@ void ExportAllDlg::OnOK([[maybe_unused]] wxCommandEvent& event)
         }
     if (IsStandardProject() && !m_exportHardWordLists && !m_exportSentencesBreakdown &&
         !m_exportGraphs && !m_exportTestResults && !m_exportStatistics && !m_exportWordiness &&
-        !m_exportPlainLanguageGuide && !m_exportSightWords)
+        !m_exportPlainLanguageGuide && !m_exportSightWords &&
+        !(m_hasDashboard && m_exportDashboard))
         {
         wxMessageBox(_(L"You must select at least one item to be saved."), _(L"Error"),
                      wxOK | wxICON_EXCLAMATION);
@@ -287,6 +289,16 @@ void ExportAllDlg::CreateControls()
         {
         const auto* view =
             dynamic_cast<const ProjectView*>(m_readabilityProjectDoc->GetFirstView());
+
+        m_hasDashboard = (view->GetDashboardView().GetWindowCount() > 0);
+        if (m_hasDashboard)
+            {
+            auto* dashboardCheck =
+                new wxCheckBox(inclusionSectionBoxSizer->GetStaticBox(), wxID_ANY,
+                               BaseProjectView::GetDashboardLabel(), wxDefaultPosition,
+                               wxDefaultSize, 0, wxGenericValidator{ &m_exportDashboard });
+            inclusionSectionBoxSizer->Add(dashboardCheck, wxSizerFlags{}.Expand().Border());
+            }
 
         auto* testResultsCheck =
             new wxCheckBox(inclusionSectionBoxSizer->GetStaticBox(),

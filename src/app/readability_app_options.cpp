@@ -2152,9 +2152,12 @@ void ReadabilityAppOptions::LoadDashboardNode(tinyxml2::XMLElement* projectSetti
     m_dashboardRankings.m_englishTests = readRanking(XML_DASHBOARD_ENGLISH_TEST);
     m_dashboardRankings.m_spanishTests = readRanking(XML_DASHBOARD_SPANISH_TEST);
     m_dashboardRankings.m_germanTests = readRanking(XML_DASHBOARD_GERMAN_TEST);
-    m_dashboardRankings.m_englishGraphs = readRanking(XML_DASHBOARD_ENGLISH_GRAPH);
-    m_dashboardRankings.m_spanishGraphs = readRanking(XML_DASHBOARD_SPANISH_GRAPH);
-    m_dashboardRankings.m_germanGraphs = readRanking(XML_DASHBOARD_GERMAN_GRAPH);
+    m_dashboardRankings.m_englishReadabilityGraphs =
+        readRanking(XML_DASHBOARD_ENGLISH_READABILITY_GRAPH);
+    m_dashboardRankings.m_spanishReadabilityGraphs =
+        readRanking(XML_DASHBOARD_SPANISH_READABILITY_GRAPH);
+    m_dashboardRankings.m_germanReadabilityGraphs =
+        readRanking(XML_DASHBOARD_GERMAN_READABILITY_GRAPH);
     }
 
 //------------------------------------------------
@@ -4219,9 +4222,12 @@ bool ReadabilityAppOptions::SaveOptionsFile(const wxString& optionsFile /*= wxSt
     writeRanking(XML_DASHBOARD_ENGLISH_TEST, GetDashboardRankings().m_englishTests);
     writeRanking(XML_DASHBOARD_SPANISH_TEST, GetDashboardRankings().m_spanishTests);
     writeRanking(XML_DASHBOARD_GERMAN_TEST, GetDashboardRankings().m_germanTests);
-    writeRanking(XML_DASHBOARD_ENGLISH_GRAPH, GetDashboardRankings().m_englishGraphs);
-    writeRanking(XML_DASHBOARD_SPANISH_GRAPH, GetDashboardRankings().m_spanishGraphs);
-    writeRanking(XML_DASHBOARD_GERMAN_GRAPH, GetDashboardRankings().m_germanGraphs);
+    writeRanking(XML_DASHBOARD_ENGLISH_READABILITY_GRAPH,
+                 GetDashboardRankings().m_englishReadabilityGraphs);
+    writeRanking(XML_DASHBOARD_SPANISH_READABILITY_GRAPH,
+                 GetDashboardRankings().m_spanishReadabilityGraphs);
+    writeRanking(XML_DASHBOARD_GERMAN_READABILITY_GRAPH,
+                 GetDashboardRankings().m_germanReadabilityGraphs);
     projectSettings->InsertEndChild(dashboardSection);
 
     // text views

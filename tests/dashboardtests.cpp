@@ -189,34 +189,34 @@ TEST_CASE("Dashboard favorite graph", "[dashboard]")
 TEST_CASE("Dashboard rankings", "[dashboard]")
     {
     DashboardRankings rankings;
-    rankings.m_englishGraphs = { L"fry-graph" };
-    rankings.m_spanishGraphs = { L"frase-graph" };
-    rankings.m_germanGraphs = { L"schwartz" };
+    rankings.m_englishReadabilityGraphs = { L"fry-graph" };
+    rankings.m_spanishReadabilityGraphs = { L"frase-graph" };
+    rankings.m_germanReadabilityGraphs = { L"schwartz" };
 
     SECTION("Graphs by language")
         {
-        CHECK(rankings.GetGraphs(test_language::english_test) ==
+        CHECK(rankings.GetReadabilityGraphs(test_language::english_test) ==
               std::vector<std::wstring>{ L"fry-graph" });
-        CHECK(rankings.GetGraphs(test_language::spanish_test) ==
+        CHECK(rankings.GetReadabilityGraphs(test_language::spanish_test) ==
               std::vector<std::wstring>{ L"frase-graph" });
-        CHECK(rankings.GetGraphs(test_language::german_test) ==
+        CHECK(rankings.GetReadabilityGraphs(test_language::german_test) ==
               std::vector<std::wstring>{ L"schwartz" });
         }
 
     SECTION("Other languages use the English graph rankings")
         {
-        CHECK(rankings.GetGraphs(test_language::french_test) ==
+        CHECK(rankings.GetReadabilityGraphs(test_language::french_test) ==
               std::vector<std::wstring>{ L"fry-graph" });
-        CHECK(rankings.GetGraphs(test_language::russian_test) ==
+        CHECK(rankings.GetReadabilityGraphs(test_language::russian_test) ==
               std::vector<std::wstring>{ L"fry-graph" });
-        CHECK(rankings.GetGraphs(test_language::unknown_language) ==
+        CHECK(rankings.GetReadabilityGraphs(test_language::unknown_language) ==
               std::vector<std::wstring>{ L"fry-graph" });
         }
 
     SECTION("Editable by language")
         {
-        rankings.GetGraphs(test_language::german_test).push_back(L"german-lix-gauge");
-        CHECK(rankings.m_germanGraphs ==
+        rankings.GetReadabilityGraphs(test_language::german_test).push_back(L"german-lix-gauge");
+        CHECK(rankings.m_germanReadabilityGraphs ==
               std::vector<std::wstring>{ L"schwartz", L"german-lix-gauge" });
         }
 

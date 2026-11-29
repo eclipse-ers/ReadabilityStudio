@@ -57,13 +57,15 @@ struct DashboardRankings
     std::vector<std::wstring> m_spanishTests;
     /// @brief The ranked test IDs for German projects. Empty to use the default order.
     std::vector<std::wstring> m_germanTests;
-    /// @brief The ranked graph IDs for English projects (and languages without
+    /// @brief The ranked readability graph IDs for English projects (and languages without
     ///     their own graphs). Empty to use the default order.
-    std::vector<std::wstring> m_englishGraphs;
-    /// @brief The ranked graph IDs for Spanish projects. Empty to use the default order.
-    std::vector<std::wstring> m_spanishGraphs;
-    /// @brief The ranked graph IDs for German projects. Empty to use the default order.
-    std::vector<std::wstring> m_germanGraphs;
+    std::vector<std::wstring> m_englishReadabilityGraphs;
+    /// @brief The ranked readability graph IDs for Spanish projects.
+    ///     Empty to use the default order.
+    std::vector<std::wstring> m_spanishReadabilityGraphs;
+    /// @brief The ranked readability graph IDs for German projects.
+    ///     Empty to use the default order.
+    std::vector<std::wstring> m_germanReadabilityGraphs;
 
     /// @returns The ranked test IDs for a project's language.
     /// @param language The project's language.
@@ -82,21 +84,24 @@ struct DashboardRankings
         return ForLanguage(language, m_englishTests, m_spanishTests, m_germanTests);
         }
 
-    /// @returns The ranked graph IDs for a project's language.
+    /// @returns The ranked readability graph IDs for a project's language.
     /// @param language The project's language.
     [[nodiscard]]
     const std::vector<std::wstring>&
-    GetGraphs(const readability::test_language language) const noexcept
+    GetReadabilityGraphs(const readability::test_language language) const noexcept
         {
-        return ForLanguage(language, m_englishGraphs, m_spanishGraphs, m_germanGraphs);
+        return ForLanguage(language, m_englishReadabilityGraphs, m_spanishReadabilityGraphs,
+                           m_germanReadabilityGraphs);
         }
 
-    /// @returns The ranked graph IDs for a project's language.
+    /// @returns The ranked readability graph IDs for a project's language.
     /// @param language The project's language.
     [[nodiscard]]
-    std::vector<std::wstring>& GetGraphs(const readability::test_language language) noexcept
+    std::vector<std::wstring>&
+    GetReadabilityGraphs(const readability::test_language language) noexcept
         {
-        return ForLanguage(language, m_englishGraphs, m_spanishGraphs, m_germanGraphs);
+        return ForLanguage(language, m_englishReadabilityGraphs, m_spanishReadabilityGraphs,
+                           m_germanReadabilityGraphs);
         }
 
     [[nodiscard]]

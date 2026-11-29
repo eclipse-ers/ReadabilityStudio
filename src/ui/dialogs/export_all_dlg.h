@@ -174,6 +174,13 @@ class ExportAllDlg final : public Wisteria::UI::DialogWithHelp
         return m_exportWordiness;
         }
 
+    /// @returns @c true if exporting the dashboard.
+    [[nodiscard]]
+    bool IsExportingDashboard() const noexcept
+        {
+        return m_exportDashboard;
+        }
+
     /// @returns @c true if exporting the Plain Language Guide section.
     [[nodiscard]]
     bool IsExportingPlainLanguageGuide() const noexcept
@@ -271,6 +278,8 @@ class ExportAllDlg final : public Wisteria::UI::DialogWithHelp
     bool m_exportTestResults{ false };
     bool m_exportStatistics{ false };
     bool m_exportWordiness{ false };
+    bool m_exportDashboard{ false };
+    bool m_hasDashboard{ false };
     bool m_exportPlainLanguageGuide{ false };
     bool m_exportSightWords{ false };
     bool m_exportWarnings{ false };

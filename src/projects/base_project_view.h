@@ -669,7 +669,7 @@ class BaseProjectView : public wxView
     /// @param language The project's language.
     [[nodiscard]]
     static std::vector<std::pair<std::wstring, wxString>>
-    GetDashboardGraphChoices(const readability::test_language language)
+    GetDashboardReadabilityGraphChoices(const readability::test_language language)
         {
         switch (language)
             {
@@ -698,10 +698,10 @@ class BaseProjectView : public wxView
     /// @param language The project's language.
     [[nodiscard]]
     static std::vector<std::wstring>
-    GetDefaultDashboardGraphRanking(const readability::test_language language)
+    GetDefaultDashboardReadabilityGraphRanking(const readability::test_language language)
         {
         std::vector<std::wstring> ranking;
-        for (const auto& graphChoice : GetDashboardGraphChoices(language))
+        for (const auto& graphChoice : GetDashboardReadabilityGraphChoices(language))
             {
             ranking.push_back(graphChoice.first);
             }

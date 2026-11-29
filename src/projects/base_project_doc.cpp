@@ -1573,9 +1573,12 @@ void BaseProjectDoc::LoadSettingsFile(const wchar_t* settingsFileText, const boo
         rankings.m_englishTests = readRanking(ReadabilityAppOptions::XML_DASHBOARD_ENGLISH_TEST);
         rankings.m_spanishTests = readRanking(ReadabilityAppOptions::XML_DASHBOARD_SPANISH_TEST);
         rankings.m_germanTests = readRanking(ReadabilityAppOptions::XML_DASHBOARD_GERMAN_TEST);
-        rankings.m_englishGraphs = readRanking(ReadabilityAppOptions::XML_DASHBOARD_ENGLISH_GRAPH);
-        rankings.m_spanishGraphs = readRanking(ReadabilityAppOptions::XML_DASHBOARD_SPANISH_GRAPH);
-        rankings.m_germanGraphs = readRanking(ReadabilityAppOptions::XML_DASHBOARD_GERMAN_GRAPH);
+        rankings.m_englishReadabilityGraphs =
+            readRanking(ReadabilityAppOptions::XML_DASHBOARD_ENGLISH_READABILITY_GRAPH);
+        rankings.m_spanishReadabilityGraphs =
+            readRanking(ReadabilityAppOptions::XML_DASHBOARD_SPANISH_READABILITY_GRAPH);
+        rankings.m_germanReadabilityGraphs =
+            readRanking(ReadabilityAppOptions::XML_DASHBOARD_GERMAN_READABILITY_GRAPH);
         SetDashboardRankings(std::move(rankings));
         }
 
@@ -2839,12 +2842,12 @@ wxString BaseProjectDoc::FormatProjectSettings() const
                   GetDashboardRankings().m_spanishTests);
     formatRanking(ReadabilityAppOptions::XML_DASHBOARD_GERMAN_TEST,
                   GetDashboardRankings().m_germanTests);
-    formatRanking(ReadabilityAppOptions::XML_DASHBOARD_ENGLISH_GRAPH,
-                  GetDashboardRankings().m_englishGraphs);
-    formatRanking(ReadabilityAppOptions::XML_DASHBOARD_SPANISH_GRAPH,
-                  GetDashboardRankings().m_spanishGraphs);
-    formatRanking(ReadabilityAppOptions::XML_DASHBOARD_GERMAN_GRAPH,
-                  GetDashboardRankings().m_germanGraphs);
+    formatRanking(ReadabilityAppOptions::XML_DASHBOARD_ENGLISH_READABILITY_GRAPH,
+                  GetDashboardRankings().m_englishReadabilityGraphs);
+    formatRanking(ReadabilityAppOptions::XML_DASHBOARD_SPANISH_READABILITY_GRAPH,
+                  GetDashboardRankings().m_spanishReadabilityGraphs);
+    formatRanking(ReadabilityAppOptions::XML_DASHBOARD_GERMAN_READABILITY_GRAPH,
+                  GetDashboardRankings().m_germanReadabilityGraphs);
     fileText.append(L"\t</").append(ReadabilityAppOptions::XML_DASHBOARD.data()).append(L">\n");
 
     // save the graph settings

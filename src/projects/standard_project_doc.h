@@ -52,6 +52,7 @@
 
 #include "../app/readability_app.h"
 #include "base_project_doc.h"
+#include "dashboard_data.h"
 #include "highlighted_text_buffers.h"
 #include <wx/timer.h>
 #include <wx/webview.h>
@@ -187,6 +188,19 @@ class ProjectDoc final : public BaseProjectDoc
     void DisplayPlainLanguageGuide();
     void DisplayOverlyLongSentences();
     void DisplaySightWords();
+    /// @brief Builds (or refreshes) the dashboard.
+    /// @details Reads the results of the other sections, so call this after them.
+    void DisplayDashboard();
+    /// @returns The ranking of readability graphs to feature on the dashboard
+    ///     (as @c NavLink anchors) for the project's language. If the user hasn't
+    ///     ranked them, then the default order is used.
+    [[nodiscard]]
+    std::vector<std::wstring> GetDashboardReadabilityGraphRanking() const;
+    /// @returns The ranking of tests to feature as the dashboard's top score
+    ///     for the project's language. If the user hasn't ranked them, then every test
+    ///     is ranked, with the language's preferred tests first.
+    [[nodiscard]]
+    std::vector<std::wstring> GetDashboardTestRanking() const;
     void SetReadabilityTestResult(const wxString& testId, const wxString& testName,
                                   const wxString& description,
                                   // score and display label
@@ -426,6 +440,8 @@ class ProjectDoc final : public BaseProjectDoc
         m_sentenceStartingWithLowercaseData{
             std::make_shared<Wisteria::UI::ListCtrlExNumericDataProvider>()
         };
+    std::vector<DashboardTestResult> m_dashboardTestResults;
+
     wxWebView* m_dcTextWindow{ nullptr };
     wxWebView* m_spacheTextWindow{ nullptr };
     wxWebView* m_hjTextWindow{ nullptr };

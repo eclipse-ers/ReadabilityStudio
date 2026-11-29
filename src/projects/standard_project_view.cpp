@@ -431,22 +431,22 @@ void ProjectView::OnExportAll([[maybe_unused]] wxCommandEvent& event)
 
     if (exportTypesDlg.GetSelection() == 0)
         {
-        ExportAllToHtml(dlg.GetFilePath(), dlg.GetExportGraphExt(), dlg.IsExportingHardWordLists(),
-                        dlg.IsExportingSentencesBreakdown(), dlg.IsExportingTestResults(),
-                        dlg.IsExportingStatistics(), dlg.IsExportingGrammar(),
-                        dlg.IsExportingPlainLanguageGuide(), dlg.IsExportingSightWords(),
-                        dlg.IsExportingLists(), dlg.IsExportingTextReports(),
-                        dlg.GetImageExportOptions());
+        ExportAllToHtml(dlg.GetFilePath(), dlg.GetExportGraphExt(), dlg.IsExportingDashboard(),
+                        dlg.IsExportingHardWordLists(), dlg.IsExportingSentencesBreakdown(),
+                        dlg.IsExportingTestResults(), dlg.IsExportingStatistics(),
+                        dlg.IsExportingGrammar(), dlg.IsExportingPlainLanguageGuide(),
+                        dlg.IsExportingSightWords(), dlg.IsExportingLists(),
+                        dlg.IsExportingTextReports(), dlg.GetImageExportOptions());
         }
     else
         {
-        ExportAll(dlg.GetFolderPath(), dlg.GetExportListExt(), dlg.GetExportTextViewExt(),
-                  dlg.GetExportSummaryReportExt(), dlg.GetExportGraphExt(),
-                  dlg.IsExportingHardWordLists(), dlg.IsExportingSentencesBreakdown(),
-                  dlg.IsExportingTestResults(), dlg.IsExportingStatistics(),
-                  dlg.IsExportingGrammar(), dlg.IsExportingPlainLanguageGuide(),
-                  dlg.IsExportingSightWords(), dlg.IsExportingLists(), dlg.IsExportingTextReports(),
-                  dlg.GetImageExportOptions());
+        ExportAll(
+            dlg.GetFolderPath(), dlg.GetExportListExt(), dlg.GetExportTextViewExt(),
+            dlg.GetExportSummaryReportExt(), dlg.GetExportGraphExt(), dlg.IsExportingDashboard(),
+            dlg.IsExportingHardWordLists(), dlg.IsExportingSentencesBreakdown(),
+            dlg.IsExportingTestResults(), dlg.IsExportingStatistics(), dlg.IsExportingGrammar(),
+            dlg.IsExportingPlainLanguageGuide(), dlg.IsExportingSightWords(),
+            dlg.IsExportingLists(), dlg.IsExportingTextReports(), dlg.GetImageExportOptions());
         }
     doc->SetExportFile(dlg.GetFilePath());
     doc->SetExportFolder(dlg.GetFolderPath());
@@ -459,6 +459,7 @@ void ProjectView::OnExportAll([[maybe_unused]] wxCommandEvent& event)
     ProjectDoc::ExportTestResults(dlg.IsExportingTestResults());
     ProjectDoc::ExportStatistics(dlg.IsExportingStatistics());
     ProjectDoc::ExportWordiness(dlg.IsExportingGrammar());
+    ProjectDoc::ExportDashboard(dlg.IsExportingDashboard());
     ProjectDoc::ExportPlainLanguageGuide(dlg.IsExportingPlainLanguageGuide());
     ProjectDoc::ExportSightWords(dlg.IsExportingSightWords());
     ProjectDoc::ExportLists(dlg.IsExportingLists());
@@ -613,6 +614,26 @@ bool ProjectView::NavigateToHref(const wxString& href)
     else if (anchor == NavLink::FleschChart)
         {
         GetSideBar()->SelectSubItem(GetSideBar()->FindSubItem(FLESCH_CHART_PAGE_ID));
+        }
+    else if (anchor == NavLink::SyllablePieChart)
+        {
+        GetSideBar()->SelectSubItem(GetSideBar()->FindSubItem(SYLLABLE_PIECHART_PAGE_ID));
+        }
+    else if (anchor == NavLink::SentenceHeatmap)
+        {
+        GetSideBar()->SelectSubItem(GetSideBar()->FindSubItem(SENTENCE_HEATMAP_PAGE_ID));
+        }
+    else if (anchor == NavLink::ReadabilityScores)
+        {
+        GetSideBar()->SelectSubItem(GetSideBar()->FindSubItem(READABILITY_SCORES_PAGE_ID));
+        }
+    else if (anchor == NavLink::ReadabilityGoals)
+        {
+        GetSideBar()->SelectSubItem(GetSideBar()->FindSubItem(READABILITY_GOALS_PAGE_ID));
+        }
+    else if (anchor == NavLink::StatisticsReport)
+        {
+        GetSideBar()->SelectSubItem(GetSideBar()->FindSubItem(STATS_REPORT_PAGE_ID));
         }
     else if (anchor == NavLink::DanielsonBryan2)
         {
@@ -1186,9 +1207,17 @@ void ProjectView::UpdateSideBarIcons()
         return (canvas != nullptr) ? canvas->GetFixedObject(0, 0)->IsKindOf(className) : false;
     };
 
+    // Note: refer to ReadabilityApp::InitProjectSidebar() for the icon indices.
+
+    // dashboard (single window, so no subitems)
+    if (GetDashboardView().GetWindowCount() > 0)
+        {
+        GetSideBar()->InsertItem(GetSideBar()->GetFolderCount(), GetDashboardLabel(),
+                                 SIDEBAR_DASHBOARD_SECTION_ID, 33);
+        }
+
     // readability tests
     //-----------------
-    // Note: refer to ReadabilityApp::InitProjectSidebar() for the icon indices.
     if (GetReadabilityResultsView().GetWindowCount() > 0)
         {
         GetSideBar()->InsertItem(GetSideBar()->GetFolderCount(), GetReadabilityScoresLabel(),
@@ -2764,6 +2793,25 @@ void ProjectView::OnItemSelected(wxCommandEvent& event)
                 }
             }
         }
+    else if (event.GetInt() == SIDEBAR_DASHBOARD_SECTION_ID)
+        {
+        m_activeWindow = GetDashboardView().GetWindow(0);
+        resetActiveCanvasResizeDelay();
+        wxASSERT(m_activeWindow != nullptr);
+
+        if (GetActiveProjectWindow() != nullptr)
+            {
+            GetSplitter()->GetWindow2()->Hide();
+            GetSplitter()->ReplaceWindow(GetSplitter()->GetWindow2(), GetActiveProjectWindow());
+            GetActiveProjectWindow()->Show();
+
+            if (GetRibbon() != nullptr &&
+                GetActiveProjectWindow()->IsKindOf(wxCLASSINFO(wxWebView)))
+                {
+                editSummaryReportButtonBarWindow->Show();
+                }
+            }
+        }
     else if (event.GetInt() == SIDEBAR_PLAIN_LANGUAGE_GUIDE_SECTION_ID)
         {
         m_activeWindow = GetPlainLanguageGuideView().GetWindow(0);
@@ -2996,11 +3044,11 @@ void ProjectView::OnItemSelected(wxCommandEvent& event)
 //-------------------------------------------------------
 bool ProjectView::ExportAll(const wxString& folder, wxString listExt, wxString textExt,
                             wxString summaryReportExt, wxString graphExt,
-                            const bool includeWordsBreakdown, const bool includeSentencesBreakdown,
-                            const bool includeTestScores, const bool includeStatistics,
-                            const bool includeGrammar, const bool includePlainLanguageGuide,
-                            const bool includeSightWords, const bool includeLists,
-                            const bool includeTextReports,
+                            const bool includeDashboard, const bool includeWordsBreakdown,
+                            const bool includeSentencesBreakdown, const bool includeTestScores,
+                            const bool includeStatistics, const bool includeGrammar,
+                            const bool includePlainLanguageGuide, const bool includeSightWords,
+                            const bool includeLists, const bool includeTextReports,
                             const Wisteria::UI::ImageExportOptions& graphOptions)
     {
     const auto* doc = dynamic_cast<const ProjectDoc*>(GetDocument());
@@ -3058,6 +3106,37 @@ bool ProjectView::ExportAll(const wxString& folder, wxString listExt, wxString t
     wxGetApp().Yield();
 #endif
 
+    // dashboard
+    if (includeDashboard && (GetDashboardView().GetWindowCount() != 0U))
+        {
+        if (!wxFileName::Mkdir(folder + wxFileName::GetPathSeparator() +
+                                   BaseProjectView::GetDashboardLabel(),
+                               wxS_DIR_DEFAULT, wxPATH_MKDIR_FULL))
+            {
+            wxMessageBox(wxString::Format(_(L"Unable to create \"%s\" folder."),
+                                          BaseProjectView::GetDashboardLabel()),
+                         wxGetApp().GetAppName(), wxOK | wxICON_EXCLAMATION);
+            }
+        else
+            {
+            for (size_t i = 0; i < GetDashboardView().GetWindowCount(); ++i)
+                {
+                wxWindow* activeWindow = GetDashboardView().GetWindow(i);
+                if (activeWindow != nullptr && activeWindow->IsKindOf(wxCLASSINFO(wxWebView)))
+                    {
+                    auto* webview = dynamic_cast<wxWebView*>(activeWindow);
+                    webview->SetLabel(
+                        wxString::Format(L"%s [%s]", webview->GetName(),
+                                         wxFileName::StripExtension(doc->GetTitle())));
+                    const wxString savePathNoExt = folder + wxFileName::GetPathSeparator() +
+                                                   BaseProjectView::GetDashboardLabel() +
+                                                   wxFileName::GetPathSeparator() +
+                                                   webview->GetLabel();
+                    SaveWebViewReport(webview, savePathNoExt, summaryReportExt);
+                    }
+                }
+            }
+        }
     // the results window
     if (includeTestScores)
         {
@@ -3446,7 +3525,7 @@ bool ProjectView::ExportAll(const wxString& folder, wxString listExt, wxString t
 
 //-------------------------------------------------------
 bool ProjectView::ExportAllToHtml(const wxFileName& filePath, wxString graphExt,
-                                  const bool includeWordsBreakdown,
+                                  const bool includeDashboard, const bool includeWordsBreakdown,
                                   const bool includeSentencesBreakdown,
                                   const bool includeTestScores, const bool includeStatistics,
                                   const bool includeGrammar, const bool includePlainLanguageGuide,
@@ -3582,23 +3661,50 @@ bool ProjectView::ExportAllToHtml(const wxFileName& filePath, wxString graphExt,
                              htmlEncode({ webview->GetName().wc_str() }, true).c_str(), htmlText);
     };
 
+    // indicates that a section has already been written out after the TOC so that we
+    // know if we need to insert a page break in front of the next section
     bool hasSections{ false };
 
+    // dashboard
+    if (includeDashboard && (GetDashboardView().GetWindowCount() != 0U))
+        {
+        bool includeLeadingPageBreak{ false };
+        hasSections = true;
+        ++sectionCounter;
+        figureCounter = tableCounter = 1;
+        outputText += wxString::Format(_DT(L"\n\n<details class='report-section' open>"
+                                           "<summary><a name='dashboard'></a>"
+                                           "<span class='n'>%02zu</span>%s</summary>\n"),
+                                       sectionCounter,
+                                       htmlEncode({ GetDashboardLabel().wc_str() }, true).c_str());
+        for (size_t i = 0; i < GetDashboardView().GetWindowCount(); ++i)
+            {
+            wxWindow* activeWindow = GetDashboardView().GetWindow(i);
+            if (activeWindow != nullptr && activeWindow->IsKindOf(wxCLASSINFO(wxWebView)))
+                {
+                formatWebViewReport(dynamic_cast<wxWebView*>(activeWindow),
+                                    includeLeadingPageBreak);
+                includeLeadingPageBreak = true;
+                }
+            }
+        outputText += L"\n</details>\n";
+        // the dashboard's layout styles are in its head, which is not copied into the report
+        textWindowStyleSection += L"\n" + ProjectReportFormat::GetThemeCss(_DT(L"dashboard.css"));
+        }
     // scores section
     if (includeTestScores && (GetReadabilityResultsView().GetWindowCount() != 0U))
         {
         // the first output in this section will not have a leading page break, but the rest will
         bool includeLeadingPageBreak{ false };
-        // indicates that a section has already been written out after the TOC so that we
-        // know if we need to insert a page break in front of the next section
-        hasSections = true;
         // update/reset counters for sections, tables, and figures
         ++sectionCounter;
         figureCounter = tableCounter = 1;
         outputText += wxString::Format(
-            _DT(L"\n\n<details class='report-section' open><summary><a name='scores'></a><span "
+            _DT(L"\n\n%s<details class='report-section' open><summary><a name='scores'></a><span "
                 L"class='n'>%02zu</span>%s</summary>\n"),
-            sectionCounter, htmlEncode({ GetReadabilityScoresLabel().wc_str() }, true).c_str());
+            (hasSections ? pageBreak : wxString{}), sectionCounter,
+            htmlEncode({ GetReadabilityScoresLabel().wc_str() }, true).c_str());
+        hasSections = true;
         for (size_t i = 0; i < GetReadabilityResultsView().GetWindowCount(); ++i)
             {
             wxWindow* activeWindow = GetReadabilityResultsView().GetWindow(i);
@@ -3849,6 +3955,12 @@ bool ProjectView::ExportAllToHtml(const wxFileName& filePath, wxString graphExt,
 
     wxString toc, infoTable;
     size_t tocIndex{ 0 };
+    if (includeDashboard && (GetDashboardView().GetWindowCount() != 0U))
+        {
+        toc += wxString::Format(
+            L"<li><a href='#dashboard'><span class='n'>%02zu</span><span>%s</span></a></li>\n",
+            ++tocIndex, htmlEncode({ GetDashboardLabel().wc_str() }, true).c_str());
+        }
     if (includeTestScores && (GetReadabilityResultsView().GetWindowCount() != 0U))
         {
         toc += wxString::Format(

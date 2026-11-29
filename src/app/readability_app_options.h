@@ -2887,12 +2887,12 @@ class ReadabilityAppOptions
         "featured-spanish-test") };
     inline constexpr static std::string_view XML_DASHBOARD_GERMAN_TEST{ _DT(
         "featured-german-test") };
-    inline constexpr static std::string_view XML_DASHBOARD_ENGLISH_GRAPH{ _DT(
-        "featured-english-graph") };
-    inline constexpr static std::string_view XML_DASHBOARD_SPANISH_GRAPH{ _DT(
-        "featured-spanish-graph") };
-    inline constexpr static std::string_view XML_DASHBOARD_GERMAN_GRAPH{ _DT(
-        "featured-german-graph") };
+    inline constexpr static std::string_view XML_DASHBOARD_ENGLISH_READABILITY_GRAPH{ _DT(
+        "featured-english-readability-graph") };
+    inline constexpr static std::string_view XML_DASHBOARD_SPANISH_READABILITY_GRAPH{ _DT(
+        "featured-spanish-readability-graph") };
+    inline constexpr static std::string_view XML_DASHBOARD_GERMAN_READABILITY_GRAPH{ _DT(
+        "featured-german-readability-graph") };
     inline constexpr static std::string_view XML_EXCLUDED_PHRASES_INCLUDE_FIRST_OCCURRENCE{ _DT(
         "excluded-phrases-include-first-occurrence") };
     inline constexpr static std::string_view XML_EXCLUDE_BLOCK_TAGS{ _DT("exclude-block-tags") };

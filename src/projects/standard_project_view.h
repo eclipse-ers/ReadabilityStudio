@@ -73,6 +73,7 @@ class ProjectView final : public BaseProjectView
     /** @brief Saves all the results to an HTML report.
         @param filePath The path to save the report to.
         @param graphExt The file extension to save graphs as (e.g., PNG).
+        @param includeDashboard @c true to save the dashboard.
         @param includeWordsBreakdown @c true to save the words breakdown section.
         @param includeSentencesBreakdown @c true to save the sentences breakdown section.
         @param includeTestScores @c true to save the test scores section.
@@ -84,7 +85,7 @@ class ProjectView final : public BaseProjectView
         @param includeTextReports @c true to save text reports
             (not recommended for large source documents).
         @param graphOptions Additional options for how to export the graphs.*/
-    bool ExportAllToHtml(const wxFileName& filePath, wxString graphExt,
+    bool ExportAllToHtml(const wxFileName& filePath, wxString graphExt, const bool includeDashboard,
                          const bool includeWordsBreakdown, const bool includeSentencesBreakdown,
                          const bool includeTestScores, const bool includeStatistics,
                          const bool includeGrammar, const bool includePlainLanguageGuide,
@@ -99,6 +100,7 @@ class ProjectView final : public BaseProjectView
         @param summaryReportExt The file extension to save summary reports
             (e.g., test scores, statistics) as (HTML or PDF).
         @param graphExt The file extension to save graphs as (e.g., PNG).
+        @param includeDashboard @c true to save the dashboard.
         @param includeWordsBreakdown @c true to save the words breakdown section.
         @param includeSentencesBreakdown @c true to save the sentences breakdown section.
         @param includeTestScores @c true to save the test scores section.
@@ -111,14 +113,27 @@ class ProjectView final : public BaseProjectView
             (not recommended for large source documents).
         @param graphOptions Additional options for how to export the graphs.*/
     bool ExportAll(const wxString& folder, wxString listExt, wxString textExt,
-                   wxString summaryReportExt, wxString graphExt, const bool includeWordsBreakdown,
-                   const bool includeSentencesBreakdown, const bool includeTestScores,
-                   const bool includeStatistics, const bool includeGrammar,
-                   const bool includePlainLanguageGuide, const bool includeSightWords,
-                   const bool includeLists, const bool includeTextReports,
+                   wxString summaryReportExt, wxString graphExt, const bool includeDashboard,
+                   const bool includeWordsBreakdown, const bool includeSentencesBreakdown,
+                   const bool includeTestScores, const bool includeStatistics,
+                   const bool includeGrammar, const bool includePlainLanguageGuide,
+                   const bool includeSightWords, const bool includeLists,
+                   const bool includeTextReports,
                    const Wisteria::UI::ImageExportOptions& graphOptions);
 
     // view classes
+    [[nodiscard]]
+    WindowContainer& GetDashboardView() noexcept
+        {
+        return m_dashboardView;
+        }
+
+    [[nodiscard]]
+    const WindowContainer& GetDashboardView() const noexcept
+        {
+        return m_dashboardView;
+        }
+
     [[nodiscard]]
     WindowContainer& GetReadabilityResultsView() noexcept
         {
@@ -287,6 +302,7 @@ class ProjectView final : public BaseProjectView
     void RefreshStatRowColours();
     void UpdateRibbonState() final;
     // view classes
+    WindowContainer m_dashboardView;
     WindowContainer m_readabilityResultsView;
     WindowContainer m_summaryView;
     WindowContainer m_WordsBreakdownView;
