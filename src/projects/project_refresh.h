@@ -82,6 +82,7 @@ class ProjectRefresh
         else
             {
             m_refreshNeeded = (m_refreshNeeded | refreshNeeded);
+            m_refreshSinceUndoStep = (m_refreshSinceUndoStep | refreshNeeded);
             }
         }
 
@@ -109,8 +110,18 @@ class ProjectRefresh
         return (m_refreshNeeded & FullReindexing) != 0;
         }
 
+    /// @returns The refreshes requested since the last call, which undo and redo reuse.
+    [[nodiscard]]
+    RefreshRequirement TakeRefreshSinceUndoStep() noexcept
+        {
+        const auto refreshNeeded{ static_cast<RefreshRequirement>(m_refreshSinceUndoStep) };
+        m_refreshSinceUndoStep = NoRefresh;
+        return refreshNeeded;
+        }
+
   private:
     int m_refreshNeeded{ NoRefresh };
+    int m_refreshSinceUndoStep{ NoRefresh };
     };
 
 #endif // PROJECT_REFRESH_H

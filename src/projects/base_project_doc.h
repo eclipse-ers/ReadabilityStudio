@@ -53,6 +53,7 @@
 #include "../graphs/raygorgraph.h"
 #include "../ui/controls/explanation_listctrl.h"
 #include "base_project.h"
+#include <wx/cmdproc.h>
 
 /// Base document layer of a project, storing features common to standard and batch projects.
 class BaseProjectDoc : public BaseProject, public wxDocument
@@ -1209,6 +1210,31 @@ class BaseProjectDoc : public BaseProject, public wxDocument
 
     void SetModifiedFlag() override { Modify(true); }
 
+    /// @brief Marks the project as modified, and queues recording the change for undo.
+    /// @param mod Whether the project is modified.
+    void Modify(bool mod) override;
+
+    /// @brief Records the edits made during its lifetime as one named undo step.
+    /// @details Only the outermost scope records if scopes are nested.
+    class UndoScope
+        {
+      public:
+        /// @brief Constructor.
+        /// @param doc The project being edited.
+        /// @param name The edit's name, shown in the Undo and Redo labels.
+        UndoScope(BaseProjectDoc* doc, wxString name);
+        /// @private
+        UndoScope(const UndoScope&) = delete;
+        /// @private
+        UndoScope& operator=(const UndoScope&) = delete;
+        /// @private
+        ~UndoScope();
+
+      private:
+        BaseProjectDoc* m_doc{ nullptr };
+        wxString m_name;
+        };
+
     void SetDocumentTitle(const wxString& title) override { SetTitle(title); }
 
     // used for the contents of a project (zip) file
@@ -1225,6 +1251,65 @@ class BaseProjectDoc : public BaseProject, public wxDocument
         }
 
   protected:
+    /// @brief The saved state of the project, which undo and redo restore.
+    struct ProjectSnapshot
+        {
+        /// @brief The project's settings XML.
+        wxString m_settings;
+        /// @brief The embedded text of each document, or empty if the text isn't embedded.
+        std::vector<std::shared_ptr<const std::wstring>> m_embeddedTexts;
+
+        /// @private
+        [[nodiscard]]
+        bool operator==(const ProjectSnapshot& that) const
+            {
+            return m_settings == that.m_settings &&
+                   std::ranges::equal(m_embeddedTexts, that.m_embeddedTexts,
+                                      [](const auto& lhs, const auto& rhs)
+                                      { return lhs == rhs || *lhs == *rhs; });
+            }
+        };
+
+    /// @returns A snapshot of the project.
+    /// @note Embedded texts are shared with the last snapshot if they haven't changed.
+    [[nodiscard]]
+    std::shared_ptr<const ProjectSnapshot> TakeSnapshot() const;
+
+    /// @returns The number of documents whose text a snapshot holds.
+    [[nodiscard]]
+    virtual size_t GetEmbeddedTextCount() const
+        {
+        return 1;
+        }
+
+    /// @returns The text of a document, for a snapshot.
+    /// @param index The document's index.
+    [[nodiscard]]
+    virtual const std::wstring& GetEmbeddedText([[maybe_unused]] const size_t index) const
+        {
+        return GetDocumentText();
+        }
+
+    /// @brief Restores the project from a snapshot, for undo and redo.
+    /// @param snapshot The snapshot to restore.
+    /// @param refreshNeeded The refresh that the undone or redone edit needed.
+    /// @returns @c false if the project could not be restored.
+    virtual bool RestoreSnapshot([[maybe_unused]] const ProjectSnapshot& snapshot,
+                                 [[maybe_unused]] const RefreshRequirement refreshNeeded)
+        {
+        return false;
+        }
+
+    /// @brief Starts recording undo steps from the project's current state.
+    void StartUndoHistory();
+    /// @brief Records the changes since the last undo step, if there are any.
+    /// @param name The step's name, shown in the Undo and Redo labels.
+    void RecordUndoStep(const wxString& name);
+    /// @brief Marks the undo history's current position as where the project was saved.
+    void MarkUndoHistorySaved();
+    /// @private
+    wxCommandProcessor* OnCreateCommandProcessor() override;
+
     /// @returns The goal values of a test goal (if specified in the project).
     std::tuple<double, double> GetGoalsForTest(const wxString& testName) const
         {
@@ -1419,6 +1504,49 @@ class BaseProjectDoc : public BaseProject, public wxDocument
     static bool m_exportingLists;
     static bool m_exportingTextReports;
     static Wisteria::UI::ImageExportOptions m_imageExportOptions;
+
+  private:
+    /// @brief An undo step, which swaps the project between two snapshots.
+    class ProjectSnapshotCommand final : public wxCommand
+        {
+      public:
+        ProjectSnapshotCommand(BaseProjectDoc* doc, const wxString& name,
+                               std::shared_ptr<const ProjectSnapshot> before,
+                               std::shared_ptr<const ProjectSnapshot> after,
+                               const RefreshRequirement refreshNeeded)
+            : wxCommand(true, name), m_doc(doc), m_before(std::move(before)),
+              m_after(std::move(after)), m_refreshNeeded(refreshNeeded)
+            {
+            }
+
+        /// @private
+        bool Do() final;
+        /// @private
+        bool Undo() final;
+
+      private:
+        BaseProjectDoc* m_doc{ nullptr };
+        std::shared_ptr<const ProjectSnapshot> m_before;
+        std::shared_ptr<const ProjectSnapshot> m_after;
+        RefreshRequirement m_refreshNeeded{ NoRefresh };
+        // the first Do() is the edit itself, which is already applied
+        bool m_applied{ false };
+        };
+
+    /// @brief Restores a snapshot and makes it the start of the next undo step.
+    bool ApplySnapshot(const std::shared_ptr<const ProjectSnapshot>& snapshot,
+                       const RefreshRequirement refreshNeeded);
+    /// @brief Marks the project as modified unless the undo history
+    ///     is back at where the project was last saved.
+    void SyncModifiedWithUndoHistory();
+
+    constexpr static int MAX_UNDO_COUNT{ 50 };
+    std::shared_ptr<const ProjectSnapshot> m_lastSnapshot;
+    size_t m_undoScopeDepth{ 0 };
+    bool m_undoStepPending{ false };
+    bool m_restoringSnapshot{ false };
+    // the project was modified when the undo history started (e.g., a moved document was found)
+    bool m_undoStartModified{ false };
 
     wxDECLARE_DYNAMIC_CLASS(BaseProjectDoc);
     };

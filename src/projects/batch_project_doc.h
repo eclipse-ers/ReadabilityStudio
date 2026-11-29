@@ -240,6 +240,25 @@ class BatchProjectDoc final : public BaseProjectDoc
         return m_sentenceStartingWithLowercaseData;
         }
 
+  protected:
+    /// @private
+    [[nodiscard]]
+    size_t GetEmbeddedTextCount() const final
+        {
+        return m_docs.size();
+        }
+
+    /// @private
+    [[nodiscard]]
+    const std::wstring& GetEmbeddedText(const size_t index) const final
+        {
+        return m_docs[index]->GetDocumentText();
+        }
+
+    /// @private
+    bool RestoreSnapshot(const ProjectSnapshot& snapshot,
+                         const RefreshRequirement refreshNeeded) final;
+
   private:
     [[nodiscard]]
     std::shared_ptr<Wisteria::UI::ListCtrlExNumericDataProvider>& GetMisspelledWordData() noexcept

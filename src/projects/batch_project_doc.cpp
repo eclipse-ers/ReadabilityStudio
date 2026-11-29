@@ -442,6 +442,8 @@ bool BatchProjectDoc::OnNewDocument()
 
     Modify(true);
 
+    StartUndoHistory();
+
     return true;
     }
 
@@ -467,6 +469,51 @@ void BatchProjectDoc::InitializeDocuments()
         m_docs[i]->GetSourceFilesInfo().clear();
         m_docs[i]->GetSourceFilesInfo().push_back(GetSourceFilesInfo().at(i));
         }
+    }
+
+//------------------------------------------------
+bool BatchProjectDoc::RestoreSnapshot(const ProjectSnapshot& snapshot,
+                                      const RefreshRequirement refreshNeeded)
+    {
+    if (IsProcessing())
+        {
+        return false;
+        }
+
+    const auto customTestsBefore{ GetCustTestsInUse() };
+    const auto sourceFilesBefore{ GetSourceFilesInfo() };
+    LoadSettingsFile(snapshot.m_settings.wc_str(), true);
+    // re-added custom tests have no scores until the documents are reindexed
+    bool reindex{ customTestsBefore != GetCustTestsInUse() };
+
+    // rebuild the documents if any were added, removed, relabeled, or had their text changed
+    const bool documentsChanged{ !std::ranges::equal(
+        sourceFilesBefore, GetSourceFilesInfo(), [](const auto& lhs, const auto& rhs)
+        { return lhs.first == rhs.first && lhs.second == rhs.second; }) };
+    const bool textsChanged{ !snapshot.m_embeddedTexts.empty() &&
+                             !std::ranges::equal(snapshot.m_embeddedTexts, m_docs,
+                                                 [](const auto& text, const auto* doc)
+                                                 { return *text == doc->GetDocumentText(); }) };
+    if (documentsChanged || textsChanged)
+        {
+        InitializeDocuments();
+        if (snapshot.m_embeddedTexts.size() == m_docs.size())
+            {
+            for (size_t i = 0; i < m_docs.size(); ++i)
+                {
+                m_docs[i]->SetDocumentText(*snapshot.m_embeddedTexts[i]);
+                }
+            }
+        reindex = true;
+        }
+
+    if (refreshNeeded != NoRefresh)
+        {
+        RefreshRequired(refreshNeeded);
+        }
+    RefreshRequired(reindex ? FullReindexing : Minimal);
+    RefreshProject();
+    return true;
     }
 
 //------------------------------------------------
@@ -6897,6 +6944,7 @@ bool BatchProjectDoc::OnSaveDocument(const wxString& filename)
 
     Modify(false);
     SetDocumentSaved(true);
+    MarkUndoHistorySaved();
     return true;
     }
 
@@ -7140,6 +7188,8 @@ bool BatchProjectDoc::OnOpenDocument(const wxString& filename)
         {
         scoresWindow->Select(0);
         }
+
+    StartUndoHistory();
 
     return true;
     }

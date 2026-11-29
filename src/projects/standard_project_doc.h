@@ -151,6 +151,11 @@ class ProjectDoc final : public BaseProjectDoc
             }
         }
 
+  protected:
+    /// @private
+    bool RestoreSnapshot(const ProjectSnapshot& snapshot,
+                         const RefreshRequirement refreshNeeded) final;
+
   private:
     [[nodiscard]]
     std::shared_ptr<Wisteria::UI::ListCtrlExNumericDataProvider>&

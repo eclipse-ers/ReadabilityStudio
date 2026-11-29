@@ -30,6 +30,7 @@ SET(APP_SRC_FILES
     src/lua-scripting/readability_lua_interpreter.cpp
     src/projects/base_project.cpp
     src/projects/base_project_doc.cpp
+    src/projects/base_project_doc_undo.cpp
     src/projects/base_project_view.cpp
     src/projects/batch_project_doc.cpp
     src/projects/batch_project_view.cpp

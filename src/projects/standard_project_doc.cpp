@@ -134,6 +134,34 @@ ProjectDoc::RemoveCustomReadabilityTest(const wxString& testName, const int Id)
     }
 
 //------------------------------------------------
+bool ProjectDoc::RestoreSnapshot(const ProjectSnapshot& snapshot,
+                                 const RefreshRequirement refreshNeeded)
+    {
+    if (IsProcessing())
+        {
+        return false;
+        }
+
+    const auto customTestsBefore{ GetCustTestsInUse() };
+    LoadSettingsFile(snapshot.m_settings.wc_str(), true);
+    // re-added custom tests have no scores until the document is reindexed
+    bool reindex{ customTestsBefore != GetCustTestsInUse() };
+    if (!snapshot.m_embeddedTexts.empty() && *snapshot.m_embeddedTexts.front() != GetDocumentText())
+        {
+        SetDocumentText(*snapshot.m_embeddedTexts.front());
+        reindex = true;
+        }
+
+    if (refreshNeeded != NoRefresh)
+        {
+        RefreshRequired(refreshNeeded);
+        }
+    RefreshRequired(reindex ? FullReindexing : Minimal);
+    RefreshProject();
+    return true;
+    }
+
+//------------------------------------------------
 void ProjectDoc::LoadManuallyEnteredText()
     {
     SetOriginalDocumentFilePath(wxString{});
@@ -716,6 +744,8 @@ bool ProjectDoc::OnOpenDocument(const wxString& filename)
         {
         RestartRealtimeUpdate();
         }
+
+    StartUndoHistory();
 
     return true;
     }
@@ -1641,6 +1671,8 @@ bool ProjectDoc::OnNewDocument()
         {
         RestartRealtimeUpdate();
         }
+
+    StartUndoHistory();
 
     return true;
     }
@@ -7085,6 +7117,7 @@ bool ProjectDoc::OnSaveDocument(const wxString& filename)
 
     Modify(false);
     SetDocumentSaved(true);
+    MarkUndoHistorySaved();
     return true;
     }
 
