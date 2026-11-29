@@ -44,6 +44,7 @@ ribbon/configure.svg
 ribbon/continue.svg
 ribbon/copy.svg
 ribbon/cut.svg
+ribbon/dashboard.svg
 ribbon/delete-document.svg
 ribbon/delete.svg
 ribbon/dev-tools.svg

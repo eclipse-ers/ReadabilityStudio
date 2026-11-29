@@ -1225,7 +1225,7 @@ class ReadabilityAppOptions
         m_plainLanguageGuideListName = name;
         }
 
-    // what the Summary dashboard features (default for new standard projects)
+    // what the dashboard features (default for new standard projects)
     [[nodiscard]]
     const DashboardRankings& GetDashboardRankings() const noexcept
         {
@@ -2879,7 +2879,7 @@ class ReadabilityAppOptions
         "excluded-phrases-filepath") };
     inline constexpr static std::string_view XML_PLAIN_LANGUAGE_GUIDE_LIST{ _DT(
         "plain-language-guide-list") };
-    // Summary dashboard
+    // dashboard
     inline constexpr static std::string_view XML_DASHBOARD{ _DT("dashboard") };
     inline constexpr static std::string_view XML_DASHBOARD_ENGLISH_TEST{ _DT(
         "featured-english-test") };

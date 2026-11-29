@@ -47,7 +47,7 @@ wxString DashboardFormat::FormatDashboard(const DashboardContent& content,
     html += FormatLongestSentence(content);
     html += FormatSentenceStrip(content);
 
-    // graphs are optional; the grid reflows around whichever are available
+    // graphs are optional (the grid reflows around whichever are available)
     if (!content.m_graphSvg.empty() || !content.m_syllablePieSvg.empty())
         {
         html += L"\n<div class='dash-grid'>";
@@ -264,7 +264,7 @@ wxString DashboardFormat::FormatLongestSentence(const DashboardContent& content)
                Encode(content.m_longestSentence),
                wxString::Format(
                    // TRANSLATORS: first %s is the sentence number, second is the number of words
-                   wxPLURAL(L"Sentence #%s, %s word", L"Sentence #%s, %s words",
+                   wxPLURAL(L"Sentence #%s (%s word)", L"Sentence #%s (%s words)",
                             content.m_longestSentenceWordCount),
                    FormatNumber(static_cast<double>(content.m_longestSentenceNumber), 0),
                    FormatNumber(static_cast<double>(content.m_longestSentenceWordCount), 0)));
@@ -353,7 +353,7 @@ wxString DashboardFormat::FormatSentenceStrip(const DashboardContent& content)
            L"<div class='dash-caption'>" +
            wxString::Format(
                // TRANSLATORS: %s is the number of words that makes a sentence difficult
-               _(L"From the start of the document to the end; highlighted bars are "
+               _(L"From the start of the document to the end. Highlighted bars are "
                  "sentences of more than %s words."),
                FormatNumber(content.m_difficultSentenceLength, 0)) +
            L"</div></div>";

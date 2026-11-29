@@ -8813,7 +8813,7 @@ void BaseProject::CopySettings(const BaseProject& that)
     // bundled Plain Language Guide phrase list
     m_plainLanguageGuideListName = that.GetPlainLanguageGuideListName();
 
-    // what the Summary dashboard features
+    // what the dashboard features
     m_dashboardRankings = that.GetDashboardRankings();
 
     m_exclusionBlockTags = that.GetExclusionBlockTags();

@@ -67,6 +67,7 @@ bool BaseProjectDoc::m_exportGraphs = true;
 bool BaseProjectDoc::m_exportTestResults = true;
 bool BaseProjectDoc::m_exportStatistics = true;
 bool BaseProjectDoc::m_exportWordiness = true;
+bool BaseProjectDoc::m_exportDashboard = true;
 bool BaseProjectDoc::m_exportPlainLanguageGuide = true;
 bool BaseProjectDoc::m_exportSightWords = true;
 bool BaseProjectDoc::m_exportWarnings = true;
@@ -1542,6 +1543,42 @@ void BaseProjectDoc::LoadSettingsFile(const wchar_t* settingsFileText, const boo
             }
         }
 
+    // read in the dashboard settings
+    currentStartTag.clear();
+    currentStartTag.append(L"<").append(ReadabilityAppOptions::XML_DASHBOARD.data()).append(L">");
+    currentEndTag.clear();
+    currentEndTag.append(L"</").append(ReadabilityAppOptions::XML_DASHBOARD.data()).append(L">");
+    const wchar_t* dashboardSection = std::wcsstr(settingsFileText, currentStartTag);
+    const wchar_t* dashboardSectionEnd = std::wcsstr(settingsFileText, currentEndTag);
+    if ((dashboardSection != nullptr) && (dashboardSectionEnd != nullptr) &&
+        (dashboardSection < dashboardSectionEnd))
+        {
+        const auto readRanking =
+            [dashboardSection, dashboardSectionEnd](const std::string_view elementName)
+        {
+            std::vector<wxString> rankedItems;
+            XmlFormat::GetStrings(dashboardSection, dashboardSectionEnd, elementName.data(),
+                                  rankedItems);
+            std::vector<std::wstring> ranking;
+            for (const auto& rankedItem : rankedItems)
+                {
+                if (!rankedItem.empty())
+                    {
+                    ranking.push_back(rankedItem.ToStdWstring());
+                    }
+                }
+            return ranking;
+        };
+        DashboardRankings rankings;
+        rankings.m_englishTests = readRanking(ReadabilityAppOptions::XML_DASHBOARD_ENGLISH_TEST);
+        rankings.m_spanishTests = readRanking(ReadabilityAppOptions::XML_DASHBOARD_SPANISH_TEST);
+        rankings.m_germanTests = readRanking(ReadabilityAppOptions::XML_DASHBOARD_GERMAN_TEST);
+        rankings.m_englishGraphs = readRanking(ReadabilityAppOptions::XML_DASHBOARD_ENGLISH_GRAPH);
+        rankings.m_spanishGraphs = readRanking(ReadabilityAppOptions::XML_DASHBOARD_SPANISH_GRAPH);
+        rankings.m_germanGraphs = readRanking(ReadabilityAppOptions::XML_DASHBOARD_GERMAN_GRAPH);
+        SetDashboardRankings(std::move(rankings));
+        }
+
     // read in the graph configurations
     currentStartTag.clear();
     currentStartTag.append(L"<").append(ReadabilityAppOptions::XML_GRAPH_SETTINGS.data());
@@ -2781,6 +2818,34 @@ wxString BaseProjectDoc::FormatProjectSettings() const
             .append(L">\n");
         }
     fileText.append(L"\t</").append(ReadabilityAppOptions::XML_CUSTOM_TESTS.data()).append(L">\n");
+
+    // dashboard settings
+    fileText.append(L"\t<").append(ReadabilityAppOptions::XML_DASHBOARD.data()).append(L">\n");
+    const auto formatRanking =
+        [&fileText, &sectionText, &HTML_ENCODE](const std::string_view elementName,
+                                                const std::vector<std::wstring>& ranking)
+    {
+        for (const auto& rankedId : ranking)
+            {
+            XmlFormat::FormatSection(sectionText, elementName.data(),
+                                     HTML_ENCODE({ rankedId.c_str(), rankedId.length() }, false),
+                                     2);
+            fileText += sectionText;
+            }
+    };
+    formatRanking(ReadabilityAppOptions::XML_DASHBOARD_ENGLISH_TEST,
+                  GetDashboardRankings().m_englishTests);
+    formatRanking(ReadabilityAppOptions::XML_DASHBOARD_SPANISH_TEST,
+                  GetDashboardRankings().m_spanishTests);
+    formatRanking(ReadabilityAppOptions::XML_DASHBOARD_GERMAN_TEST,
+                  GetDashboardRankings().m_germanTests);
+    formatRanking(ReadabilityAppOptions::XML_DASHBOARD_ENGLISH_GRAPH,
+                  GetDashboardRankings().m_englishGraphs);
+    formatRanking(ReadabilityAppOptions::XML_DASHBOARD_SPANISH_GRAPH,
+                  GetDashboardRankings().m_spanishGraphs);
+    formatRanking(ReadabilityAppOptions::XML_DASHBOARD_GERMAN_GRAPH,
+                  GetDashboardRankings().m_germanGraphs);
+    fileText.append(L"\t</").append(ReadabilityAppOptions::XML_DASHBOARD.data()).append(L">\n");
 
     // save the graph settings
     //----------------------------------

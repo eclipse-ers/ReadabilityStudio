@@ -2209,14 +2209,14 @@ class BaseProject : public ProjectRefresh
     /// @brief Reloads the Plain Language Guide phrase list from the bundled word-list archive.
     void LoadPlainLanguageGuideList();
 
-    /// @returns The user's preferred order of what to feature on the Summary dashboard.
+    /// @returns The user's preferred order of what to feature on the dashboard.
     [[nodiscard]]
     const DashboardRankings& GetDashboardRankings() const noexcept
         {
         return m_dashboardRankings;
         }
 
-    /// @brief Sets the user's preferred order of what to feature on the Summary dashboard.
+    /// @brief Sets the user's preferred order of what to feature on the dashboard.
     /// @param rankings The rankings.
     void SetDashboardRankings(DashboardRankings rankings)
         {

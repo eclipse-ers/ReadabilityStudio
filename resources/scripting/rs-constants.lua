@@ -28,7 +28,8 @@ SideBarSection =
   Warnings = 8045,           -- The warnings section (batch projects only).
   BoxPlots = 8071,           -- The box plots section (batch projects only).
   Histograms = 8072,         -- The histograms section (batch projects only).
-  Statistics = 8073          -- The summary statistics section.
+  Statistics = 8073,         -- The summary statistics section.
+  Dashboard = 8077           -- The dashboard (standard projects only).
   }
 
 -- The following report types are available.

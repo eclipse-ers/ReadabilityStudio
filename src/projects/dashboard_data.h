@@ -26,7 +26,7 @@
 #include <string_view>
 #include <vector>
 
-/// @brief A readability test's results, as shown on the Summary dashboard.
+/// @brief A readability test's results, as shown on the dashboard.
 struct DashboardTestResult
     {
     /// @brief The test's ID.
@@ -47,7 +47,7 @@ struct DashboardTestResult
     std::optional<bool> m_goalPassed;
     };
 
-/// @brief The user's preferred order of what to feature on the Summary dashboard.
+/// @brief The user's preferred order of what to feature on the dashboard.
 struct DashboardRankings
     {
     /// @brief The ranked test IDs to feature as the top score for English projects
@@ -120,7 +120,7 @@ struct DashboardRankings
         }
     };
 
-/// @brief Selection and evaluation logic for the Summary dashboard.
+/// @brief Selection and evaluation logic for the dashboard.
 class DashboardData
     {
   public:

@@ -1,5 +1,5 @@
 /* ==========================================================================
-   Readability Studio — Summary dashboard
+   Readability Studio — Dashboard
    ========================================================================== */
 
 :root
@@ -92,9 +92,6 @@
   box-shadow: 0 4px 16px rgba(0, 0, 0, 0.12);
   transform: translateY(-2px);
   }
-
-.dash-card-wide
-  { grid-column: 1 / -1; }
 
 .dash-card-title
   {

@@ -1091,6 +1091,14 @@ class BaseProjectDoc : public BaseProject, public wxDocument
 
     static bool IsExportingWordiness() noexcept { return m_exportWordiness; }
 
+    static void ExportDashboard(const bool exportItem) noexcept { m_exportDashboard = exportItem; }
+
+    [[nodiscard]]
+    static bool IsExportingDashboard() noexcept
+        {
+        return m_exportDashboard;
+        }
+
     static void ExportPlainLanguageGuide(const bool exportItem) noexcept
         {
         m_exportPlainLanguageGuide = exportItem;
@@ -1512,6 +1520,7 @@ class BaseProjectDoc : public BaseProject, public wxDocument
     static bool m_exportTestResults;
     static bool m_exportStatistics;
     static bool m_exportWordiness;
+    static bool m_exportDashboard;
     static bool m_exportPlainLanguageGuide;
     static bool m_exportSightWords;
     static bool m_exportWarnings;

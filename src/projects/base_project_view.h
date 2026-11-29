@@ -58,9 +58,11 @@
 #include "../Wisteria-Dataviz/src/util/idhelpers.h"
 #include "../Wisteria-Dataviz/src/util/parentblocker.h"
 #include "../Wisteria-Dataviz/src/util/warningmanager.h"
+#include "../readability/readability_test.h"
 #include "../results-format/readability_messages.h"
 #include "../ui/controls/explanation_listctrl.h"
 #include "project_frame.h"
+#include "project_navigation_links.h"
 #include <cwctype>
 #include <wx/filename.h>
 #include <wx/infobar.h>
@@ -244,6 +246,12 @@ class BaseProjectView : public wxView
     static wxString GetGrammarLabel()
         {
         return _(L"Grammar");
+        }
+
+    [[nodiscard]]
+    static wxString GetDashboardLabel()
+        {
+        return _(L"Dashboard");
         }
 
     [[nodiscard]]
@@ -621,6 +629,85 @@ class BaseProjectView : public wxView
         return _(L"Crawford Graph");
         }
 
+    /// @returns The default order of tests to feature as the top score on the
+    ///     dashboard (for a given language).
+    /// @param language The project's language.
+    [[nodiscard]]
+    static std::vector<std::wstring>
+    GetDefaultDashboardTestRanking(const readability::test_language language)
+        {
+        switch (language)
+            {
+        case readability::test_language::spanish_test:
+            return { ReadabilityMessages::SOL_SPANISH().ToStdWstring(),
+                     ReadabilityMessages::FRASE().ToStdWstring(),
+                     ReadabilityMessages::GPM_FRY().ToStdWstring(),
+                     ReadabilityMessages::CRAWFORD().ToStdWstring(),
+                     ReadabilityMessages::INFLESZ().ToStdWstring(),
+                     ReadabilityMessages::LIX().ToStdWstring() };
+        case readability::test_language::german_test:
+            return { ReadabilityMessages::NEUE_WIENER_SACHTEXTFORMEL1().ToStdWstring(),
+                     ReadabilityMessages::AMSTAD().ToStdWstring(),
+                     ReadabilityMessages::SCHWARTZ().ToStdWstring(),
+                     ReadabilityMessages::WHEELER_SMITH_BAMBERGER_VANECEK().ToStdWstring(),
+                     ReadabilityMessages::QU().ToStdWstring(),
+                     ReadabilityMessages::LIX().ToStdWstring() };
+        default:
+            return { ReadabilityMessages::FLESCH_KINCAID().ToStdWstring(),
+                     ReadabilityMessages::GUNNING_FOG().ToStdWstring(),
+                     ReadabilityMessages::SMOG().ToStdWstring(),
+                     ReadabilityMessages::FRY().ToStdWstring(),
+                     ReadabilityMessages::RAYGOR().ToStdWstring(),
+                     ReadabilityMessages::FLESCH().ToStdWstring(),
+                     ReadabilityMessages::LIX().ToStdWstring() };
+            }
+        }
+
+    /// @returns The readability graphs that can be featured on the dashboard
+    ///     for a given language, in their default order. Each is a pair of the graph's
+    ///     ID (its @c NavLink anchor) and its display label.
+    /// @param language The project's language.
+    [[nodiscard]]
+    static std::vector<std::pair<std::wstring, wxString>>
+    GetDashboardGraphChoices(const readability::test_language language)
+        {
+        switch (language)
+            {
+        case readability::test_language::spanish_test:
+            return { { std::wstring{ NavLink::FraseGraph }, GetFraseLabel() },
+                     { std::wstring{ NavLink::Inflesz }, GetInfleszScaleLabel() },
+                     { std::wstring{ NavLink::GilliamPenaMountainGraph },
+                       GetGilliamPenaMountainFryLabel() },
+                     { std::wstring{ NavLink::CrawfordGraph }, GetCrawfordGraphLabel() },
+                     { std::wstring{ NavLink::LixGauge }, GetLixGaugeLabel() } };
+        case readability::test_language::german_test:
+            return { { std::wstring{ NavLink::Schwartz }, GetSchwartzLabel() },
+                     { std::wstring{ NavLink::GermanLixGauge }, GetGermanLixGaugeLabel() },
+                     { std::wstring{ NavLink::LixGauge }, GetLixGaugeLabel() } };
+        default:
+            return { { std::wstring{ NavLink::FryGraph }, GetFryLabel() },
+                     { std::wstring{ NavLink::RaygorGraph }, GetRaygorLabel() },
+                     { std::wstring{ NavLink::FleschChart }, GetFleschChartLabel() },
+                     { std::wstring{ NavLink::LixGauge }, GetLixGaugeLabel() },
+                     { std::wstring{ NavLink::DanielsonBryan2 }, GetDB2Label() } };
+            }
+        }
+
+    /// @returns The default order of readability graphs to feature on the
+    ///     dashboard for a given language (as @c NavLink anchors).
+    /// @param language The project's language.
+    [[nodiscard]]
+    static std::vector<std::wstring>
+    GetDefaultDashboardGraphRanking(const readability::test_language language)
+        {
+        std::vector<std::wstring> ranking;
+        for (const auto& graphChoice : GetDashboardGraphChoices(language))
+            {
+            ranking.push_back(graphChoice.first);
+            }
+        return ranking;
+        }
+
     [[nodiscard]]
     static wxString GetSixCharWordsLabel()
         {
@@ -760,6 +847,9 @@ class BaseProjectView : public wxView
     constexpr static int MISSPELLED_WORD_LIST_PAGE_ID = wxID_HIGHEST + 19;
     constexpr static int WORDING_ERRORS_LIST_PAGE_ID = wxID_HIGHEST + 20;
     constexpr static int PLAIN_LANGUAGE_GUIDE_PAGE_ID = wxID_HIGHEST + 21;
+    // only window in the Dashboard section,
+    // so we will reuse this ID for the sidebar section also (below)
+    constexpr static int DASHBOARD_PAGE_ID = wxID_HIGHEST + 22;
     // graph IDs
     //----------
     constexpr static int WORD_BREAKDOWN_PAGE_ID = wxID_HIGHEST + 30;
@@ -830,6 +920,7 @@ class BaseProjectView : public wxView
     constexpr static int SIDEBAR_STATS_SUMMARY_SECTION_ID = wxID_HIGHEST + 97;
     constexpr static int SIDEBAR_SENTENCES_BREAKDOWN_SECTION_ID = wxID_HIGHEST + 98;
     constexpr static int SIDEBAR_PLAIN_LANGUAGE_GUIDE_SECTION_ID = PLAIN_LANGUAGE_GUIDE_PAGE_ID;
+    constexpr static int SIDEBAR_DASHBOARD_SECTION_ID = DASHBOARD_PAGE_ID;
     // ribbon
     //----------
     constexpr static int RIBBON_TOOLS_BUTTON_BAR_ID = wxID_HIGHEST + 99;

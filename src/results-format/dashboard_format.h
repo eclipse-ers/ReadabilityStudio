@@ -41,7 +41,7 @@ struct DashboardGoal
     bool m_passed{ true };
     };
 
-/// @brief Everything shown on the Summary dashboard, gathered from a project.
+/// @brief Everything shown on the dashboard, gathered from a project.
 struct DashboardContent
     {
     /// @brief The project's title (shown in the banner).
@@ -99,7 +99,7 @@ struct DashboardContent
     wxSize m_syllablePieSize;
     };
 
-/// @brief Formats a project's results into the Summary dashboard's HTML.
+/// @brief Formats a project's results into the dashboard's HTML.
 class DashboardFormat
     {
   public:

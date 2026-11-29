@@ -4202,7 +4202,7 @@ bool ReadabilityAppOptions::SaveOptionsFile(const wxString& optionsFile /*= wxSt
         }
     projectSettings->InsertEndChild(readabilityTestSection);
 
-    // Summary dashboard
+    // dashboard
     auto* dashboardSection = doc.NewElement(XML_DASHBOARD.data());
     const auto writeRanking =
         [&doc, &ENCODE, dashboardSection](const std::string_view elementName,

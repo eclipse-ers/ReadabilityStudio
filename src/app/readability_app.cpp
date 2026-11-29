@@ -692,6 +692,7 @@ bool ReadabilityApp::OnInit()
         { 8074, BaseProjectView::SIDEBAR_SENTENCES_BREAKDOWN_SECTION_ID },
         { 8075, BaseProjectView::SYLLABLE_PIECHART_PAGE_ID },
         { 8076, BaseProjectView::INFLESZ_GRAPH_PAGE_ID },
+        { 8077, BaseProjectView::SIDEBAR_DASHBOARD_SECTION_ID },
         { 9000, EditWordListDlg::ID_FILE_PATH_FIELD },
         { 10001, ProjectWizardDlg::ID_FILE_BROWSE_BUTTON },
         { 10002, ProjectWizardDlg::ID_FROM_FILE_BUTTON },
@@ -4910,6 +4911,7 @@ void ReadabilityApp::InitProjectSidebar()
     imgList.push_back(GetResourceManager().GetSVG(L"ribbon/donut-subgrouped.svg"));
     imgList.push_back(GetResourceManager().GetSVG(L"tests/inflesz-test.svg"));
     imgList.push_back(GetResourceManager().GetSVG(L"ribbon/plain-language-guide.svg"));
+    imgList.push_back(GetResourceManager().GetSVG(L"ribbon/dashboard.svg"));
     }
 
 //---------------------------------------------------
@@ -5645,8 +5647,11 @@ wxArrayString ReadabilityApp::GetAvailableReportThemeFiles()
         {
         const wxFileName themeFileName{ themeFile };
         // "default" is the base theme that the others are overlaid on top of,
-        // so it isn't a user-selectable theme itself
+        // so it isn't a user-selectable theme itself.
+        // "dashboard" is the dashboard's layout, which is overlaid
+        // on top of the selected theme.
         if (themeFileName.GetName().CmpNoCase(_DT(L"default")) != 0 &&
+            themeFileName.GetName().CmpNoCase(_DT(L"dashboard")) != 0 &&
             (themeFileName.GetDirs().empty() ||
              themeFileName.GetDirs().Last().CmpNoCase(_DT(L"export-themes")) != 0))
             {
