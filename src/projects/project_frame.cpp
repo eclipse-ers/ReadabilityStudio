@@ -633,6 +633,7 @@ void ProjectDocChildFrame::OnInvalidRegionColor(wxRibbonButtonBarEvent& event)
 //-------------------------------------------------------
 void ProjectDocChildFrame::OnDocumentRefresh([[maybe_unused]] wxRibbonButtonBarEvent& event)
     {
+    const BaseProjectDoc::UndoScope undo{ GetDocument(), _(L"Reload Document") };
     auto* activeProject = dynamic_cast<BaseProjectDoc*>(GetDocument());
     if ((activeProject == nullptr) || !activeProject->IsSafeToUpdate())
         {
@@ -683,6 +684,7 @@ void ProjectDocChildFrame::OnDocumentRefresh([[maybe_unused]] wxRibbonButtonBarE
 //---------------------------------------------------
 void ProjectDocChildFrame::OnEditGraphFont(wxCommandEvent& event)
     {
+    const BaseProjectDoc::UndoScope undo{ GetDocument(), _(L"Change Graph Font") };
     wxFontData data;
     if (event.GetId() == XRCID("ID_EDIT_X_AXIS_FONT"))
         {
@@ -770,6 +772,7 @@ void ProjectDocChildFrame::OnEditGraphFont(wxCommandEvent& event)
 //-------------------------------------------------------
 void ProjectDocChildFrame::OnTestBundle(wxCommandEvent& event)
     {
+    const BaseProjectDoc::UndoScope undo{ GetDocument(), _(L"Apply Test Bundle") };
     // see what sort of bundle this is
     bool basedOnIndustry = true;
     readability::industry_classification selectedIndustry =
@@ -950,6 +953,7 @@ void ProjectDocChildFrame::OnTestBundle(wxCommandEvent& event)
 //---------------------------------------------------
 void ProjectDocChildFrame::OnLongSentencesOptions(wxCommandEvent& event)
     {
+    const BaseProjectDoc::UndoScope undo{ GetDocument(), _(L"Change Long Sentence Options") };
     auto* doc = dynamic_cast<BaseProjectDoc*>(GetDocument());
     if (event.GetId() == XRCID("ID_LS_LONGER_THAN"))
         {
@@ -988,6 +992,7 @@ void ProjectDocChildFrame::OnLongSentencesOptions(wxCommandEvent& event)
 //---------------------------------------------------
 void ProjectDocChildFrame::OnEditGraphColor(wxCommandEvent& event)
     {
+    const BaseProjectDoc::UndoScope undo{ GetDocument(), _(L"Change Graph Color") };
     wxColourData data;
     wxGetApp().GetAppOptions()->CopyCustomColorsToColorData(data);
     data.SetChooseFull(true);
@@ -1066,6 +1071,7 @@ void ProjectDocChildFrame::OnEditGraphColor(wxCommandEvent& event)
 //---------------------------------------------------
 void ProjectDocChildFrame::OnEditGraphColorScheme([[maybe_unused]] wxRibbonButtonBarEvent& event)
     {
+    const BaseProjectDoc::UndoScope undo{ GetDocument(), _(L"Change Color Scheme") };
     auto* baseDoc = dynamic_cast<BaseProjectDoc*>(GetDocument());
     wxASSERT_MSG(baseDoc, L"Failed to get document!");
     if (baseDoc == nullptr)
@@ -1112,6 +1118,7 @@ void ProjectDocChildFrame::OnEditGraphColorScheme([[maybe_unused]] wxRibbonButto
 //---------------------------------------------------
 void ProjectDocChildFrame::OnEditStatsReportButton([[maybe_unused]] wxRibbonButtonBarEvent& event)
     {
+    const BaseProjectDoc::UndoScope undo{ GetDocument(), _(L"Change Statistics Options") };
     auto* theProject = dynamic_cast<BaseProjectDoc*>(GetDocument());
     ToolsOptionsDlg optionsDlg(this, theProject, ToolsOptionsDlg::Statistics);
     optionsDlg.SelectPage(ToolsOptionsDlg::ANALYSIS_STATISTICS_PAGE);
@@ -1124,6 +1131,7 @@ void ProjectDocChildFrame::OnEditStatsReportButton([[maybe_unused]] wxRibbonButt
 //---------------------------------------------------
 void ProjectDocChildFrame::OnPlainLanguageGuideListSelected(wxCommandEvent& event)
     {
+    const BaseProjectDoc::UndoScope undo{ GetDocument(), _(L"Change Plain Language Guide") };
     const auto pos = MainFrame::GetPlainLanguageGuideListMenuIds().find(event.GetId());
     if (pos == MainFrame::GetPlainLanguageGuideListMenuIds().end())
         {
@@ -1161,6 +1169,7 @@ void ProjectDocChildFrame::OnReportThemeSelected(wxCommandEvent& event)
 //---------------------------------------------------
 void ProjectDocChildFrame::OnBarOrientationSelected(wxCommandEvent& event)
     {
+    const BaseProjectDoc::UndoScope undo{ GetDocument(), _(L"Change Bar Orientation") };
     if (event.GetId() == XRCID("ID_BAR_HORIZONTAL"))
         {
         dynamic_cast<BaseProjectDoc*>(GetDocument())
@@ -1179,6 +1188,7 @@ void ProjectDocChildFrame::OnBarOrientationSelected(wxCommandEvent& event)
 //---------------------------------------------------
 void ProjectDocChildFrame::OnBarStyleSelected(wxCommandEvent& event)
     {
+    const BaseProjectDoc::UndoScope undo{ GetDocument(), _(L"Change Bar Style") };
     auto* baseDoc{ dynamic_cast<BaseProjectDoc*>(GetDocument()) };
     wxASSERT_MSG(baseDoc, L"Invalid document!");
 
@@ -1255,6 +1265,7 @@ void ProjectDocChildFrame::OnBarStyleSelected(wxCommandEvent& event)
 //---------------------------------------------------
 void ProjectDocChildFrame::OnHistoBarStyleSelected(wxCommandEvent& event)
     {
+    const BaseProjectDoc::UndoScope undo{ GetDocument(), _(L"Change Histogram Style") };
     auto* baseDoc = dynamic_cast<BaseProjectDoc*>(GetDocument());
     wxASSERT_MSG(baseDoc, L"Failed to get document!");
     if (baseDoc == nullptr)
@@ -1335,6 +1346,7 @@ void ProjectDocChildFrame::OnHistoBarStyleSelected(wxCommandEvent& event)
 //---------------------------------------------------
 void ProjectDocChildFrame::OnHistoBarSelectStippleBrush([[maybe_unused]] wxCommandEvent& event)
     {
+    const BaseProjectDoc::UndoScope undo{ GetDocument(), _(L"Change Stipple Image") };
     auto* baseDoc = dynamic_cast<BaseProjectDoc*>(GetDocument());
     wxASSERT_MSG(baseDoc, L"Failed to get document!");
     if (baseDoc == nullptr)
@@ -1361,6 +1373,7 @@ void ProjectDocChildFrame::OnHistoBarSelectStippleBrush([[maybe_unused]] wxComma
 //---------------------------------------------------
 void ProjectDocChildFrame::OnHistoBarSelectStippleShape([[maybe_unused]] wxCommandEvent& event)
     {
+    const BaseProjectDoc::UndoScope undo{ GetDocument(), _(L"Change Stipple Shape") };
     auto* baseDoc = dynamic_cast<BaseProjectDoc*>(GetDocument());
     wxASSERT_MSG(baseDoc, L"Failed to get document!");
     if (baseDoc == nullptr)
@@ -1398,6 +1411,7 @@ void ProjectDocChildFrame::OnHistoBarSelectStippleShape([[maybe_unused]] wxComma
 //---------------------------------------------------
 void ProjectDocChildFrame::OnBarSelectStippleShape([[maybe_unused]] wxCommandEvent& event)
     {
+    const BaseProjectDoc::UndoScope undo{ GetDocument(), _(L"Change Stipple Shape") };
     auto* baseDoc = dynamic_cast<BaseProjectDoc*>(GetDocument());
     wxASSERT_MSG(baseDoc, L"Failed to get document!");
     if (baseDoc == nullptr)
@@ -1435,6 +1449,7 @@ void ProjectDocChildFrame::OnBarSelectStippleShape([[maybe_unused]] wxCommandEve
 //---------------------------------------------------
 void ProjectDocChildFrame::OnBoxSelectStippleShape([[maybe_unused]] wxCommandEvent& event)
     {
+    const BaseProjectDoc::UndoScope undo{ GetDocument(), _(L"Change Stipple Shape") };
     auto* baseDoc = dynamic_cast<BaseProjectDoc*>(GetDocument());
     wxASSERT_MSG(baseDoc, L"Failed to get document!");
     if (baseDoc == nullptr)
@@ -1472,6 +1487,7 @@ void ProjectDocChildFrame::OnBoxSelectStippleShape([[maybe_unused]] wxCommandEve
 //---------------------------------------------------
 void ProjectDocChildFrame::OnHistoBarSelectCommonImage([[maybe_unused]] wxCommandEvent& event)
     {
+    const BaseProjectDoc::UndoScope undo{ GetDocument(), _(L"Change Common Image") };
     auto* baseDoc = dynamic_cast<BaseProjectDoc*>(GetDocument());
     wxASSERT_MSG(baseDoc, L"Failed to get document!");
     if (baseDoc == nullptr)
@@ -1498,6 +1514,7 @@ void ProjectDocChildFrame::OnHistoBarSelectCommonImage([[maybe_unused]] wxComman
 //---------------------------------------------------
 void ProjectDocChildFrame::OnBoxSelectCommonImage([[maybe_unused]] wxCommandEvent& event)
     {
+    const BaseProjectDoc::UndoScope undo{ GetDocument(), _(L"Change Common Image") };
     auto* baseDoc = dynamic_cast<BaseProjectDoc*>(GetDocument());
     wxASSERT_MSG(baseDoc, L"Failed to get document!");
     if (baseDoc == nullptr)
@@ -1524,6 +1541,7 @@ void ProjectDocChildFrame::OnBoxSelectCommonImage([[maybe_unused]] wxCommandEven
 //---------------------------------------------------
 void ProjectDocChildFrame::OnBoxSelectStippleBrush([[maybe_unused]] wxCommandEvent& event)
     {
+    const BaseProjectDoc::UndoScope undo{ GetDocument(), _(L"Change Stipple Image") };
     auto* baseDoc = dynamic_cast<BaseProjectDoc*>(GetDocument());
     wxASSERT_MSG(baseDoc, L"Failed to get document!");
     if (baseDoc == nullptr)
@@ -1550,6 +1568,7 @@ void ProjectDocChildFrame::OnBoxSelectStippleBrush([[maybe_unused]] wxCommandEve
 //---------------------------------------------------
 void ProjectDocChildFrame::OnBarSelectStippleBrush([[maybe_unused]] wxCommandEvent& event)
     {
+    const BaseProjectDoc::UndoScope undo{ GetDocument(), _(L"Change Stipple Image") };
     auto* baseDoc = dynamic_cast<BaseProjectDoc*>(GetDocument());
     wxASSERT_MSG(baseDoc, L"Failed to get document!");
     if (baseDoc == nullptr)
@@ -1576,6 +1595,7 @@ void ProjectDocChildFrame::OnBarSelectStippleBrush([[maybe_unused]] wxCommandEve
 //---------------------------------------------------
 void ProjectDocChildFrame::OnBarSelectCommonImage([[maybe_unused]] wxCommandEvent& event)
     {
+    const BaseProjectDoc::UndoScope undo{ GetDocument(), _(L"Change Common Image") };
     auto* baseDoc = dynamic_cast<BaseProjectDoc*>(GetDocument());
     wxASSERT_MSG(baseDoc, L"Failed to get document!");
     if (baseDoc == nullptr)
@@ -1602,6 +1622,7 @@ void ProjectDocChildFrame::OnBarSelectCommonImage([[maybe_unused]] wxCommandEven
 //---------------------------------------------------
 void ProjectDocChildFrame::OnBoxStyleSelected(wxCommandEvent& event)
     {
+    const BaseProjectDoc::UndoScope undo{ GetDocument(), _(L"Change Box Style") };
     auto* baseDoc{ dynamic_cast<BaseProjectDoc*>(GetDocument()) };
     wxASSERT_MSG(baseDoc, L"Invalid document!");
     if (event.GetId() == XRCID("ID_BOX_STYLE_SOLID"))
@@ -1678,6 +1699,7 @@ void ProjectDocChildFrame::OnBoxStyleSelected(wxCommandEvent& event)
 void ProjectDocChildFrame::OnBoxPlotShowAllPointsButton(
     [[maybe_unused]] wxRibbonButtonBarEvent& event)
     {
+    const BaseProjectDoc::UndoScope undo{ GetDocument(), _(L"Show All Points") };
     dynamic_cast<BaseProjectDoc*>(GetDocument())
         ->ShowAllBoxPlotPoints(
             !dynamic_cast<BaseProjectDoc*>(GetDocument())->IsShowingAllBoxPlotPoints());
@@ -1688,6 +1710,7 @@ void ProjectDocChildFrame::OnBoxPlotShowAllPointsButton(
 //---------------------------------------------------
 void ProjectDocChildFrame::OnBoxPlotShowLabelsButton([[maybe_unused]] wxRibbonButtonBarEvent& event)
     {
+    const BaseProjectDoc::UndoScope undo{ GetDocument(), _(L"Show Labels") };
     dynamic_cast<BaseProjectDoc*>(GetDocument())
         ->DisplayBoxPlotLabels(
             !dynamic_cast<BaseProjectDoc*>(GetDocument())->IsDisplayingBoxPlotLabels());
@@ -1705,6 +1728,7 @@ void ProjectDocChildFrame::OnReportThemeDropdown(wxRibbonButtonBarEvent& evt)
 //---------------------------------------------------
 void ProjectDocChildFrame::OnBarLabelsButton([[maybe_unused]] wxRibbonButtonBarEvent& event)
     {
+    const BaseProjectDoc::UndoScope undo{ GetDocument(), _(L"Show Labels") };
     auto* doc = dynamic_cast<BaseProjectDoc*>(GetDocument());
     wxASSERT_MSG(doc, L"Failed to get document!");
     if (doc == nullptr)
@@ -1721,6 +1745,7 @@ void ProjectDocChildFrame::OnBarLabelsButton([[maybe_unused]] wxRibbonButtonBarE
 void ProjectDocChildFrame::OnFleschConnectLinesButton(
     [[maybe_unused]] wxRibbonButtonBarEvent& event)
     {
+    const BaseProjectDoc::UndoScope undo{ GetDocument(), _(L"Connect Points") };
     dynamic_cast<BaseProjectDoc*>(GetDocument())
         ->ConnectFleschPoints(
             !dynamic_cast<BaseProjectDoc*>(GetDocument())->IsConnectingFleschPoints());
@@ -1731,6 +1756,7 @@ void ProjectDocChildFrame::OnFleschConnectLinesButton(
 //---------------------------------------------------
 void ProjectDocChildFrame::OnEnglishLabels([[maybe_unused]] wxRibbonButtonBarEvent& event)
     {
+    const BaseProjectDoc::UndoScope undo{ GetDocument(), _(L"English Labels") };
     auto* doc = dynamic_cast<BaseProjectDoc*>(GetDocument());
     wxASSERT_MSG(doc, L"Failed to get document!");
     if (doc == nullptr)
@@ -1746,6 +1772,7 @@ void ProjectDocChildFrame::OnEnglishLabels([[maybe_unused]] wxRibbonButtonBarEve
 //---------------------------------------------------
 void ProjectDocChildFrame::OnGraphLogo([[maybe_unused]] wxRibbonButtonBarEvent& event)
     {
+    const BaseProjectDoc::UndoScope undo{ GetDocument(), _(L"Change Logo") };
     auto* doc = dynamic_cast<BaseProjectDoc*>(GetDocument());
     wxASSERT_MSG(doc, L"Failed to get document!");
     if (doc == nullptr)
@@ -1771,6 +1798,7 @@ void ProjectDocChildFrame::OnGraphLogo([[maybe_unused]] wxRibbonButtonBarEvent& 
 //---------------------------------------------------
 void ProjectDocChildFrame::OnPrintWatermark([[maybe_unused]] wxCommandEvent& event)
     {
+    const BaseProjectDoc::UndoScope undo{ GetDocument(), _(L"Change Watermark") };
     auto* doc = dynamic_cast<BaseProjectDoc*>(GetDocument());
     if (doc != nullptr)
         {
@@ -1794,6 +1822,7 @@ void ProjectDocChildFrame::OnPrintWatermark([[maybe_unused]] wxCommandEvent& eve
 //---------------------------------------------------
 void ProjectDocChildFrame::OnDropShadow([[maybe_unused]] wxRibbonButtonBarEvent& event)
     {
+    const BaseProjectDoc::UndoScope undo{ GetDocument(), _(L"Drop Shadows") };
     dynamic_cast<BaseProjectDoc*>(GetDocument())
         ->DisplayDropShadows(
             !dynamic_cast<BaseProjectDoc*>(GetDocument())->IsDisplayingDropShadows());
@@ -1804,6 +1833,7 @@ void ProjectDocChildFrame::OnDropShadow([[maybe_unused]] wxRibbonButtonBarEvent&
 //---------------------------------------------------
 void ProjectDocChildFrame::OnShowcaseKeyItems([[maybe_unused]] wxRibbonButtonBarEvent& event)
     {
+    const BaseProjectDoc::UndoScope undo{ GetDocument(), _(L"Showcase Key Items") };
     auto* doc = dynamic_cast<BaseProjectDoc*>(GetDocument());
     wxASSERT_MSG(doc, L"Failed to get document!");
     if (doc == nullptr)
@@ -1819,6 +1849,7 @@ void ProjectDocChildFrame::OnShowcaseKeyItems([[maybe_unused]] wxRibbonButtonBar
 //---------------------------------------------------
 void ProjectDocChildFrame::OnRaygorStyleSelected([[maybe_unused]] wxCommandEvent& event)
     {
+    const BaseProjectDoc::UndoScope undo{ GetDocument(), _(L"Change Raygor Style") };
     if (event.GetId() == XRCID("ID_EDIT_GRAPH_RAYGOR_ORIGINAL"))
         {
         m_raygorStyleMenu.Check(XRCID("ID_EDIT_GRAPH_RAYGOR_ORIGINAL"), true);
@@ -1850,6 +1881,7 @@ void ProjectDocChildFrame::OnRaygorStyleSelected([[maybe_unused]] wxCommandEvent
 //---------------------------------------------------
 void ProjectDocChildFrame::OnGraphColorFade([[maybe_unused]] wxCommandEvent& event)
     {
+    const BaseProjectDoc::UndoScope undo{ GetDocument(), _(L"Color Fade") };
     dynamic_cast<BaseProjectDoc*>(GetDocument())
         ->SetGraphBackGroundLinearGradient(
             !dynamic_cast<BaseProjectDoc*>(GetDocument())->GetGraphBackGroundLinearGradient());
@@ -1866,6 +1898,7 @@ void ProjectDocChildFrame::OnGraphColorFade([[maybe_unused]] wxCommandEvent& eve
 //---------------------------------------------------
 void ProjectDocChildFrame::OnEditPlotBackgroundImageFit(wxCommandEvent& event)
     {
+    const BaseProjectDoc::UndoScope undo{ GetDocument(), _(L"Change Image Fit") };
     auto* doc = dynamic_cast<BaseProjectDoc*>(GetDocument());
     // uncheck all the options
     if (auto* tempMenuItem =
@@ -1902,6 +1935,7 @@ void ProjectDocChildFrame::OnEditPlotBackgroundImageFit(wxCommandEvent& event)
 //---------------------------------------------------
 void ProjectDocChildFrame::OnEditPlotBackgroundImageEffect(wxCommandEvent& event)
     {
+    const BaseProjectDoc::UndoScope undo{ GetDocument(), _(L"Change Image Effect") };
     auto* doc = dynamic_cast<BaseProjectDoc*>(GetDocument());
     // uncheck all the options
     if (auto* tempMenuItem =
@@ -2027,6 +2061,7 @@ void ProjectDocChildFrame::OnEditPlotBackgroundImageEffect(wxCommandEvent& event
 //---------------------------------------------------
 void ProjectDocChildFrame::OnMergePlotBackgroundImages([[maybe_unused]] wxCommandEvent& event)
     {
+    const BaseProjectDoc::UndoScope undo{ GetDocument(), _(L"Merge Images") };
     auto* doc = dynamic_cast<BaseProjectDoc*>(GetDocument());
     wxASSERT_MSG(doc, L"Failed to get document!");
     if (doc == nullptr)
@@ -2063,6 +2098,7 @@ void ProjectDocChildFrame::OnMergePlotBackgroundImages([[maybe_unused]] wxComman
 //---------------------------------------------------
 void ProjectDocChildFrame::OnEditPlotBackgroundImage([[maybe_unused]] wxCommandEvent& event)
     {
+    const BaseProjectDoc::UndoScope undo{ GetDocument(), _(L"Change Background Image") };
     auto* doc = dynamic_cast<BaseProjectDoc*>(GetDocument());
     wxASSERT_MSG(doc, L"Failed to get document!");
     if (doc == nullptr)
@@ -2089,6 +2125,7 @@ void ProjectDocChildFrame::OnEditPlotBackgroundImage([[maybe_unused]] wxCommandE
 //---------------------------------------------------
 void ProjectDocChildFrame::OnEditGraphOpacity(wxCommandEvent& event)
     {
+    const BaseProjectDoc::UndoScope undo{ GetDocument(), _(L"Change Opacity") };
     wxBitmap bmp(wxGetApp().GetMainFrame()->FromDIP(wxSize{ 300, 300 }));
     uint8_t opacity = wxALPHA_OPAQUE;
 
@@ -2193,6 +2230,7 @@ void ProjectDocChildFrame::OnEditGraphOpacity(wxCommandEvent& event)
 //---------------------------------------------------
 void ProjectDocChildFrame::OnHistoBarLabelSelected(wxCommandEvent& event)
     {
+    const BaseProjectDoc::UndoScope undo{ GetDocument(), _(L"Change Bar Labels") };
     for (size_t i = 0; i < m_histoBarLabelsMenu.GetMenuItemCount(); ++i)
         {
         m_histoBarLabelsMenu.FindItemByPosition(i)->Check(false);
@@ -2245,6 +2283,7 @@ void ProjectDocChildFrame::OnHistoBarLabelSelected(wxCommandEvent& event)
 //---------------------------------------------------
 void ProjectDocChildFrame::OnExcludeWordsList([[maybe_unused]] wxRibbonButtonBarEvent& event)
     {
+    const BaseProjectDoc::UndoScope undo{ GetDocument(), _(L"Change Excluded Words") };
     auto* doc = dynamic_cast<BaseProjectDoc*>(GetDocument());
 
     EditWordListDlg editDlg(this, wxID_ANY, _(L"Edit Words/Phrases To Exclude"));
@@ -2265,6 +2304,7 @@ void ProjectDocChildFrame::OnExcludeWordsList([[maybe_unused]] wxRibbonButtonBar
 //---------------------------------------------------
 void ProjectDocChildFrame::OnIncompleteThreshold([[maybe_unused]] wxRibbonButtonBarEvent& event)
     {
+    const BaseProjectDoc::UndoScope undo{ GetDocument(), _(L"Change Incomplete Sentence Length") };
     auto* doc = dynamic_cast<BaseProjectDoc*>(GetDocument());
     const long len = wxGetNumberFromUser(_(L"Include incomplete sentences containing more than:"),
                                          wxString{}, _(L"Incomplete Sentence Threshold"),
@@ -2282,6 +2322,7 @@ void ProjectDocChildFrame::OnIncompleteThreshold([[maybe_unused]] wxRibbonButton
 //---------------------------------------------------
 void ProjectDocChildFrame::OnNumeralSyllabicationOptions(wxCommandEvent& event)
     {
+    const BaseProjectDoc::UndoScope undo{ GetDocument(), _(L"Change Numeral Syllabication") };
     auto* doc = dynamic_cast<BaseProjectDoc*>(GetDocument());
 
     doc->SetNumeralSyllabicationMethod((event.GetId() == XRCID("ID_NUMSYL_ONE")) ?
@@ -2308,6 +2349,7 @@ void ProjectDocChildFrame::OnNumeralSyllabicationOptions(wxCommandEvent& event)
 //---------------------------------------------------
 void ProjectDocChildFrame::OnTextExclusionOptions(wxCommandEvent& event)
     {
+    const BaseProjectDoc::UndoScope undo{ GetDocument(), _(L"Change Text Exclusion") };
     auto* doc = dynamic_cast<BaseProjectDoc*>(GetDocument());
     doc->SetInvalidSentenceMethod(
         (event.GetId() == XRCID("ID_TE_ALL_INCOMPLETE")) ? InvalidSentence::ExcludeFromAnalysis :
@@ -2385,6 +2427,7 @@ void ProjectDocChildFrame::OnTextExclusionOptions(wxCommandEvent& event)
 //---------------------------------------------------
 void ProjectDocChildFrame::OnExclusionTagsOptions(wxCommandEvent& event)
     {
+    const BaseProjectDoc::UndoScope undo{ GetDocument(), _(L"Change Exclusion Tags") };
     auto* doc = dynamic_cast<BaseProjectDoc*>(GetDocument());
 
     doc->GetExclusionBlockTags().clear();
@@ -2438,6 +2481,7 @@ void ProjectDocChildFrame::OnExclusionTagsOptions(wxCommandEvent& event)
 //---------------------------------------------------
 void ProjectDocChildFrame::OnLineEndOptions(wxCommandEvent& event)
     {
+    const BaseProjectDoc::UndoScope undo{ GetDocument(), _(L"Change Line Ends") };
     auto* doc = dynamic_cast<BaseProjectDoc*>(GetDocument());
     doc->SetParagraphsParsingMethod(
         (event.GetId() == XRCID("ID_LE_ONLY_AFTER_VALID_SENTENCE")) ?
@@ -2483,6 +2527,7 @@ void ProjectDocChildFrame::OnLineEndOptions(wxCommandEvent& event)
 //---------------------------------------------------
 void ProjectDocChildFrame::OnIgnoreBlankLines([[maybe_unused]] wxRibbonButtonBarEvent& event)
     {
+    const BaseProjectDoc::UndoScope undo{ GetDocument(), _(L"Ignore Blank Lines") };
     auto* theProject = dynamic_cast<BaseProjectDoc*>(GetDocument());
     theProject->IgnoreBlankLinesForParagraphsParser(
         !theProject->IsIgnoringBlankLinesForParagraphsParser());
@@ -2493,6 +2538,7 @@ void ProjectDocChildFrame::OnIgnoreBlankLines([[maybe_unused]] wxRibbonButtonBar
 //---------------------------------------------------
 void ProjectDocChildFrame::OnIgnoreIndenting([[maybe_unused]] wxRibbonButtonBarEvent& event)
     {
+    const BaseProjectDoc::UndoScope undo{ GetDocument(), _(L"Ignore Indenting") };
     auto* theProject = dynamic_cast<BaseProjectDoc*>(GetDocument());
     theProject->IgnoreIndentingForParagraphsParser(
         !theProject->IsIgnoringIndentingForParagraphsParser());
@@ -2503,6 +2549,7 @@ void ProjectDocChildFrame::OnIgnoreIndenting([[maybe_unused]] wxRibbonButtonBarE
 //---------------------------------------------------
 void ProjectDocChildFrame::OnStrictCapitalization([[maybe_unused]] wxRibbonButtonBarEvent& event)
     {
+    const BaseProjectDoc::UndoScope undo{ GetDocument(), _(L"Strict Capitalization") };
     auto* theProject = dynamic_cast<BaseProjectDoc*>(GetDocument());
     theProject->SetSentenceStartMustBeUppercased(!theProject->GetSentenceStartMustBeUppercased());
     theProject->RefreshRequired(ProjectRefresh::FullReindexing);
@@ -2512,6 +2559,7 @@ void ProjectDocChildFrame::OnStrictCapitalization([[maybe_unused]] wxRibbonButto
 //---------------------------------------------------
 void ProjectDocChildFrame::OnAggressivelyExclude([[maybe_unused]] wxRibbonButtonBarEvent& event)
     {
+    const BaseProjectDoc::UndoScope undo{ GetDocument(), _(L"Exclude Aggressively") };
     auto* theProject = dynamic_cast<BaseProjectDoc*>(GetDocument());
     theProject->AggressiveExclusion(!theProject->IsExcludingAggressively());
     theProject->RefreshRequired(ProjectRefresh::FullReindexing);
@@ -2521,6 +2569,7 @@ void ProjectDocChildFrame::OnAggressivelyExclude([[maybe_unused]] wxRibbonButton
 //---------------------------------------------------
 void ProjectDocChildFrame::OnIgnoreCopyrights([[maybe_unused]] wxRibbonButtonBarEvent& event)
     {
+    const BaseProjectDoc::UndoScope undo{ GetDocument(), _(L"Exclude Copyrights") };
     auto* theProject = dynamic_cast<BaseProjectDoc*>(GetDocument());
     theProject->ExcludeTrailingCopyrightNoticeParagraphs(
         !theProject->IsExcludingTrailingCopyrightNoticeParagraphs());
@@ -2531,6 +2580,7 @@ void ProjectDocChildFrame::OnIgnoreCopyrights([[maybe_unused]] wxRibbonButtonBar
 //---------------------------------------------------
 void ProjectDocChildFrame::OnIgnoreCitations([[maybe_unused]] wxRibbonButtonBarEvent& event)
     {
+    const BaseProjectDoc::UndoScope undo{ GetDocument(), _(L"Exclude Citations") };
     auto* theProject = dynamic_cast<BaseProjectDoc*>(GetDocument());
     theProject->ExcludeTrailingCitations(!theProject->IsExcludingTrailingCitations());
     theProject->RefreshRequired(ProjectRefresh::FullReindexing);
@@ -2540,6 +2590,7 @@ void ProjectDocChildFrame::OnIgnoreCitations([[maybe_unused]] wxRibbonButtonBarE
 //---------------------------------------------------
 void ProjectDocChildFrame::OnIgnoreFileAddresses([[maybe_unused]] wxRibbonButtonBarEvent& event)
     {
+    const BaseProjectDoc::UndoScope undo{ GetDocument(), _(L"Exclude File Names") };
     auto* theProject = dynamic_cast<BaseProjectDoc*>(GetDocument());
     theProject->ExcludeFileAddresses(!theProject->IsExcludingFileAddresses());
     theProject->RefreshRequired(ProjectRefresh::FullReindexing);
@@ -2549,6 +2600,7 @@ void ProjectDocChildFrame::OnIgnoreFileAddresses([[maybe_unused]] wxRibbonButton
 //---------------------------------------------------
 void ProjectDocChildFrame::OnIgnoreNumerals([[maybe_unused]] wxRibbonButtonBarEvent& event)
     {
+    const BaseProjectDoc::UndoScope undo{ GetDocument(), _(L"Exclude Numerals") };
     auto* theProject = dynamic_cast<BaseProjectDoc*>(GetDocument());
     theProject->ExcludeNumerals(!theProject->IsExcludingNumerals());
     auto* view = dynamic_cast<BaseProjectView*>(GetView());
@@ -2572,6 +2624,7 @@ void ProjectDocChildFrame::OnIgnoreNumerals([[maybe_unused]] wxRibbonButtonBarEv
 //---------------------------------------------------
 void ProjectDocChildFrame::OnIgnoreProperNouns([[maybe_unused]] wxRibbonButtonBarEvent& event)
     {
+    const BaseProjectDoc::UndoScope undo{ GetDocument(), _(L"Exclude Proper Nouns") };
     auto* theProject = dynamic_cast<BaseProjectDoc*>(GetDocument());
     theProject->ExcludeProperNouns(!theProject->IsExcludingProperNouns());
     theProject->RefreshRequired(ProjectRefresh::FullReindexing);
@@ -2593,6 +2646,7 @@ void ProjectDocChildFrame::OnEditEnglishDictionary([[maybe_unused]] wxCommandEve
 //---------------------------------------------------
 void ProjectDocChildFrame::OnEditDictionaryProjectSettings([[maybe_unused]] wxCommandEvent& event)
     {
+    const BaseProjectDoc::UndoScope undo{ GetDocument(), _(L"Change Grammar Options") };
     auto* theProject = dynamic_cast<BaseProjectDoc*>(GetDocument());
     ToolsOptionsDlg optionsDlg(this, theProject, ToolsOptionsDlg::Grammar);
     optionsDlg.SelectPage(ToolsOptionsDlg::GRAMMAR_PAGE);
@@ -2623,6 +2677,7 @@ void ProjectDocChildFrame::OnRemoveCustomTestBundle(wxCommandEvent& event)
 //-------------------------------------------------------
 void ProjectDocChildFrame::OnCustomTestBundle(wxCommandEvent& event)
     {
+    const BaseProjectDoc::UndoScope undo{ GetDocument(), _(L"Apply Test Bundle") };
     const int menuId = event.GetId();
     auto pos = MainFrame::GetTestBundleMenuIds().find(menuId);
     if (pos == MainFrame::GetTestBundleMenuIds().end())
@@ -2757,6 +2812,7 @@ void ProjectDocChildFrame::OnEditCustomTest(wxCommandEvent& event)
 //-------------------------------------------------------
 void ProjectDocChildFrame::OnCustomTest(wxCommandEvent& event)
     {
+    const BaseProjectDoc::UndoScope undo{ GetDocument(), _(L"Add Custom Test") };
     const int menuId = event.GetId();
     auto pos = MainFrame::GetCustomTestMenuIds().find(menuId);
     if (pos == MainFrame::GetCustomTestMenuIds().end())
@@ -2806,6 +2862,7 @@ void ProjectDocChildFrame::OnAddCustomTestBundle(wxCommandEvent& event)
 //-------------------------------------------------------
 void ProjectDocChildFrame::OnProjectSettings([[maybe_unused]] wxRibbonButtonBarEvent& event)
     {
+    const BaseProjectDoc::UndoScope undo{ GetDocument(), _(L"Change Project Properties") };
     auto* doc = dynamic_cast<BaseProjectDoc*>(GetDocument());
     wxASSERT(doc);
     if ((doc == nullptr) || !doc->IsSafeToUpdate())

@@ -862,6 +862,14 @@ class BaseProjectView : public wxView
 
     void OnCloseInfoBar([[maybe_unused]] wxCommandEvent& event);
 
+    /// @brief Undoes the focused text control's last edit, or else the last project change.
+    void OnUndo(wxCommandEvent& event);
+    /// @brief Redoes the focused text control's last edit, or else the last undone project change.
+    void OnRedo(wxCommandEvent& event);
+    /// @returns The focused text control, or null if there isn't one or it is read only.
+    [[nodiscard]]
+    static wxTextEntry* GetFocusedEditableTextEntry();
+
     /// @return the messages that won't be shown until client asks from them to be shown.
     [[nodiscard]]
     const std::set<WarningMessage>& GetQueuedMessages() const noexcept

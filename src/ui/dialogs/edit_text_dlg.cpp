@@ -807,10 +807,14 @@ void EditTextDlg::Save()
         wxASSERT_MSG(projectDoc, L"Bad cast to standard project!");
         if (projectDoc != nullptr)
             {
-            projectDoc->SetDocumentText(m_value.wc_string());
-            projectDoc->Modify(true);
-            projectDoc->RefreshRequired(ProjectRefresh::FullReindexing);
-            projectDoc->RefreshProject();
+                // the step is recorded before saving, so that saving marks it as saved
+                {
+                const BaseProjectDoc::UndoScope undo{ projectDoc, _(L"Edit Text") };
+                projectDoc->SetDocumentText(m_value.wc_string());
+                projectDoc->Modify(true);
+                projectDoc->RefreshRequired(ProjectRefresh::FullReindexing);
+                projectDoc->RefreshProject();
+                }
             projectDoc->Save();
             }
         }

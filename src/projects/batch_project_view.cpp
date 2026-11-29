@@ -259,6 +259,7 @@ wxIMPLEMENT_DYNAMIC_CLASS(BatchProjectView, BaseProjectView)
 //-------------------------------------------------------
 void BatchProjectView::OnLongFormat([[maybe_unused]] wxRibbonButtonBarEvent& event)
     {
+    const BaseProjectDoc::UndoScope undo{ GetDocument(), _(L"Long Format") };
     auto* doc = dynamic_cast<BatchProjectDoc*>(GetDocument());
 
     const bool useLongFormat = !doc->GetReadabilityMessageCatalog().IsUsingLongGradeScaleFormat();
@@ -576,6 +577,7 @@ void BatchProjectView::OnEditGraphOptions([[maybe_unused]] wxCommandEvent& event
 //-------------------------------------------------------
 void BatchProjectView::OnAddTest(wxCommandEvent& event)
     {
+    const BaseProjectDoc::UndoScope undo{ GetDocument(), _(L"Add Test") };
     auto* doc = dynamic_cast<BatchProjectDoc*>(GetDocument());
     if (!doc->IsSafeToUpdate())
         {
@@ -893,6 +895,7 @@ void BatchProjectView::OnTestDeleteMenu([[maybe_unused]] wxCommandEvent& event)
 //----------------------------------------
 void BatchProjectView::OnTestDelete([[maybe_unused]] wxRibbonButtonBarEvent& event)
     {
+    const BaseProjectDoc::UndoScope undo{ GetDocument(), _(L"Remove Test") };
     auto* doc = dynamic_cast<BatchProjectDoc*>(GetDocument());
     if (!doc->IsSafeToUpdate())
         {
@@ -961,6 +964,7 @@ void BatchProjectView::OnTestDelete([[maybe_unused]] wxRibbonButtonBarEvent& eve
 //----------------------------------------
 void BatchProjectView::OnDocumentDelete([[maybe_unused]] wxRibbonButtonBarEvent& event)
     {
+    const BaseProjectDoc::UndoScope undo{ GetDocument(), _(L"Remove Documents") };
     auto* doc = dynamic_cast<BatchProjectDoc*>(GetDocument());
     if (!doc->IsSafeToUpdate())
         {
@@ -2882,6 +2886,7 @@ void BatchProjectView::OnMenuCommand(wxCommandEvent& event)
             return;
             }
 
+        const BaseProjectDoc::UndoScope undo{ GetDocument(), _(L"Change Export Options") };
         ExportAllDlg dlg(GetDocFrame(), doc, (exportTypesDlg.GetSelection() == 0));
         if ((m_activeWindow != nullptr) && m_activeWindow->GetClientSize().IsFullySpecified())
             {
@@ -3176,6 +3181,7 @@ void BatchProjectView::OnMenuCommand(wxCommandEvent& event)
                             wxString{});
                     if (dlg.ShowModal() == wxID_OK)
                         {
+                        const BaseProjectDoc::UndoScope undo{ GetDocument(), _(L"Edit Text") };
                         (*subDocPos)->SetDocumentText(dlg.GetValue().wc_string());
                         doc->Modify(true);
                         doc->RefreshRequired(ProjectRefresh::FullReindexing);
@@ -3295,6 +3301,7 @@ void BatchProjectView::OnFind(wxFindDialogEvent& event)
 //---------------------------------------------------
 void BatchProjectView::OnGradeScale(wxCommandEvent& event)
     {
+    const BaseProjectDoc::UndoScope undo{ GetDocument(), _(L"Change Grade Scale") };
     for (size_t i = 0; i < GetDocFrame()->m_gradeScaleMenu.GetMenuItemCount(); ++i)
         {
         GetDocFrame()->m_gradeScaleMenu.FindItemByPosition(i)->Check(false);

@@ -397,6 +397,7 @@ void ProjectView::OnSummation([[maybe_unused]] wxRibbonButtonBarEvent& event)
 //------------------------------------------------------
 void ProjectView::OnExportAll([[maybe_unused]] wxCommandEvent& event)
     {
+    const BaseProjectDoc::UndoScope undo{ GetDocument(), _(L"Change Export Options") };
     auto* doc = dynamic_cast<ProjectDoc*>(GetDocument());
     if (!doc->IsSafeToUpdate())
         {
@@ -1329,6 +1330,7 @@ void ProjectView::UpdateSideBarIcons()
 //-------------------------------------------------------
 void ProjectView::OnAddTest(wxCommandEvent& event)
     {
+    const BaseProjectDoc::UndoScope undo{ GetDocument(), _(L"Add Test") };
     auto* doc = dynamic_cast<ProjectDoc*>(GetDocument());
     if (!doc->IsSafeToUpdate())
         {
@@ -1366,6 +1368,7 @@ void ProjectView::OnAddTest(wxCommandEvent& event)
 //---------------------------------------------------
 void ProjectView::OnGradeScale(wxCommandEvent& event)
     {
+    const BaseProjectDoc::UndoScope undo{ GetDocument(), _(L"Change Grade Scale") };
     auto* doc = dynamic_cast<ProjectDoc*>(GetDocument());
     if (!doc->IsSafeToUpdate())
         {
@@ -1580,6 +1583,7 @@ void ProjectView::OnMenuCommand(wxCommandEvent& event)
                                         wxFileName::StripExtension(doc->GetTitle())));
         if (event.GetId() == XRCID("ID_EXCLUDE_SELECTED"))
             {
+            const BaseProjectDoc::UndoScope undo{ GetDocument(), _(L"Exclude Selected") };
             if (list->GetSelectedItemCount() == 0)
                 {
                 wxMessageBox(_(L"Please select an item to exclude."), _(L"Error"),
@@ -2324,6 +2328,7 @@ void ProjectView::OnReadabilityScoresSysColourChanged(wxSysColourChangedEvent& e
 //-------------------------------------------------------
 void ProjectView::OnTextWindowColorsChange([[maybe_unused]] wxRibbonButtonBarEvent& event)
     {
+    const BaseProjectDoc::UndoScope undo{ GetDocument(), _(L"Change Text Colors") };
     auto* doc = dynamic_cast<ProjectDoc*>(GetDocument());
     if (!doc->IsSafeToUpdate())
         {
@@ -2355,6 +2360,7 @@ void ProjectView::OnTextWindowColorsChange([[maybe_unused]] wxRibbonButtonBarEve
 //-------------------------------------------------------
 void ProjectView::OnLongFormat([[maybe_unused]] wxRibbonButtonBarEvent& event)
     {
+    const BaseProjectDoc::UndoScope undo{ GetDocument(), _(L"Long Format") };
     auto* doc = dynamic_cast<ProjectDoc*>(GetDocument());
     if (!doc->IsSafeToUpdate())
         {
@@ -2382,6 +2388,7 @@ void ProjectView::OnTestDeleteMenu([[maybe_unused]] wxCommandEvent& event)
 //-------------------------------------------------------
 void ProjectView::OnTestDelete([[maybe_unused]] wxRibbonButtonBarEvent& event)
     {
+    const BaseProjectDoc::UndoScope undo{ GetDocument(), _(L"Remove Test") };
     if ((GetActiveProjectWindow() != nullptr) &&
         GetActiveProjectWindow()->GetId() != READABILITY_SCORES_PAGE_ID)
         {

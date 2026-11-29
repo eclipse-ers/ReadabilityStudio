@@ -32,9 +32,13 @@ bool BaseProjectDoc::ProjectSnapshotCommand::Undo()
     }
 
 //-------------------------------------------
-BaseProjectDoc::UndoScope::UndoScope(BaseProjectDoc* doc, wxString name)
-    : m_doc(doc), m_name(std::move(name))
+BaseProjectDoc::UndoScope::UndoScope(wxDocument* doc, wxString name)
+    : m_doc(dynamic_cast<BaseProjectDoc*>(doc)), m_name(std::move(name))
     {
+    if (m_doc == nullptr)
+        {
+        return;
+        }
     // changes made before the scope are their own step
     if (m_doc->m_undoScopeDepth == 0 && m_doc->m_undoStepPending)
         {
@@ -46,7 +50,7 @@ BaseProjectDoc::UndoScope::UndoScope(BaseProjectDoc* doc, wxString name)
 //-------------------------------------------
 BaseProjectDoc::UndoScope::~UndoScope()
     {
-    if (--m_doc->m_undoScopeDepth == 0)
+    if (m_doc != nullptr && --m_doc->m_undoScopeDepth == 0)
         {
         m_doc->RecordUndoStep(m_name);
         }
@@ -68,6 +72,79 @@ void BaseProjectDoc::Modify(bool mod)
                     RecordUndoStep(_(L"Edit"));
                     }
             });
+        }
+    }
+
+//-------------------------------------------
+bool BaseProjectDoc::CanUndo() const
+    {
+    const auto* processor = GetCommandProcessor();
+    return !IsProcessing() && processor != nullptr && (processor->CanUndo() || m_undoStepPending);
+    }
+
+//-------------------------------------------
+bool BaseProjectDoc::CanRedo() const
+    {
+    const auto* processor = GetCommandProcessor();
+    return !IsProcessing() && processor != nullptr && processor->CanRedo() && !m_undoStepPending;
+    }
+
+//-------------------------------------------
+void BaseProjectDoc::Undo()
+    {
+    // an edit whose step hasn't been recorded yet is what gets undone
+    if (m_undoStepPending)
+        {
+        const auto* processor = GetCommandProcessor();
+        const auto* lastCommand = (processor != nullptr) ? processor->GetCurrentCommand() : nullptr;
+        RecordUndoStep(_(L"Edit"));
+        // the edit didn't change anything, so don't undo the step before it instead
+        if (processor == nullptr || processor->GetCurrentCommand() == lastCommand)
+            {
+            return;
+            }
+        }
+    if (CanUndo())
+        {
+        GetCommandProcessor()->Undo();
+        SyncModifiedWithUndoHistory();
+        }
+    }
+
+//-------------------------------------------
+void BaseProjectDoc::Redo()
+    {
+    if (CanRedo())
+        {
+        GetCommandProcessor()->Redo();
+        SyncModifiedWithUndoHistory();
+        }
+    }
+
+//-------------------------------------------
+void BaseProjectDoc::SetProcessing(const bool processing) noexcept
+    {
+    BaseProject::SetProcessing(processing);
+    if (!processing && m_undoStepDeferred)
+        {
+        m_undoStepDeferred = false;
+        try
+            {
+            CallAfter(
+                [this, name = m_deferredUndoName]()
+                {
+                    if (m_undoStepPending)
+                        {
+                        RecordUndoStep(name);
+                        }
+                });
+            }
+        catch (const std::exception& exc)
+            {
+            // the step stays pending, so the next undo or save records it
+            wxLogWarning(L"Unable to queue the change for undo: %s",
+                         wxString::FromUTF8(exc.what()));
+            }
         }
     }
 
@@ -103,7 +180,15 @@ void BaseProjectDoc::StartUndoHistory()
     {
     std::ignore = TakeRefreshSinceUndoStep();
     m_undoStepPending = false;
+    m_restoredSinceUndoStep = false;
+    m_undoStepDeferred = false;
+    m_deferredUndoName.clear();
     m_undoStartModified = IsModified();
+    // steps from an earlier history hold snapshots that no longer apply
+    if (auto* processor = GetCommandProcessor(); processor != nullptr)
+        {
+        processor->ClearCommands();
+        }
     try
         {
         m_lastSnapshot = TakeSnapshot();
@@ -122,6 +207,17 @@ void BaseProjectDoc::RecordUndoStep(const wxString& name)
         {
         return;
         }
+    if (IsProcessing())
+        {
+        m_undoStepPending = true;
+        // keep the name of the first request (e.g., a scope's rather than "Edit")
+        if (!m_undoStepDeferred)
+            {
+            m_deferredUndoName = name;
+            }
+        m_undoStepDeferred = true;
+        return;
+        }
     m_undoStepPending = false;
     const auto refreshNeeded{ TakeRefreshSinceUndoStep() };
 
@@ -137,6 +233,11 @@ void BaseProjectDoc::RecordUndoStep(const wxString& name)
         }
     if (after == nullptr || *after == *m_lastSnapshot)
         {
+        // a late modification after an undo or redo that didn't change anything
+        if (m_restoredSinceUndoStep)
+            {
+            SyncModifiedWithUndoHistory();
+            }
         return;
         }
 
@@ -146,6 +247,7 @@ void BaseProjectDoc::RecordUndoStep(const wxString& name)
         processor->Submit(
             new ProjectSnapshotCommand{ this, name, m_lastSnapshot, after, refreshNeeded });
         m_lastSnapshot = std::move(after);
+        m_restoredSinceUndoStep = false;
         }
     }
 
@@ -183,8 +285,21 @@ bool BaseProjectDoc::ApplySnapshot(const std::shared_ptr<const ProjectSnapshot>&
         }
 
     m_lastSnapshot = snapshot;
-    // the command processor moves its position after this returns
-    CallAfter([this]() { SyncModifiedWithUndoHistory(); });
+    m_restoredSinceUndoStep = true;
+    // the restored project may differ slightly from the snapshot
+    try
+        {
+        if (auto restoredSnapshot = TakeSnapshot(); *restoredSnapshot != *snapshot)
+            {
+            m_lastSnapshot = std::move(restoredSnapshot);
+            }
+        }
+    catch (const std::exception& exc)
+        {
+        wxLogWarning(L"Unable to verify the restored project for undo: %s",
+                     wxString::FromUTF8(exc.what()));
+        }
+
     return true;
     }
 

@@ -1378,7 +1378,10 @@ class BaseProject : public ProjectRefresh
         return m_isRefreshing;
         }
 
-    void SetProcessing(const bool processing = true) noexcept { m_isRefreshing = processing; }
+    virtual void SetProcessing(const bool processing = true) noexcept
+        {
+        m_isRefreshing = processing;
+        }
 
     virtual void RefreshProject() {}
 

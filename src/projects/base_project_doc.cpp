@@ -1532,7 +1532,7 @@ void BaseProjectDoc::LoadSettingsFile(const wchar_t* settingsFileText, const boo
             {
             if (!loadedCustomTests.contains(pos->GetTestName()))
                 {
-                pos = RemoveCustomReadabilityTest(pos->GetTestName(),
+                pos = RemoveCustomReadabilityTest(wxString{ pos->GetTestName() },
                                                   pos->GetIterator()->get_interface_id());
                 }
             else

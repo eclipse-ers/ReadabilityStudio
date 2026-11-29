@@ -20,6 +20,14 @@
           name="Open project"
           description="Open an existing project"
           phrases="Open a file"/>
+    <item id="wxID_UNDO" icon="ribbon/undo.svg"
+          name="Undo"
+          description="Undo the last change to the project"
+          phrases="Revert;Take back"/>
+    <item id="wxID_REDO" icon="ribbon/redo.svg"
+          name="Redo"
+          description="Redo the last undone change to the project"
+          phrases="Repeat"/>
     <item id="ID_DOCUMENT_REFRESH" icon="ribbon/reload.svg"
           name="Reload project"
           description="Reanalyze the document"

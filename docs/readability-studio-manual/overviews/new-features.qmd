@@ -15,6 +15,7 @@ source('../R/appdown.r')
 - Added a **Tell Me** search box to projects (`r keys(c('Alt','Q'))` on `r os_logo('windows')` and `r os_logo('linux')`, `r keys(c('Control','Option','Q'))` on `r os_logo('apple')`) for finding and running commands, adding tests, and opening help topics.
 - The search bar in projects is now at the bottom of the window and is hidden until needed.
   Press `r keys(c('Ctrl','F'))` (`r os_logo('windows')`, `r os_logo('linux')`) or `r keys(c('\\cmd','F'))` (`r os_logo('apple')`) to show it, and press `r keys('Esc')` or click its close button to hide it.
+- Added undo/redo support.
 - Added a **Preview** page to the project wizard.
   This shows an excerpt of your document to preview how it will appear with your current settings.
 - Added the [**Plain Language Guide**](#sec-reviewing-plain-language-guide) to standard projects.

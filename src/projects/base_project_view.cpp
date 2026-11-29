@@ -616,6 +616,13 @@ void BaseProjectView::Present()
         {
         wxGetApp().BindQuitMenu(GetMenuBar());
         m_frame->SetMenuBar(GetMenuBar());
+        // show the name of the change in the Undo and Redo labels
+        if (const auto* undoItem = GetMenuBar()->FindItem(wxID_UNDO);
+            undoItem != nullptr && GetDocument()->GetCommandProcessor() != nullptr)
+            {
+            GetDocument()->GetCommandProcessor()->SetEditMenu(undoItem->GetMenu());
+            GetDocument()->GetCommandProcessor()->SetMenuStrings();
+            }
         }
 #endif
     if (m_frame->GetMenuBar() != nullptr)
@@ -1236,6 +1243,11 @@ bool BaseProjectView::OnCreate(wxDocument* doc, [[maybe_unused]] long flags)
     // save
     GetQuickToolbar()->AddTool(wxID_SAVE, _(L"Save the project"),
                                wxArtProvider::GetBitmapBundle(wxART_FILE_SAVE, wxART_BUTTON));
+    // undo and redo
+    GetQuickToolbar()->AddTool(wxID_UNDO, _(L"Undo the last change"),
+                               wxArtProvider::GetBitmapBundle(wxART_UNDO, wxART_BUTTON));
+    GetQuickToolbar()->AddTool(wxID_REDO, _(L"Redo the last undone change"),
+                               wxArtProvider::GetBitmapBundle(wxART_REDO, wxART_BUTTON));
     // copy
     GetQuickToolbar()->AddTool(wxID_COPY, _(L"Copy selection"),
                                wxArtProvider::GetBitmapBundle(wxART_COPY, wxART_BUTTON));
@@ -1297,6 +1309,9 @@ bool BaseProjectView::OnCreate(wxDocument* doc, [[maybe_unused]] long flags)
         wxAcceleratorEntry(wxACCEL_CMD, 'C', wxID_COPY),
         wxAcceleratorEntry(wxACCEL_CMD, 'S', wxID_SAVE),
         wxAcceleratorEntry(wxACCEL_CMD, 'A', wxID_SELECTALL),
+        wxAcceleratorEntry(wxACCEL_CMD, 'Z', wxID_UNDO),
+        wxAcceleratorEntry(wxACCEL_CMD, 'Y', wxID_REDO),
+        wxAcceleratorEntry(wxACCEL_CMD | wxACCEL_SHIFT, 'Z', wxID_REDO),
 
         wxAcceleratorEntry(wxACCEL_NORMAL, WXK_F5, XRCID("ID_DOCUMENT_REFRESH")),
         wxAcceleratorEntry(wxACCEL_CMD, WXK_BACK, XRCID("ID_REMOVE_TEST")),
@@ -1337,7 +1352,97 @@ bool BaseProjectView::OnCreate(wxDocument* doc, [[maybe_unused]] long flags)
     Bind(wxEVT_RIBBONBAR_TAB_LEFT_DCLICK, &BaseProjectView::OnDClickRibbonBar, this, wxID_ANY);
     Bind(wxEVT_RIBBONBAR_PAGE_CHANGED, &BaseProjectView::OnClickRibbonBar, this, wxID_ANY);
 
+    Bind(wxEVT_MENU, &BaseProjectView::OnUndo, this, wxID_UNDO);
+    Bind(wxEVT_MENU, &BaseProjectView::OnRedo, this, wxID_REDO);
+    Bind(wxEVT_RIBBONBUTTONBAR_CLICKED, &BaseProjectView::OnUndo, this, wxID_UNDO);
+    Bind(wxEVT_RIBBONBUTTONBAR_CLICKED, &BaseProjectView::OnRedo, this, wxID_REDO);
+    Bind(
+        wxEVT_UPDATE_UI,
+        [this](wxUpdateUIEvent& event)
+        {
+            // ribbon buttons act on the project, menus and the toolbar on a focused text box
+            const auto* textEntry =
+                (dynamic_cast<wxRibbonButtonBar*>(event.GetEventObject()) == nullptr) ?
+                    GetFocusedEditableTextEntry() :
+                    nullptr;
+            if (textEntry != nullptr)
+                {
+                event.Enable(textEntry->CanUndo());
+                return;
+                }
+            const auto* doc = dynamic_cast<const BaseProjectDoc*>(GetDocument());
+            event.Enable(doc != nullptr && doc->CanUndo());
+        },
+        wxID_UNDO);
+    Bind(
+        wxEVT_UPDATE_UI,
+        [this](wxUpdateUIEvent& event)
+        {
+            // ribbon buttons act on the project, menus and the toolbar on a focused text box
+            const auto* textEntry =
+                (dynamic_cast<wxRibbonButtonBar*>(event.GetEventObject()) == nullptr) ?
+                    GetFocusedEditableTextEntry() :
+                    nullptr;
+            if (textEntry != nullptr)
+                {
+                event.Enable(textEntry->CanRedo());
+                return;
+                }
+            const auto* doc = dynamic_cast<const BaseProjectDoc*>(GetDocument());
+            event.Enable(doc != nullptr && doc->CanRedo());
+        },
+        wxID_REDO);
+
     return true;
+    }
+
+//-------------------------------------------------------
+wxTextEntry* BaseProjectView::GetFocusedEditableTextEntry()
+    {
+    auto* textEntry = dynamic_cast<wxTextEntry*>(wxWindow::FindFocus());
+    return (textEntry != nullptr && textEntry->IsEditable()) ? textEntry : nullptr;
+    }
+
+//-------------------------------------------------------
+void BaseProjectView::OnUndo(wxCommandEvent& event)
+    {
+    // Ctrl+Z in an editable text control (e.g., Tell Me or the search box) undoes its text
+    if (event.GetEventType() == wxEVT_MENU)
+        {
+        if (auto* textEntry = GetFocusedEditableTextEntry(); textEntry != nullptr)
+            {
+            if (textEntry->CanUndo())
+                {
+                textEntry->Undo();
+                }
+            return;
+            }
+        }
+    if (auto* doc = dynamic_cast<BaseProjectDoc*>(GetDocument()); doc != nullptr)
+        {
+        doc->Undo();
+        }
+    }
+
+//-------------------------------------------------------
+void BaseProjectView::OnRedo(wxCommandEvent& event)
+    {
+    // Ctrl+Y in an editable text control (e.g., Tell Me or the search box) redoes its text
+    if (event.GetEventType() == wxEVT_MENU)
+        {
+        if (auto* textEntry = GetFocusedEditableTextEntry(); textEntry != nullptr)
+            {
+            if (textEntry->CanRedo())
+                {
+                textEntry->Redo();
+                }
+            return;
+            }
+        }
+    if (auto* doc = dynamic_cast<BaseProjectDoc*>(GetDocument()); doc != nullptr)
+        {
+        doc->Redo();
+        }
     }
 
 //-------------------------------------------------------

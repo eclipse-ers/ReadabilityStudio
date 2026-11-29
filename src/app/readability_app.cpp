@@ -3048,6 +3048,10 @@ void ReadabilityApp::LoadRibbonHomePage(wxRibbonBar* ribbon, const RibbonType rt
         }
     if (rtype != RibbonType::MainFrameRibbon)
         {
+        projectButtonBar->AddButton(wxID_UNDO, _(L"Undo"), ReadSvgIcon(L"ribbon/undo.svg"),
+                                    _(L"Undo the last change to the project."));
+        projectButtonBar->AddButton(wxID_REDO, _(L"Redo"), ReadSvgIcon(L"ribbon/redo.svg"),
+                                    _(L"Redo the last undone change to the project."));
         projectButtonBar->AddButton(XRCID("ID_DOCUMENT_REFRESH"), _(L"Reload"),
                                     ReadSvgIcon(L"ribbon/reload.svg"),
                                     _(L"Reanalyze the document."));
@@ -3075,6 +3079,8 @@ void ReadabilityApp::LoadRibbonHomePage(wxRibbonBar* ribbon, const RibbonType rt
         projectButtonBar->ToggleButton(XRCID("ID_SHOW_SIDEBAR"), true);
 
         projectButtonBar->SetKeyTip(XRCID("ID_DOCUMENT_REFRESH"), _DT(L"F"));
+        projectButtonBar->SetKeyTip(wxID_UNDO, _DT(L"D"));
+        projectButtonBar->SetKeyTip(wxID_REDO, _DT(L"R"));
         if (rtype == RibbonType::StandardProjectRibbon)
             {
             projectButtonBar->SetKeyTip(XRCID("ID_REALTIME_UPDATE"), _DT(L"U"));

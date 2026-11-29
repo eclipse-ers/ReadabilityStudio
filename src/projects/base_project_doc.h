@@ -1214,15 +1214,18 @@ class BaseProjectDoc : public BaseProject, public wxDocument
     /// @param mod Whether the project is modified.
     void Modify(bool mod) override;
 
+    /// @private
+    void SetProcessing(const bool processing = true) noexcept override;
+
     /// @brief Records the edits made during its lifetime as one named undo step.
     /// @details Only the outermost scope records if scopes are nested.
     class UndoScope
         {
       public:
         /// @brief Constructor.
-        /// @param doc The project being edited.
+        /// @param doc The project being edited. Nothing is recorded if it isn't a project.
         /// @param name The edit's name, shown in the Undo and Redo labels.
-        UndoScope(BaseProjectDoc* doc, wxString name);
+        UndoScope(wxDocument* doc, wxString name);
         /// @private
         UndoScope(const UndoScope&) = delete;
         /// @private
@@ -1234,6 +1237,17 @@ class BaseProjectDoc : public BaseProject, public wxDocument
         BaseProjectDoc* m_doc{ nullptr };
         wxString m_name;
         };
+
+    /// @returns Whether there is a project change to undo.
+    [[nodiscard]]
+    bool CanUndo() const;
+    /// @returns Whether there is an undone project change to redo.
+    [[nodiscard]]
+    bool CanRedo() const;
+    /// @brief Undoes the last project change.
+    void Undo();
+    /// @brief Redoes the last undone project change.
+    void Redo();
 
     void SetDocumentTitle(const wxString& title) override { SetTitle(title); }
 
@@ -1547,6 +1561,11 @@ class BaseProjectDoc : public BaseProject, public wxDocument
     bool m_restoringSnapshot{ false };
     // the project was modified when the undo history started (e.g., a moved document was found)
     bool m_undoStartModified{ false };
+    // an undo or redo restored the project since the last recorded step
+    bool m_restoredSinceUndoStep{ false };
+    // a step that was requested during a refresh, and is recorded once it finishes
+    bool m_undoStepDeferred{ false };
+    wxString m_deferredUndoName;
 
     wxDECLARE_DYNAMIC_CLASS(BaseProjectDoc);
     };

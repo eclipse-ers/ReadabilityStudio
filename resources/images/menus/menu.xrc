@@ -158,6 +158,16 @@
             </object>
             <object class="wxMenu">
                 <label>&amp;Edit</label>
+                <object class="wxMenuItem" name="wxID_UNDO">
+                    <label>&amp;Undo\tCtrl+Z</label>
+                    <help>Undoes the last change to the project</help>
+                </object>
+                <object class="wxMenuItem" name="wxID_REDO">
+                    <label>&amp;Redo\tCtrl+Y</label>
+                    <help>Redoes the last undone change to the project</help>
+                </object>
+                <object class="separator">
+                </object>
                 <object class="wxMenuItem" name="wxID_COPY">
                     <label>&amp;Copy\tCtrl+C</label>
                     <help>Copies selected text</help>
@@ -299,6 +309,16 @@
             </object>
             <object class="wxMenu">
                 <label>&amp;Edit</label>
+                <object class="wxMenuItem" name="wxID_UNDO">
+                    <label>&amp;Undo\tCtrl+Z</label>
+                    <help>Undoes the last change to the project</help>
+                </object>
+                <object class="wxMenuItem" name="wxID_REDO">
+                    <label>&amp;Redo\tCtrl+Y</label>
+                    <help>Redoes the last undone change to the project</help>
+                </object>
+                <object class="separator">
+                </object>
                 <object class="wxMenuItem" name="wxID_COPY">
                     <label>&amp;Copy\tCtrl+C</label>
                     <help>Copies selected text</help>
