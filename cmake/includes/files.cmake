@@ -38,6 +38,7 @@ SET(APP_SRC_FILES
     src/projects/project_frame.cpp
     src/projects/standard_project_doc.cpp
     src/projects/standard_project_view.cpp
+    src/results-format/dashboard_format.cpp
     src/results-format/project_report_format.cpp
     src/results-format/readability_messages.cpp
     src/test-helpers/readability_formula_parser.cpp

@@ -1,0 +1,174 @@
+/********************************************************************************
+ * Copyright (c) 2005-2026 Blake Madden
+ *
+ * This program and the accompanying materials are made available under the
+ * terms of the Eclipse Public License 2.0 which is available at
+ * https://www.eclipse.org/legal/epl-2.0.
+ *
+ * SPDX-License-Identifier: EPL-2.0
+ *
+ * Contributors:
+ *   Blake Madden - initial implementation
+ ********************************************************************************/
+
+#ifndef DASHBOARD_FORMAT_H
+#define DASHBOARD_FORMAT_H
+
+#include "../projects/dashboard_data.h"
+#include <optional>
+#include <string_view>
+#include <vector>
+#include <wx/gdicmn.h>
+#include <wx/string.h>
+
+/// @brief A count of an issue type (e.g., misspellings) shown on the dashboard.
+struct DashboardIssue
+    {
+    /// @brief The display label.
+    wxString m_label;
+    /// @brief The number of occurrences.
+    size_t m_count{ 0 };
+    /// @brief The in-app navigation anchor (see @c NavLink) to the issue's full list.
+    wxString m_anchor;
+    };
+
+/// @brief A goal's pass/fail status shown on the dashboard.
+struct DashboardGoal
+    {
+    /// @brief The test or statistic's display name.
+    wxString m_label;
+    /// @brief Whether the goal was met.
+    bool m_passed{ true };
+    };
+
+/// @brief Everything shown on the Summary dashboard, gathered from a project.
+struct DashboardContent
+    {
+    /// @brief The project's title (shown in the banner).
+    wxString m_title;
+
+    /// @brief Every test's results.
+    std::vector<DashboardTestResult> m_testResults;
+    /// @brief The index into @c m_testResults of the featured test.
+    std::optional<size_t> m_primaryTest;
+
+    /// @brief Goal statuses for tests and statistics.
+    std::vector<DashboardGoal> m_goals;
+
+    /// @brief The number of words.
+    double m_wordCount{ 0 };
+    /// @brief The number of sentences.
+    double m_sentenceCount{ 0 };
+    /// @brief The average number of words per sentence.
+    double m_averageSentenceLength{ 0 };
+    /// @brief The percentage of words that have three or more syllables.
+    double m_complexWordPercentage{ 0 };
+    /// @brief The number of overly long sentences.
+    double m_difficultSentenceCount{ 0 };
+
+    /// @brief The longest sentence's text (empty if no sentences).
+    wxString m_longestSentence;
+    /// @brief The longest sentence's 1-based position in the document.
+    size_t m_longestSentenceNumber{ 0 };
+    /// @brief The longest sentence's word count.
+    size_t m_longestSentenceWordCount{ 0 };
+
+    /// @brief Egregious grammar errors (e.g., misspellings, repeated words).
+    std::vector<DashboardIssue> m_grammarIssues;
+
+    /// @brief Each sentence's word count, in document order.
+    std::vector<double> m_sentenceLengths;
+    /// @brief Sentences longer than this are considered difficult.
+    double m_difficultSentenceLength{ 0 };
+
+    /// @brief The featured readability graph's name (empty if no graph).
+    wxString m_graphLabel;
+    /// @brief The featured graph's SVG content, without the outer @c \<svg\> element
+    ///     (empty if no graph).
+    /// @details Inlined (rather than embedded as an image) so that the dashboard's
+    ///     stylesheet can adapt its colors to dark mode.
+    wxString m_graphSvg;
+    /// @brief The size (in DIPs) that the featured graph was rendered at.
+    wxSize m_graphSize;
+    /// @brief The navigation anchor to the featured graph's page.
+    wxString m_graphAnchor;
+    /// @brief The syllable pie chart's SVG content, without the outer @c \<svg\> element
+    ///     (empty if not available).
+    wxString m_syllablePieSvg;
+    /// @brief The size (in DIPs) that the syllable pie chart was rendered at.
+    wxSize m_syllablePieSize;
+    };
+
+/// @brief Formats a project's results into the Summary dashboard's HTML.
+class DashboardFormat
+    {
+  public:
+    /// @returns The dashboard formatted as a full HTML page.
+    /// @param content The dashboard's content.
+    /// @param themeCssFile The user-selected report theme CSS file.
+    [[nodiscard]]
+    static wxString FormatDashboard(const DashboardContent& content, const wxString& themeCssFile);
+
+    /// @returns A navigation anchor (e.g., a @c NavLink constant) as a string.
+    /// @param anchor The anchor to convert.
+    [[nodiscard]]
+    static wxString ToAnchor(const std::wstring_view anchor)
+        {
+        return { anchor.data(), anchor.length() };
+        }
+
+    /// @brief The width (in DIPs) to render graphs at for the dashboard.
+    constexpr static int GRAPH_RENDER_WIDTH{ 600 };
+    /// @brief The height (in DIPs) to render graphs at for the dashboard.
+    constexpr static int GRAPH_RENDER_HEIGHT{ 450 };
+
+    /// @brief The maximum number of bars in the sentence-length strip.
+    /// @details Longer documents are binned, with each bar showing its bin's
+    ///     longest sentence.
+    constexpr static size_t MAX_SENTENCE_BARS{ 300 };
+    /// @brief The width of the inline SVG charts' coordinate space.
+    constexpr static double CHART_WIDTH{ 600 };
+    /// @brief The height of the sentence-length strip's coordinate space.
+    constexpr static double CHART_HEIGHT{ 60 };
+
+  private:
+    /// @returns The opening of a card (closed with @c \</div\>), whose title links to @c anchor.
+    /// @details The link is stretched across the card (via CSS), so the whole card is clickable.
+    ///     It is on the title (rather than the card being a link) so that when links are
+    ///     stripped (e.g., when exporting), the card itself is left intact.
+    /// @param title The card's title.
+    /// @param anchor The navigation anchor (see @c NavLink) that the card links to.
+    [[nodiscard]]
+    static wxString FormatLinkedCardStart(const wxString& title, const wxString& anchor);
+    [[nodiscard]]
+    static wxString FormatBanner(const DashboardContent& content);
+    [[nodiscard]]
+    static wxString FormatTopScore(const DashboardContent& content);
+    [[nodiscard]]
+    static wxString FormatStatistics(const DashboardContent& content);
+    [[nodiscard]]
+    static wxString FormatGoals(const DashboardContent& content);
+    [[nodiscard]]
+    static wxString FormatScoreSpread(const DashboardContent& content);
+    [[nodiscard]]
+    static wxString FormatLongestSentence(const DashboardContent& content);
+    [[nodiscard]]
+    static wxString FormatGrammarIssues(const DashboardContent& content);
+    [[nodiscard]]
+    static wxString FormatSentenceStrip(const DashboardContent& content);
+    [[nodiscard]]
+    static wxString FormatGraph(const wxString& title, const wxString& svgContent,
+                                const wxSize& size, const wxString& anchor);
+
+    /// @returns The score to feature for a test result (grade level, then cloze, then index).
+    [[nodiscard]]
+    static double GetFeaturedScore(const DashboardTestResult& result) noexcept;
+    /// @returns @c text encoded for display in HTML.
+    [[nodiscard]]
+    static wxString Encode(const wxString& text);
+    /// @returns A number formatted for display.
+    [[nodiscard]]
+    static wxString FormatNumber(const double value, const int precision);
+    };
+
+#endif // DASHBOARD_FORMAT_H

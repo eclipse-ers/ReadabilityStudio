@@ -1,0 +1,352 @@
+/* ==========================================================================
+   Readability Studio — Summary dashboard
+   ========================================================================== */
+
+:root
+  {
+  --dash-bad: light-dark(#C62828, #FF6B6B);         /* difficult score / failed goal */
+  --dash-good: light-dark(#1A7F37, #3FB950);        /* passed goal */
+  --dash-neutral: light-dark(#57606A, #8B949E);     /* secondary text */
+  --dash-card-bg: color-mix(in srgb, var(--banner-color) 4%, Canvas);
+  --dash-radius: 14px;
+  --dash-gap: 16px;
+  }
+
+.dashboard
+  {
+  display: flex;
+  flex-direction: column;
+  gap: var(--dash-gap);
+  padding: 16px;
+  }
+
+/* ---------- Hero banner --------------------------------------- */
+
+.dash-hero
+  {
+  position: relative;
+  overflow: hidden;
+  border-radius: var(--dash-radius);
+  padding: 28px 32px;
+  color: white;
+  background:
+    radial-gradient(circle at 85% 20%,
+      color-mix(in srgb, var(--header-accent) 55%, transparent) 0, transparent 45%),
+    linear-gradient(135deg,
+      var(--banner-color) 0%,
+      color-mix(in srgb, var(--banner-color) 60%, black) 100%);
+  box-shadow: 0 6px 24px color-mix(in srgb, var(--banner-color) 30%, transparent);
+  }
+
+.dash-hero h1
+  {
+  margin: 0;
+  font-size: 2em;
+  font-weight: 750;
+  letter-spacing: -0.02em;
+  overflow-wrap: anywhere;
+  }
+
+/* ---------- Card grid --------------------------------------------- */
+
+.dash-grid
+  {
+  display: grid;
+  /* auto-fit reflows the layout when cards (e.g., graphs) are absent */
+  grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+  gap: var(--dash-gap);
+  }
+
+.dash-card
+  {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  min-width: 0;
+  padding: 18px 20px;
+  border: 1px solid var(--border-color);
+  border-radius: var(--dash-radius);
+  background-color: var(--dash-card-bg);
+  position: relative;
+  transition: border-color 0.3s ease, box-shadow 0.3s ease, transform 0.3s ease;
+  }
+
+.dash-card a
+  {
+  color: inherit;
+  text-decoration: none;
+  }
+
+/* a card's title link is stretched across the whole card, making all of it clickable */
+.dash-card-link::after
+  {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border-radius: var(--dash-radius);
+  }
+
+.dash-card:has(.dash-card-link):hover
+  {
+  border-color: color-mix(in srgb, var(--banner-color) 50%, CanvasText);
+  box-shadow: 0 4px 16px rgba(0, 0, 0, 0.12);
+  transform: translateY(-2px);
+  }
+
+.dash-card-wide
+  { grid-column: 1 / -1; }
+
+.dash-card-title
+  {
+  margin: 0;
+  font-size: 0.8em;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  color: var(--dash-neutral);
+  }
+
+/* ---------- Big number -------------------------------------------- */
+
+.dash-big-number
+  {
+  font-size: 4.5em;
+  font-weight: 800;
+  line-height: 1;
+  letter-spacing: -0.03em;
+  color: var(--header-accent);
+  }
+
+.dash-big-number.dash-bad
+  { color: var(--dash-bad); }
+
+.dash-big-label
+  {
+  font-size: 1.05em;
+  font-weight: 600;
+  }
+
+.dash-goal-status
+  {
+  font-size: 0.9em;
+  font-weight: 600;
+  }
+
+.dash-goal-status.dash-good
+  { color: var(--dash-good); }
+
+.dash-goal-status.dash-bad
+  { color: var(--dash-bad); }
+
+/* ---------- Stat tiles -------------------------------------------- */
+
+.dash-stats
+  {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
+  gap: 12px;
+  }
+
+.dash-stat
+  {
+  display: flex;
+  flex-direction: column;
+  padding: 10px 12px;
+  border-left: 4px solid var(--header-accent);
+  border-radius: 6px;
+  background-color: color-mix(in srgb, var(--header-accent) 6%, Canvas);
+  }
+
+.dash-stat-value
+  {
+  font-size: 1.6em;
+  font-weight: 700;
+  }
+
+.dash-stat-label
+  {
+  font-size: 0.85em;
+  color: var(--dash-neutral);
+  }
+
+/* ---------- Goals strip ------------------------------------------- */
+
+.dash-goals
+  {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  }
+
+.dash-chip
+  {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 4px 12px;
+  border-radius: 999px;
+  font-size: 0.9em;
+  font-weight: 600;
+  border: 1px solid currentColor;
+  }
+
+.dash-chip.dash-good
+  {
+  color: var(--dash-good);
+  background-color: color-mix(in srgb, var(--dash-good) 10%, Canvas);
+  }
+
+.dash-chip.dash-bad
+  {
+  color: var(--dash-bad);
+  background-color: color-mix(in srgb, var(--dash-bad) 10%, Canvas);
+  }
+
+/* ---------- Lists ------------------------------------------------- */
+
+.dash-list
+  {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  }
+
+.dash-list li
+  {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 6px 0;
+  border-bottom: 1px solid var(--border-color-light);
+  }
+
+.dash-list li:last-child
+  { border-bottom: none; }
+
+.dash-count
+  {
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  }
+
+.dash-count.dash-bad
+  { color: var(--dash-bad); }
+
+.dash-empty
+  {
+  color: var(--dash-good);
+  font-weight: 600;
+  }
+
+/* ---------- Longest sentence -------------------------------------- */
+
+.dash-quote
+  {
+  margin: 0;
+  padding: 4px 0 4px 16px;
+  border-left: 4px solid var(--banner-color);
+  font-style: italic;
+  line-height: 1.5;
+  overflow-wrap: anywhere;
+  }
+
+.dash-caption
+  {
+  font-size: 0.85em;
+  color: var(--dash-neutral);
+  }
+
+/* ---------- Graphs and inline charts ------------------------------ */
+
+.dash-graph
+  {
+  display: block;
+  width: 100%;
+  height: auto;
+  border-radius: 8px;
+  background-color: light-dark(#FFFFFF, #000000);
+  }
+
+/* structural colors painted into the graphs follow light/dark mode */
+.dash-graph [fill="#FFFFFF"]:not(.ink-keep)
+  { fill: light-dark(#FFFFFF, #000000); }
+
+.dash-graph [fill="#000000"]:not(.ink-keep), .dash-graph [fill="black"]:not(.ink-keep)
+  { fill: light-dark(#000000, #E8E8E8); }
+
+.dash-graph [stroke="#000000"], .dash-graph [stroke="black"]
+  { stroke: light-dark(#000000, #E8E8E8); }
+
+.dash-graph [stroke="#FFFFFF"]
+  { stroke: light-dark(#FFFFFF, #000000); }
+
+/* navy is too dark to read on the dark-mode background, so it becomes a light blue,
+   apart from shapes with kept text drawn on them */
+.dash-graph [fill="#1F4387"]:not(.ink-backdrop)
+  { fill: light-dark(#1F4387, #87CEFA); }
+
+.dash-graph [stroke="#1F4387"]:not(.ink-backdrop)
+  { stroke: light-dark(#1F4387, #87CEFA); }
+
+/* black or white text drawn on a colored shape (tagged by script) stays as painted */
+.dash-graph .ink-keep [fill="#FFFFFF"]
+  { fill: #FFFFFF; }
+
+.dash-graph .ink-keep [fill="#000000"], .dash-graph .ink-keep [fill="black"]
+  { fill: #000000; }
+
+.dash-graph .ink-keep [stroke="#000000"], .dash-graph .ink-keep [stroke="black"]
+  { stroke: #000000; }
+
+.dash-graph .ink-keep [stroke="#FFFFFF"]
+  { stroke: #FFFFFF; }
+
+.dash-svg
+  {
+  width: 100%;
+  height: auto;
+  overflow: visible;
+  }
+
+.dash-svg .dash-spread-track
+  { fill: var(--border-color); }
+
+.dash-svg .dash-spread-range
+  { fill: color-mix(in srgb, var(--banner-color) 45%, Canvas); }
+
+.dash-svg .dash-spread-marker
+  { fill: var(--header-accent); }
+
+.dash-svg .dash-spread-marker.dash-bad
+  { fill: var(--dash-bad); }
+
+.dash-svg text
+  {
+  fill: CanvasText;
+  font-size: 12px;
+  }
+
+.dash-svg .dash-bar
+  { fill: color-mix(in srgb, var(--banner-color) 55%, Canvas); }
+
+.dash-svg .dash-bar.dash-bad
+  { fill: var(--dash-bad); }
+
+.dash-svg .dash-threshold
+  {
+  stroke: var(--dash-neutral);
+  stroke-width: 1;
+  stroke-dasharray: 4 3;
+  }
+
+@media print
+  {
+  .dash-hero
+    {
+    print-color-adjust: exact;
+    -webkit-print-color-adjust: exact;
+    }
+
+  .dash-card
+    { break-inside: avoid; }
+  }

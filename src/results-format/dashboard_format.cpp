@@ -1,0 +1,399 @@
+/********************************************************************************
+ * Copyright (c) 2005-2026 Blake Madden
+ *
+ * This program and the accompanying materials are made available under the
+ * terms of the Eclipse Public License 2.0 which is available at
+ * https://www.eclipse.org/legal/epl-2.0.
+ *
+ * SPDX-License-Identifier: EPL-2.0
+ *
+ * Contributors:
+ *   Blake Madden - initial implementation
+ ********************************************************************************/
+
+#include "dashboard_format.h"
+#include "../Wisteria-Dataviz/src/import/html_encode.h"
+#include "../Wisteria-Dataviz/src/math/safe_math.h"
+#include "../Wisteria-Dataviz/src/reporting/htmldashboardprintout.h"
+#include "../projects/project_navigation_links.h"
+#include "project_report_format.h"
+#include <algorithm>
+#include <cmath>
+#include <wx/numformatter.h>
+
+//------------------------------------------------
+wxString DashboardFormat::FormatDashboard(const DashboardContent& content,
+                                          const wxString& themeCssFile)
+    {
+    // the dashboard layout goes on top of the theme, so that it can use the theme's colors
+    wxString html = ProjectReportFormat::FormatHtmlReportStart(
+        wxString::Format( // TRANSLATORS: %s is the project name
+            _(L"Dashboard [%s]"), Encode(content.m_title)),
+        themeCssFile, ProjectReportFormat::GetThemeCss(_DT(L"dashboard.css")));
+
+    html += L"\n<div class='dashboard'>";
+    html += FormatBanner(content);
+
+    html += L"\n<div class='dash-grid'>";
+    html += FormatTopScore(content);
+    html += FormatStatistics(content);
+    html += L"\n</div>";
+
+    html += FormatGoals(content);
+    html += FormatScoreSpread(content);
+
+    html += FormatGrammarIssues(content);
+
+    html += FormatLongestSentence(content);
+    html += FormatSentenceStrip(content);
+
+    // graphs are optional; the grid reflows around whichever are available
+    if (!content.m_graphSvg.empty() || !content.m_syllablePieSvg.empty())
+        {
+        html += L"\n<div class='dash-grid'>";
+        html += FormatGraph(content.m_graphLabel, content.m_graphSvg, content.m_graphSize,
+                            content.m_graphAnchor);
+        html += FormatGraph(_(L"Syllable Breakdown"), content.m_syllablePieSvg,
+                            content.m_syllablePieSize, ToAnchor(NavLink::SyllablePieChart));
+        html += L"\n</div>";
+
+        // tags black or white text drawn on colored shapes (e.g., pie slice labels),
+        // so that the stylesheet leaves them as painted in dark mode
+        html += L"\n<script>" + Wisteria::HtmlDashboardPrintout::GetDashboardScriptInk() +
+                L"\n  document.querySelectorAll('svg.dash-graph').forEach(function(svg) {"
+                "\n    try { tagInk({ svg: svg }); } catch (e) {}"
+                "\n  });"
+                "\n</script>";
+        }
+
+    html += L"\n</div>";
+    html += ProjectReportFormat::FormatHtmlReportEnd();
+
+    return NavLink::AnchorsToExplanationScheme(html);
+    }
+
+//------------------------------------------------
+wxString DashboardFormat::FormatLinkedCardStart(const wxString& title, const wxString& anchor)
+    {
+    // the href must come first in the tag, as that is what hyperlink stripping looks for
+    return wxString::Format(L"\n<div class='dash-card'><h2 class='dash-card-title'>"
+                            "<a href=\"#%s\" class='dash-card-link'>%s</a></h2>",
+                            anchor, Encode(title));
+    }
+
+//------------------------------------------------
+wxString DashboardFormat::FormatBanner(const DashboardContent& content)
+    {
+    return L"\n<div class='dash-hero'>\n<h1>" + Encode(content.m_title) + L"</h1>\n</div>";
+    }
+
+//------------------------------------------------
+wxString DashboardFormat::FormatTopScore(const DashboardContent& content)
+    {
+    if (content.m_testResults.empty())
+        {
+        return L"\n<div class='dash-card'><h2 class='dash-card-title'>" + _(L"Readability Score") +
+               L"</h2><div class='dash-caption'>" + _(L"No tests are currently in the project.") +
+               L"</div></div>";
+        }
+    // none of the user's preferred tests are in the project, so don't feature any
+    if (!content.m_primaryTest.has_value() ||
+        content.m_primaryTest.value() >= content.m_testResults.size())
+        {
+        return {};
+        }
+
+    const auto& result = content.m_testResults[content.m_primaryTest.value()];
+    const double score = GetFeaturedScore(result);
+    const bool isGrade = !std::isnan(result.m_gradeLevel);
+    const bool isCloze = !isGrade && !std::isnan(result.m_clozeScore);
+
+    const wxString scoreTypeLabel = isGrade ? _(L"Grade level") :
+                                    isCloze ? _(L"Predicted cloze score") :
+                                              _(L"Index score");
+    const wxString scoreText = std::isnan(score) ?
+                                   wxString{ L"&mdash;" } :
+                                      /* TRANSLATORS: Percentage value (%s) and % symbol (%%).
+                                         '%%' can be changed and/or moved elsewhere in the string. */
+                                   isCloze ? wxString::Format(_(L"%s%%"), FormatNumber(score, 0)) :
+                                             FormatNumber(score, 1);
+
+    wxString goalText;
+    if (result.m_goalPassed.has_value())
+        {
+        goalText = result.m_goalPassed.value() ?
+                       // TRANSLATORS: the %s are opening and closing HTML tags
+                       wxString::Format(_(L"%s✔ Meets goal%s"),
+                                        L"<span class='dash-goal-status dash-good'>", L"</span>") :
+                       // TRANSLATORS: the %s are opening and closing HTML tags
+                       wxString::Format(_(L"%s⚠ Does not meet goal%s"),
+                                        L"<span class='dash-goal-status dash-bad'>", L"</span>");
+        }
+
+    return FormatLinkedCardStart(_(L"Readability Score"), ToAnchor(NavLink::ReadabilityScores)) +
+           wxString::Format(L"<div class='dash-big-number%s'>%s</div>"
+                            "<div class='dash-big-label'>%s</div>"
+                            "<div class='dash-caption'>%s</div>%s</div>",
+                            DashboardData::IsScoreBad(result) ? L" dash-bad" : L"", scoreText,
+                            Encode(result.m_name), scoreTypeLabel, goalText);
+    }
+
+//------------------------------------------------
+wxString DashboardFormat::FormatStatistics(const DashboardContent& content)
+    {
+    const auto formatStat = [](const wxString& value, const wxString& label)
+    {
+        return L"<div class='dash-stat'><span class='dash-stat-value'>" + value +
+               L"</span><span class='dash-stat-label'>" + label + L"</span></div>";
+    };
+
+    return FormatLinkedCardStart(_(L"Key Statistics"), ToAnchor(NavLink::StatisticsReport)) +
+           L"<div class='dash-stats'>" +
+           formatStat(FormatNumber(content.m_wordCount, 0), _(L"Words")) +
+           formatStat(FormatNumber(content.m_sentenceCount, 0), _(L"Sentences")) +
+           formatStat(FormatNumber(content.m_averageSentenceLength, 1),
+                      _(L"Average words per sentence")) +
+           formatStat(wxString::Format(
+                          /* TRANSLATORS: Percentage value (%s) and % symbol (%%).
+                             '%%' can be changed and/or moved elsewhere in the string. */
+                          _(L"%s%%"), FormatNumber(content.m_complexWordPercentage, 0)),
+                      _(L"Complex (3+ syllable) words")) +
+           formatStat(FormatNumber(content.m_difficultSentenceCount, 0),
+                      _(L"Difficult sentences")) +
+           L"</div></div>";
+    }
+
+//------------------------------------------------
+wxString DashboardFormat::FormatGoals(const DashboardContent& content)
+    {
+    if (content.m_goals.empty())
+        {
+        return {};
+        }
+
+    wxString chips;
+    for (const auto& goal : content.m_goals)
+        {
+        chips += wxString::Format(
+            L"<span class='dash-chip %s'>%s</span>", goal.m_passed ? L"dash-good" : L"dash-bad",
+            wxString::Format(
+                // TRANSLATORS: %s is a test or statistic's name
+                goal.m_passed ? _(L"✔ %s") : _(L"⚠ %s"), Encode(goal.m_label)));
+        }
+
+    return FormatLinkedCardStart(_(L"Goals"), ToAnchor(NavLink::ReadabilityGoals)) +
+           L"<div class='dash-goals'>" + chips + L"</div></div>";
+    }
+
+//------------------------------------------------
+wxString DashboardFormat::FormatScoreSpread(const DashboardContent& content)
+    {
+    // only grade levels share a common scale
+    std::vector<const DashboardTestResult*> gradeResults;
+    for (const auto& result : content.m_testResults)
+        {
+        if (!std::isnan(result.m_gradeLevel))
+            {
+            gradeResults.push_back(&result);
+            }
+        }
+    if (gradeResults.size() < 2)
+        {
+        return {};
+        }
+
+    const auto [minResult, maxResult] =
+        std::ranges::minmax_element(gradeResults, [](const auto* lhs, const auto* rhs)
+                                    { return lhs->m_gradeLevel < rhs->m_gradeLevel; });
+    const double scaleMin = std::max(0.0, std::floor((*minResult)->m_gradeLevel) - 1);
+    const double scaleMax = std::ceil((*maxResult)->m_gradeLevel) + 1;
+
+    constexpr static double CHART_MARGIN{ 10 };
+    const auto toX = [scaleMin, scaleMax](const double grade)
+    {
+        return CHART_MARGIN + safe_divide(grade - scaleMin, scaleMax - scaleMin) *
+                                  (CHART_WIDTH - (CHART_MARGIN * 2));
+    };
+
+    wxString svg = wxString::Format(
+        L"<svg class='dash-svg' viewBox='0 0 %d 64' role='img' aria-label='%s'>"
+        "<rect class='dash-spread-track' x='%.1f' y='22' width='%.1f' height='8' rx='4'/>"
+        "<rect class='dash-spread-range' x='%.1f' y='22' width='%.1f' height='8' rx='4'/>",
+        static_cast<int>(CHART_WIDTH), _(L"Range of grade-level scores"), CHART_MARGIN,
+        CHART_WIDTH - (CHART_MARGIN * 2), toX((*minResult)->m_gradeLevel),
+        std::max(toX((*maxResult)->m_gradeLevel) - toX((*minResult)->m_gradeLevel), 8.0));
+
+    const DashboardTestResult* primaryResult =
+        (content.m_primaryTest.has_value() &&
+         content.m_primaryTest.value() < content.m_testResults.size()) ?
+            &content.m_testResults[content.m_primaryTest.value()] :
+            nullptr;
+    for (const auto* result : gradeResults)
+        {
+        svg += wxString::Format(L"<circle class='dash-spread-marker%s' cx='%.1f' cy='26' r='%d'>"
+                                "<title>%s: %s</title></circle>",
+                                DashboardData::IsScoreBad(*result) ? L" dash-bad" : L"",
+                                toX(result->m_gradeLevel), (result == primaryResult) ? 9 : 5,
+                                Encode(result->m_name), FormatNumber(result->m_gradeLevel, 1));
+        }
+    svg += wxString::Format(
+        L"<text x='%.1f' y='58'>%s</text>"
+        "<text x='%.1f' y='58' text-anchor='end'>%s</text></svg>",
+        CHART_MARGIN,
+        FormatNumber((*minResult)->m_gradeLevel, 1) + L" (" + Encode((*minResult)->m_name) + L")",
+        CHART_WIDTH - CHART_MARGIN,
+        FormatNumber((*maxResult)->m_gradeLevel, 1) + L" (" + Encode((*maxResult)->m_name) + L")");
+
+    return FormatLinkedCardStart(_(L"Grade Level Range"), ToAnchor(NavLink::ReadabilityScores)) +
+           svg + L"<div class='dash-caption'>" +
+           _(L"Each dot is a test. The large dot is the featured score.") + L"</div></div>";
+    }
+
+//------------------------------------------------
+wxString DashboardFormat::FormatLongestSentence(const DashboardContent& content)
+    {
+    if (content.m_longestSentence.empty())
+        {
+        return {};
+        }
+
+    return FormatLinkedCardStart(_(L"Longest Sentence"), ToAnchor(NavLink::DifficultSentences)) +
+           wxString::Format(
+               L"<blockquote class='dash-quote'>%s</blockquote>"
+               "<div class='dash-caption'>%s</div></div>",
+               Encode(content.m_longestSentence),
+               wxString::Format(
+                   // TRANSLATORS: first %s is the sentence number, second is the number of words
+                   wxPLURAL(L"Sentence #%s, %s word", L"Sentence #%s, %s words",
+                            content.m_longestSentenceWordCount),
+                   FormatNumber(static_cast<double>(content.m_longestSentenceNumber), 0),
+                   FormatNumber(static_cast<double>(content.m_longestSentenceWordCount), 0)));
+    }
+
+//------------------------------------------------
+wxString DashboardFormat::FormatGrammarIssues(const DashboardContent& content)
+    {
+    wxString items;
+    for (const auto& issue : content.m_grammarIssues)
+        {
+        if (issue.m_count == 0)
+            {
+            continue;
+            }
+        items += wxString::Format(
+            L"<li><a href=\"#%s\">%s</a><span class='dash-count dash-bad'>%s</span></li>",
+            issue.m_anchor, Encode(issue.m_label),
+            FormatNumber(static_cast<double>(issue.m_count), 0));
+        }
+
+    return wxString::Format(L"\n<div class='dash-card'><h2 class='dash-card-title'>%s</h2>%s</div>",
+                            _(L"Grammar Errors"),
+                            items.empty() ?
+                                // TRANSLATORS: the %s are opening and closing HTML tags
+                                wxString::Format(_(L"%s✔ No grammar errors found.%s"),
+                                                 L"<div class='dash-empty'>", L"</div>") :
+                                L"<ul class='dash-list'>" + items + L"</ul>");
+    }
+
+//------------------------------------------------
+wxString DashboardFormat::FormatSentenceStrip(const DashboardContent& content)
+    {
+    if (content.m_sentenceLengths.size() < 2)
+        {
+        return {};
+        }
+
+    const size_t sentenceCount = content.m_sentenceLengths.size();
+    const size_t barCount = std::min(sentenceCount, MAX_SENTENCE_BARS);
+    const double maxLength = std::max(*std::ranges::max_element(content.m_sentenceLengths),
+                                      content.m_difficultSentenceLength);
+    if (maxLength <= 0)
+        {
+        return {};
+        }
+
+    const double barWidth = safe_divide(CHART_WIDTH, static_cast<double>(barCount));
+
+    wxString svg =
+        wxString::Format(L"<svg class='dash-svg' viewBox='0 0 %d %d' preserveAspectRatio='none' "
+                         "style='height: 80px' role='img' aria-label='%s'>",
+                         static_cast<int>(CHART_WIDTH), static_cast<int>(CHART_HEIGHT),
+                         _(L"Sentence lengths throughout the document"));
+    for (size_t i = 0; i < barCount; ++i)
+        {
+        // each bar shows the longest sentence in its section of the document
+        const auto bucketStart =
+            std::next(content.m_sentenceLengths.cbegin(),
+                      static_cast<std::ptrdiff_t>(safe_divide(i * sentenceCount, barCount)));
+        const auto bucketEnd =
+            std::next(content.m_sentenceLengths.cbegin(),
+                      static_cast<std::ptrdiff_t>(safe_divide((i + 1) * sentenceCount, barCount)));
+        const double length = *std::max_element(bucketStart, bucketEnd);
+        const double barHeight = std::max(safe_divide(length, maxLength) * CHART_HEIGHT, 1.0);
+        svg += wxString::Format(
+            L"<rect class='dash-bar%s' x='%.2f' y='%.2f' width='%.2f' height='%.2f'/>",
+            (content.m_difficultSentenceLength > 0 && length > content.m_difficultSentenceLength) ?
+                L" dash-bad" :
+                L"",
+            static_cast<double>(i) * barWidth, CHART_HEIGHT - barHeight,
+            std::max(barWidth - 1, 0.5), barHeight);
+        }
+    if (content.m_difficultSentenceLength > 0)
+        {
+        const double thresholdY =
+            CHART_HEIGHT -
+            (safe_divide(content.m_difficultSentenceLength, maxLength) * CHART_HEIGHT);
+        svg += wxString::Format(L"<line class='dash-threshold' x1='0' y1='%.2f' x2='%d' y2='%.2f' "
+                                "vector-effect='non-scaling-stroke'/>",
+                                thresholdY, static_cast<int>(CHART_WIDTH), thresholdY);
+        }
+    svg += L"</svg>";
+
+    return FormatLinkedCardStart(_(L"Sentence Lengths"), ToAnchor(NavLink::SentenceHeatmap)) + svg +
+           L"<div class='dash-caption'>" +
+           wxString::Format(
+               // TRANSLATORS: %s is the number of words that makes a sentence difficult
+               _(L"From the start of the document to the end; highlighted bars are "
+                 "sentences of more than %s words."),
+               FormatNumber(content.m_difficultSentenceLength, 0)) +
+           L"</div></div>";
+    }
+
+//------------------------------------------------
+wxString DashboardFormat::FormatGraph(const wxString& title, const wxString& svgContent,
+                                      const wxSize& size, const wxString& anchor)
+    {
+    if (svgContent.empty() || size.GetWidth() <= 0 || size.GetHeight() <= 0)
+        {
+        return {};
+        }
+    return FormatLinkedCardStart(title, anchor) +
+           wxString::Format(L"<svg class='dash-graph' xmlns='http://www.w3.org/2000/svg' "
+                            "viewBox='0 0 %d %d' role='img' aria-label='%s'>%s</svg></div>",
+                            size.GetWidth(), size.GetHeight(), Encode(title), svgContent);
+    }
+
+//------------------------------------------------
+double DashboardFormat::GetFeaturedScore(const DashboardTestResult& result) noexcept
+    {
+    return !std::isnan(result.m_gradeLevel) ? result.m_gradeLevel :
+           !std::isnan(result.m_clozeScore) ? result.m_clozeScore :
+                                              result.m_indexScore;
+    }
+
+//------------------------------------------------
+wxString DashboardFormat::Encode(const wxString& text)
+    {
+    wxString encoded{ lily_of_the_valley::html_encode_text::simple_encode(text.wc_str()) };
+    // also safe for single-quoted attributes
+    encoded.Replace(L"'", L"&#39;");
+    return encoded;
+    }
+
+//------------------------------------------------
+wxString DashboardFormat::FormatNumber(const double value, const int precision)
+    {
+    return wxNumberFormatter::ToString(value, precision,
+                                       wxNumberFormatter::Style::Style_WithThousandsSep |
+                                           wxNumberFormatter::Style::Style_NoTrailingZeroes);
+    }

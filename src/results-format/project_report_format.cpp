@@ -874,7 +874,8 @@ ProjectReportFormat::GetThemeBannerColour(const wxString& overrideFileName /*= w
 //------------------------------------------------
 wxString
 ProjectReportFormat::FormatHtmlReportStart(const wxString& title /*= wxString{}*/,
-                                           const wxString& overrideCssFile /*= wxEmptyString*/)
+                                           const wxString& overrideCssFile /*= wxEmptyString*/,
+                                           const wxString& extraCss /*= wxEmptyString*/)
     {
     return wxString::Format(
         L"<!DOCTYPE html>"
@@ -886,10 +887,11 @@ ProjectReportFormat::FormatHtmlReportStart(const wxString& title /*= wxString{}*
         "\n    <title>%s</title>"
         "\n    <style>"
         "\n    %s"
-        "\n    </style>"
+        "\n    </style>%s"
         "\n</head>"
         "\n<body id='top'>",
-        wxGetApp().GetAppName(), title, GetThemeCss(_DT(L"default.css"), overrideCssFile));
+        wxGetApp().GetAppName(), title, GetThemeCss(_DT(L"default.css"), overrideCssFile),
+        extraCss.empty() ? wxString{} : L"\n    <style>\n" + extraCss + L"\n    </style>");
     }
 
 //------------------------------------------------

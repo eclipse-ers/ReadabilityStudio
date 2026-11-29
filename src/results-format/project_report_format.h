@@ -79,12 +79,15 @@ class ProjectReportFormat
     [[nodiscard]]
     static wxColour GetThemeBannerColour(const wxString& overrideFileName = wxEmptyString);
     /// @returns The html/head/body start sections for a report.
-    /// @param title The page's title.
+    /// @param title The page's title. This is written as-is, so it should already be HTML encoded.
     /// @param overrideCssFile An optional CSS file to load after the base theme.
+    /// @param extraCss Optional CSS to place in the head after the theme
+    ///     (e.g., page-specific layout styles that build on the theme's colors).
     /// @note This will include various (internal) CSS styling necessary for the HTML.
     [[nodiscard]]
     static wxString FormatHtmlReportStart(const wxString& title = wxEmptyString,
-                                          const wxString& overrideCssFile = wxEmptyString);
+                                          const wxString& overrideCssFile = wxEmptyString,
+                                          const wxString& extraCss = wxEmptyString);
     /// @returns The html/head/body start sections for a report.
     [[nodiscard]]
     static wxString FormatHtmlReportEnd();
