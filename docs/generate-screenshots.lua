@@ -477,6 +477,7 @@ Application.RemoveAllCustomTests()
 
 -- Standard project (improved Cocoa Desserts)
 sp = StandardProject(ScreenshotProjectsFolder .. "Cocoa Desserts (Improved).rsp")
+sp:SelectWindow(SideBarSection.ReadabilityScores)
 Screenshot.SnapScreenshotOfRibbon(ImagePath .. "ribbon-edit-document-options." .. FileExtension, 1)
 sp:SelectReadabilityTest(2)
 Screenshot.SnapScreenshot(ImagePath .. "improvedscores." .. FileExtension)
