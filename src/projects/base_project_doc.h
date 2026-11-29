@@ -1145,7 +1145,11 @@ class BaseProjectDoc : public BaseProject, public wxDocument
         return m_imageExportOptions;
         }
 
-    void LoadSettingsFile(const wchar_t* settingsFileText);
+    /// @brief Loads the project's settings from a settings file.
+    /// @param settingsFileText The settings file's content.
+    /// @param replaceExisting @c true to also remove the goals and the custom tests in use
+    ///     that the loaded settings don't list.
+    void LoadSettingsFile(const wchar_t* settingsFileText, const bool replaceExisting = false);
 
     void UpdateGraphOptions(Wisteria::Canvas* canvas) const;
     void UpdateListOptions(Wisteria::UI::ListCtrlEx* list) const;

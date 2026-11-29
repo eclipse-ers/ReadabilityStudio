@@ -916,8 +916,14 @@ bool BaseProjectDoc::OnCloseDocument()
     }
 
 //------------------------------------------------
-void BaseProjectDoc::LoadSettingsFile(const wchar_t* settingsFileText)
+void BaseProjectDoc::LoadSettingsFile(const wchar_t* settingsFileText, const bool replaceExisting)
     {
+    if (replaceExisting)
+        {
+        GetTestGoals().clear();
+        GetStatGoals().clear();
+        }
+
     wxString currentStartTag;
     wxString currentEndTag;
     const wchar_t* settingsFileTextEnd = settingsFileText + std::wcslen(settingsFileText);
@@ -1313,6 +1319,7 @@ void BaseProjectDoc::LoadSettingsFile(const wchar_t* settingsFileText)
         }
 
     // read in the custom tests
+    std::set<wxString> loadedCustomTests;
     currentStartTag.clear();
     currentStartTag.append(L"<").append(ReadabilityAppOptions::XML_CUSTOM_TESTS.data());
     currentEndTag.clear();
@@ -1494,6 +1501,7 @@ void BaseProjectDoc::LoadSettingsFile(const wchar_t* settingsFileText)
             if (AddGlobalCustomReadabilityTest(cTest))
                 {
                 AddCustomReadabilityTest(cTest.get_name().c_str());
+                loadedCustomTests.insert(cTest.get_name().c_str());
                 }
             else
                 {
@@ -1513,6 +1521,24 @@ void BaseProjectDoc::LoadSettingsFile(const wchar_t* settingsFileText)
                 break;
                 }
             customFamiliarTestSectionEnd = std::wcsstr(customFamiliarTestSection, currentEndTag);
+            }
+        }
+
+    if (replaceExisting)
+        {
+        // remove the custom tests in use that the loaded settings don't list
+        for (auto pos = GetCustTestsInUse().cbegin(); pos != GetCustTestsInUse().cend();
+             /* handled in the loop*/)
+            {
+            if (!loadedCustomTests.contains(pos->GetTestName()))
+                {
+                pos = RemoveCustomReadabilityTest(pos->GetTestName(),
+                                                  pos->GetIterator()->get_interface_id());
+                }
+            else
+                {
+                ++pos;
+                }
             }
         }
 
