@@ -470,6 +470,7 @@ BaseProject::BaseProject()
       m_sentencesBreakdownInfo(wxGetApp().GetAppOptions()->GetSentencesBreakdownInfo()),
       m_excludedPhrasesPath(wxGetApp().GetAppOptions()->GetExcludedPhrasesPath()),
       m_plainLanguageGuideListName(wxGetApp().GetAppOptions()->GetPlainLanguageGuideListName()),
+      m_dashboardRankings(wxGetApp().GetAppOptions()->GetDashboardRankings()),
       m_exclusionBlockTags(wxGetApp().GetAppOptions()->GetExclusionBlockTags()),
       m_appendedDocumentFilePath(wxGetApp().GetAppOptions()->GetAppendedDocumentFilePath())
     {
@@ -8811,6 +8812,9 @@ void BaseProject::CopySettings(const BaseProject& that)
 
     // bundled Plain Language Guide phrase list
     m_plainLanguageGuideListName = that.GetPlainLanguageGuideListName();
+
+    // what the Summary dashboard features
+    m_dashboardRankings = that.GetDashboardRankings();
 
     m_exclusionBlockTags = that.GetExclusionBlockTags();
 

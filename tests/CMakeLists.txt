@@ -58,7 +58,7 @@ add_executable(${CMAKE_PROJECT_NAME} ../src/indexing/article.cpp ../src/indexing
     doublewordtests.cpp grammartests.cpp stringtests.cpp doctokenizetests.cpp
     romanizetests.cpp readingtests.cpp wordlisttests.cpp chartraitstext.cpp
     testingmain.cpp wordtests.cpp spanishsyllabletests.cpp projectrefresh.cpp
-    diacriticstests.cpp)
+    diacriticstests.cpp dashboardtests.cpp)
 
 if(MSVC)
     target_compile_definitions(${CMAKE_PROJECT_NAME} PUBLIC _CRT_SECURE_NO_WARNINGS __UNITTEST _DISABLE_VECTOR_ANNOTATION _DISABLE_STRING_ANNOTATION)

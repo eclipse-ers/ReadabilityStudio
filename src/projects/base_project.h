@@ -82,6 +82,7 @@
 #include "../tinyxml2/tinyxml2.h"
 #include "../webharvester/filepathresolver.h"
 #include "../webharvester/webharvester.h"
+#include "dashboard_data.h"
 #include "project_refresh.h"
 #include <algorithm>
 #include <functional>
@@ -2208,6 +2209,20 @@ class BaseProject : public ProjectRefresh
     /// @brief Reloads the Plain Language Guide phrase list from the bundled word-list archive.
     void LoadPlainLanguageGuideList();
 
+    /// @returns The user's preferred order of what to feature on the Summary dashboard.
+    [[nodiscard]]
+    const DashboardRankings& GetDashboardRankings() const noexcept
+        {
+        return m_dashboardRankings;
+        }
+
+    /// @brief Sets the user's preferred order of what to feature on the Summary dashboard.
+    /// @param rankings The rankings.
+    void SetDashboardRankings(DashboardRankings rankings)
+        {
+        m_dashboardRankings = std::move(rankings);
+        }
+
     // Tags for excluding blocks of text
     [[nodiscard]]
     const std::vector<std::pair<wchar_t, wchar_t>>& GetExclusionBlockTags() const noexcept
@@ -2741,6 +2756,7 @@ class BaseProject : public ProjectRefresh
     // bundled Plain Language Guide phrase list filename (standard project only);
     // empty means the feature is disabled ("None")
     wxString m_plainLanguageGuideListName;
+    DashboardRankings m_dashboardRankings;
     std::vector<std::pair<wchar_t, wchar_t>> m_exclusionBlockTags;
 
     wxString m_projectDirectory;

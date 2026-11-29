@@ -409,6 +409,7 @@ void ReadabilityAppOptions::ResetSettings()
     m_excludeProperNouns = false;
     m_excludedPhrasesPath.clear();
     m_plainLanguageGuideListName.clear();
+    m_dashboardRankings = DashboardRankings{};
     m_exclusionBlockTags.clear();
     m_invalidSentenceMethod = InvalidSentence::ExcludeFromAnalysis;
     m_includeIncompleteSentencesIfLongerThan = 15;
@@ -2122,6 +2123,41 @@ void ReadabilityAppOptions::LoadReadabilityTestsNode(tinyxml2::XMLElement* proje
     }
 
 //------------------------------------------------
+void ReadabilityAppOptions::LoadDashboardNode(tinyxml2::XMLElement* projectSettings)
+    {
+    m_dashboardRankings = DashboardRankings{};
+    auto* dashboardNode = projectSettings->FirstChildElement(XML_DASHBOARD.data());
+    if (dashboardNode == nullptr)
+        {
+        return;
+        }
+
+    // reads the repeated elements of a ranked list, in order
+    const auto readRanking = [dashboardNode](const std::string_view elementName)
+    {
+        std::vector<std::wstring> ranking;
+        auto* rankedItem = dashboardNode->FirstChildElement(elementName.data());
+        while (rankedItem != nullptr)
+            {
+            const wxString itemId = TiXmlNodeAttributeToString(rankedItem, XML_VALUE.data());
+            if (!itemId.empty())
+                {
+                ranking.emplace_back(itemId.ToStdWstring());
+                }
+            rankedItem = rankedItem->NextSiblingElement(elementName.data());
+            }
+        return ranking;
+    };
+
+    m_dashboardRankings.m_englishTests = readRanking(XML_DASHBOARD_ENGLISH_TEST);
+    m_dashboardRankings.m_spanishTests = readRanking(XML_DASHBOARD_SPANISH_TEST);
+    m_dashboardRankings.m_germanTests = readRanking(XML_DASHBOARD_GERMAN_TEST);
+    m_dashboardRankings.m_englishGraphs = readRanking(XML_DASHBOARD_ENGLISH_GRAPH);
+    m_dashboardRankings.m_spanishGraphs = readRanking(XML_DASHBOARD_SPANISH_GRAPH);
+    m_dashboardRankings.m_germanGraphs = readRanking(XML_DASHBOARD_GERMAN_GRAPH);
+    }
+
+//------------------------------------------------
 bool ReadabilityAppOptions::LoadOptionsFile(wxString optionsFile,
                                             const bool loadOnlyGeneralOptions /*= false*/,
                                             const bool writeChangesBackToThisFile /*= true*/)
@@ -2699,6 +2735,7 @@ bool ReadabilityAppOptions::LoadOptionsFile(wxString optionsFile,
             }
 
         LoadReadabilityTestsNode(projectSettings);
+        LoadDashboardNode(projectSettings);
 
         // text views
         auto* textViewNode = projectSettings->FirstChildElement(XML_TEXT_VIEWS_SECTION.data());
@@ -4164,6 +4201,28 @@ bool ReadabilityAppOptions::SaveOptionsFile(const wxString& optionsFile /*= wxSt
         readabilityTestSection->InsertEndChild(customTest);
         }
     projectSettings->InsertEndChild(readabilityTestSection);
+
+    // Summary dashboard
+    auto* dashboardSection = doc.NewElement(XML_DASHBOARD.data());
+    const auto writeRanking =
+        [&doc, &ENCODE, dashboardSection](const std::string_view elementName,
+                                          const std::vector<std::wstring>& ranking)
+    {
+        for (const auto& rankedId : ranking)
+            {
+            auto* rankedItem = doc.NewElement(elementName.data());
+            rankedItem->SetAttribute(XML_VALUE.data(),
+                                     wxString{ ENCODE({ rankedId.c_str() }, false) }.utf8_str());
+            dashboardSection->InsertEndChild(rankedItem);
+            }
+    };
+    writeRanking(XML_DASHBOARD_ENGLISH_TEST, GetDashboardRankings().m_englishTests);
+    writeRanking(XML_DASHBOARD_SPANISH_TEST, GetDashboardRankings().m_spanishTests);
+    writeRanking(XML_DASHBOARD_GERMAN_TEST, GetDashboardRankings().m_germanTests);
+    writeRanking(XML_DASHBOARD_ENGLISH_GRAPH, GetDashboardRankings().m_englishGraphs);
+    writeRanking(XML_DASHBOARD_SPANISH_GRAPH, GetDashboardRankings().m_spanishGraphs);
+    writeRanking(XML_DASHBOARD_GERMAN_GRAPH, GetDashboardRankings().m_germanGraphs);
+    projectSettings->InsertEndChild(dashboardSection);
 
     // text views
     auto* textViewsSection = doc.NewElement(XML_TEXT_VIEWS_SECTION.data());

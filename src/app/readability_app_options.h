@@ -60,6 +60,7 @@
 #include "../Wisteria-Dataviz/src/util/warningmanager.h"
 #include "../Wisteria-Dataviz/src/util/xml_format.h"
 #include "../graphs/raygorgraph.h"
+#include "../projects/dashboard_data.h"
 #include "../readability/readability.h"
 #include "../readability/readability_project_test.h"
 #include "../readability/readability_test.h"
@@ -1222,6 +1223,18 @@ class ReadabilityAppOptions
     void SetPlainLanguageGuideListName(const wxString& name)
         {
         m_plainLanguageGuideListName = name;
+        }
+
+    // what the Summary dashboard features (default for new standard projects)
+    [[nodiscard]]
+    const DashboardRankings& GetDashboardRankings() const noexcept
+        {
+        return m_dashboardRankings;
+        }
+
+    void SetDashboardRankings(DashboardRankings rankings)
+        {
+        m_dashboardRankings = std::move(rankings);
         }
 
     // Tags for excluding blocks of text
@@ -2539,6 +2552,7 @@ class ReadabilityAppOptions
     void LoadStatsNode(tinyxml2::XMLElement* projectSettings);
     void LoadDocAnalysisNode(tinyxml2::XMLElement* projectSettings);
     void LoadReadabilityTestsNode(tinyxml2::XMLElement* projectSettings);
+    void LoadDashboardNode(tinyxml2::XMLElement* projectSettings);
     /// @returns The value from the specified attribute from @c node as a double, or NaN on failure.
     /// @note This assumes the double is written in US format (and no thousands separator).
     [[nodiscard]]
@@ -2614,6 +2628,7 @@ class ReadabilityAppOptions
     bool m_includeExcludedPhraseFirstOccurrence{ false };
     wxString m_excludedPhrasesPath;
     wxString m_plainLanguageGuideListName;
+    DashboardRankings m_dashboardRankings;
     std::vector<std::pair<wchar_t, wchar_t>> m_exclusionBlockTags;
     InvalidSentence m_invalidSentenceMethod{ InvalidSentence::ExcludeFromAnalysis };
     size_t m_includeIncompleteSentencesIfLongerThan{ 15 };
@@ -2864,6 +2879,20 @@ class ReadabilityAppOptions
         "excluded-phrases-filepath") };
     inline constexpr static std::string_view XML_PLAIN_LANGUAGE_GUIDE_LIST{ _DT(
         "plain-language-guide-list") };
+    // Summary dashboard
+    inline constexpr static std::string_view XML_DASHBOARD{ _DT("dashboard") };
+    inline constexpr static std::string_view XML_DASHBOARD_ENGLISH_TEST{ _DT(
+        "featured-english-test") };
+    inline constexpr static std::string_view XML_DASHBOARD_SPANISH_TEST{ _DT(
+        "featured-spanish-test") };
+    inline constexpr static std::string_view XML_DASHBOARD_GERMAN_TEST{ _DT(
+        "featured-german-test") };
+    inline constexpr static std::string_view XML_DASHBOARD_ENGLISH_GRAPH{ _DT(
+        "featured-english-graph") };
+    inline constexpr static std::string_view XML_DASHBOARD_SPANISH_GRAPH{ _DT(
+        "featured-spanish-graph") };
+    inline constexpr static std::string_view XML_DASHBOARD_GERMAN_GRAPH{ _DT(
+        "featured-german-graph") };
     inline constexpr static std::string_view XML_EXCLUDED_PHRASES_INCLUDE_FIRST_OCCURRENCE{ _DT(
         "excluded-phrases-include-first-occurrence") };
     inline constexpr static std::string_view XML_EXCLUDE_BLOCK_TAGS{ _DT("exclude-block-tags") };
