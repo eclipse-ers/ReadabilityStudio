@@ -20,10 +20,39 @@
   padding: 16px;
   }
 
+/* ---------- Masthead banner --------------------------------------- */
+/* the app's masthead (see masthead.css), with rounded corners like the cards */
+
+.dashboard .export-masthead
+  {
+  margin: 0;
+  border-bottom: none;
+  border-radius: var(--dash-radius);
+  }
+
+.dashboard .export-masthead-inner
+  {
+  max-width: none;
+  padding: 1.5rem 2rem;
+  align-items: center;
+  }
+
+.dashboard .export-masthead h1
+  { margin: 0; overflow-wrap: anywhere; }
+
 /* ---------- Hero banner --------------------------------------- */
+/* the "Export All" report already has the masthead at its top,
+   so the dashboard shows this simpler banner there instead */
 
 .dash-hero
+  { display: none; }
+
+.export-plan .dashboard .export-masthead
+  { display: none; }
+
+.export-plan .dash-hero
   {
+  display: block;
   position: relative;
   overflow: hidden;
   border-radius: var(--dash-radius);
@@ -145,6 +174,12 @@
   line-height: 1;
   letter-spacing: -0.03em;
   }
+
+.dash-big-number.dash-good
+  { color: var(--dash-good); }
+
+.dash-big-number.dash-bad
+  { color: var(--dash-bad); }
 
 .dash-big-number.dash-medium
   { font-size: 3.5em; }

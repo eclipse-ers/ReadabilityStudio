@@ -51,6 +51,8 @@
 #include "../app/readability_app.h"
 #include "../projects/base_project_doc.h"
 #include "../projects/base_project_view.h"
+#include <wx/base64.h>
+#include <wx/mstream.h>
 
 DECLARE_APP(ReadabilityApp)
 
@@ -937,6 +939,53 @@ wxString ProjectReportFormat::FormatReportBanner(const wxString& title,
         }
     html += L"\n</div>\n</div>\n";
     return html;
+    }
+
+//------------------------------------------------
+wxString ProjectReportFormat::FormatMasthead(
+    const wxString& title, const std::vector<std::pair<wxString, wxString>>& metaFields /*= {}*/)
+    {
+    const lily_of_the_valley::html_encode_text htmlEncode;
+
+    // embed the app icon as a small self-contained image
+    wxString logo;
+    const wxBitmap logoBmp =
+        wxGetApp().GetResourceManager().GetSVG(L"ribbon/app-logo.svg").GetBitmap(wxSize{ 64, 64 });
+    wxMemoryOutputStream logoStream;
+    if (logoBmp.IsOk() && logoBmp.ConvertToImage().SaveFile(logoStream, wxBITMAP_TYPE_PNG))
+        {
+        logo =
+            wxString::Format(L"<img class='export-mark' alt='' src='data:image/png;base64,%s' />\n",
+                             wxBase64Encode(logoStream.GetOutputStreamBuffer()->GetBufferStart(),
+                                            logoStream.GetOutputStreamBuffer()->GetBufferSize()));
+        }
+
+    // skip fields that haven't been set, so that the masthead doesn't show orphaned labels with
+    // no value next to them
+    wxString meta;
+    for (const auto& [label, value] : metaFields)
+        {
+        if (!value.empty())
+            {
+            meta += wxString::Format(L"<div><dt>%s</dt><dd>%s</dd></div>\n", label,
+                                     htmlEncode({ value.wc_str() }, true).c_str());
+            }
+        }
+
+    return wxString::Format(
+        L"<header class='export-masthead'>\n"
+        "<div class='export-masthead-inner'>\n"
+        "%s"
+        "<div class='export-masthead-text'>\n"
+        "<p class='export-eyebrow'>%s</p>\n"
+        "<h1>%s</h1>\n"
+        "%s"
+        "</div>\n"
+        "</div>\n"
+        "</header>",
+        logo, htmlEncode({ wxGetApp().GetAppDisplayName().wc_str() }, true).c_str(),
+        htmlEncode({ title.wc_str() }, true).c_str(),
+        meta.empty() ? wxString{} : L"<dl class='export-meta'>\n" + meta + L"</dl>\n");
     }
 
 //------------------------------------------------

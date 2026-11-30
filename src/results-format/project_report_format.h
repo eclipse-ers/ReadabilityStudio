@@ -107,6 +107,16 @@ class ProjectReportFormat
     [[nodiscard]]
     static wxString FormatReportBanner(const wxString& title,
                                        const wxString& subtitle = wxEmptyString);
+    /** @brief Formats the app-branded masthead banner (app logo, app name, and title).
+        @details Styled by @c masthead.css.
+        @param title The main title (e.g., the project name).
+        @param metaFields Label and value pairs shown beneath the title
+            (e.g., the project's status). Fields with empty values are skipped.
+        @returns The masthead formatted in HTML.*/
+    [[nodiscard]]
+    static wxString
+    FormatMasthead(const wxString& title,
+                   const std::vector<std::pair<wxString, wxString>>& metaFields = {});
     /** @brief Formats a message into a "Note" callout.
         @param note The message to format.
         @returns The note formatted in HTML.*/

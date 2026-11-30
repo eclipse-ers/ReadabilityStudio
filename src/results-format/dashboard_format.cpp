@@ -29,7 +29,9 @@ wxString DashboardFormat::FormatDashboard(const DashboardContent& content,
     wxString html = ProjectReportFormat::FormatHtmlReportStart(
         wxString::Format( // TRANSLATORS: %s is the project name
             _(L"Dashboard [%s]"), Encode(content.m_title)),
-        themeCssFile, ProjectReportFormat::GetThemeCss(_DT(L"dashboard.css")));
+        themeCssFile,
+        ProjectReportFormat::GetThemeCss(_DT(L"masthead.css")) + L"\n" +
+            ProjectReportFormat::GetThemeCss(_DT(L"dashboard.css")));
 
     html += L"\n<div class='dashboard'>";
     html += FormatBanner(content);
@@ -92,7 +94,10 @@ wxString DashboardFormat::FormatLinkedCardStart(const wxString& title, const wxS
 //------------------------------------------------
 wxString DashboardFormat::FormatBanner(const DashboardContent& content)
     {
-    return L"\n<div class='dash-hero'>\n<h1>" + Encode(content.m_title) + L"</h1>\n</div>";
+    // the masthead is shown in the app, but the "Export All" report already has one at the top,
+    // so the simpler banner is shown there instead (the stylesheet picks which one to show)
+    return L"\n" + ProjectReportFormat::FormatMasthead(content.m_title) +
+           L"\n<div class='dash-hero'>\n<h1>" + Encode(content.m_title) + L"</h1>\n</div>";
     }
 
 //------------------------------------------------

@@ -4008,63 +4008,17 @@ bool ProjectView::ExportAllToHtml(const wxFileName& filePath, wxString graphExt,
             ++tocIndex, htmlEncode({ GetDolchLabel().wc_str() }, true).c_str());
         }
 
-    // embed the app icon as a small self-contained image for the masthead
-    wxString logoDataUri;
-        {
-        const wxBitmap logoBmp = wxGetApp()
-                                     .GetResourceManager()
-                                     .GetSVG(L"ribbon/app-logo.svg")
-                                     .GetBitmap(wxSize{ 64, 64 });
-        wxMemoryOutputStream logoStream;
-        if (logoBmp.IsOk() && logoBmp.ConvertToImage().SaveFile(logoStream, wxBITMAP_TYPE_PNG))
-            {
-            logoDataUri = wxString::Format(
-                _DT(L"data:image/png;base64,%s"),
-                wxBase64Encode(logoStream.GetOutputStreamBuffer()->GetBufferStart(),
-                               logoStream.GetOutputStreamBuffer()->GetBufferSize()));
-            }
-        }
+    infoTable = ProjectReportFormat::FormatMasthead(
+        doc->GetTitle(), { { _(L"Status"), doc->GetStatus() },
+                           { _(L"Reviewer"), doc->GetReviewer() },
+                           { _(L"Date"), wxDateTime::Now().FormatDate() } });
 
-    // skip meta fields the project hasn't set, so the masthead doesn't show orphaned labels with no
-    // value next to them
-    wxString metaFields;
-    const auto addMetaField =
-        [&metaFields, &htmlEncode](const wxString& label, const wxString& value)
-    {
-        if (!value.empty())
-            {
-            metaFields += wxString::Format(L"<div><dt>%s</dt><dd>%s</dd></div>\n", label,
-                                           htmlEncode({ value.wc_str() }, true).c_str());
-            }
-    };
-    addMetaField(_(L"Status"), doc->GetStatus());
-    addMetaField(_(L"Reviewer"), doc->GetReviewer());
-    addMetaField(_(L"Date"), wxDateTime::Now().FormatDate());
-
-    infoTable = wxString::Format(
-        L"<header class='export-masthead'>\n"
-        "<div class='export-masthead-inner'>\n"
-        "%s"
-        "<div class='export-masthead-text'>\n"
-        "<p class='export-eyebrow'>%s</p>\n"
-        "<h1>%s</h1>\n"
-        "<dl class='export-meta'>\n"
-        "%s"
-        "</dl>\n"
-        "</div>\n"
-        "</div>\n"
-        "</header>",
-        (logoDataUri.empty() ?
-             wxString{} :
-             wxString::Format(L"<img class='export-mark' alt='' src='%s' />\n", logoDataUri)),
-        htmlEncode({ wxGetApp().GetAppDisplayName().wc_str() }, true).c_str(),
-        htmlEncode({ doc->GetTitle().wc_str() }, true).c_str(), metaFields);
-
-    // embed the stylesheet: the report theme CSS (default.css), the export-all shell theme
-    // (masthead and sidebar table of contents), the user's selected report theme override, and
+    // embed the stylesheet: the report theme CSS (default.css), the masthead, the export-all
+    // shell theme (sidebar table of contents), the user's selected report theme override, and
     // finally the captured highlight rules, so the combined report is self-contained and
     // matches what the windows render on screen
     wxString reportCss = ProjectReportFormat::GetThemeCss(_DT(L"default.css")) + L"\n" +
+                         ProjectReportFormat::GetThemeCss(_DT(L"masthead.css")) + L"\n" +
                          ProjectReportFormat::GetThemeCss(_DT(L"export-themes/default.css"));
     if (const wxString userTheme = wxGetApp().GetAppOptions()->GetReportTheme(); !userTheme.empty())
         {
