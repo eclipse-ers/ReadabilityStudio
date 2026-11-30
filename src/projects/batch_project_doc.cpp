@@ -63,6 +63,7 @@
 #include <algorithm>
 #include <limits>
 #include <wx/dir.h>
+#include <wx/scopeguard.h>
 #include <wx/wfstream.h>
 
 wxDECLARE_APP(ReadabilityApp);
@@ -6985,6 +6986,11 @@ bool BatchProjectDoc::OnOpenDocument(const wxString& filename)
     Modify(false);
     SetDocumentSaved(true);
 
+    // If loading fails or is cancelled, discard any changes made while loading.
+    // This prevents prompting the user to save a half-loaded project, which can lead
+    // closing the window and not showing the main frame.
+    wxScopeGuard discardChangesOnFailure = wxMakeObjGuard(*this, &BatchProjectDoc::Modify, false);
+
     const BaseProjectProcessingLock processingLock(this);
 
     MemoryMappedFile sourceFile;
@@ -7191,6 +7197,7 @@ bool BatchProjectDoc::OnOpenDocument(const wxString& filename)
 
     StartUndoHistory();
 
+    discardChangesOnFailure.Dismiss();
     return true;
     }
 

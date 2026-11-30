@@ -72,6 +72,7 @@
 #include "project_navigation_links.h"
 #include "standard_project_view.h"
 #include <wx/richmsgdlg.h>
+#include <wx/scopeguard.h>
 #include <wx/webview.h>
 #include <wx/wfstream.h>
 
@@ -590,6 +591,11 @@ bool ProjectDoc::OnOpenDocument(const wxString& filename)
     SetTitle(ParseTitleFromFileName(filename));
     SetFilename(filename, true);
 
+    // If loading fails or is cancelled, discard any changes made while loading.
+    // This prevents prompting the user to save a half-loaded project, which can lead
+    // closing the window and not showing the main frame.
+    wxScopeGuard discardChangesOnFailure = wxMakeObjGuard(*this, &ProjectDoc::Modify, false);
+
     const BaseProjectProcessingLock processingLock(this);
 
     MemoryMappedFile sourceFile;
@@ -761,6 +767,7 @@ bool ProjectDoc::OnOpenDocument(const wxString& filename)
 
     StartUndoHistory();
 
+    discardChangesOnFailure.Dismiss();
     return true;
     }
 
