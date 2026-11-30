@@ -55,6 +55,7 @@
 #include "../../Wisteria-Dataviz/src/util/backupvariable.h"
 #include "../../Wisteria-Dataviz/src/util/warningmanager.h"
 #include "../../projects/batch_project_view.h"
+#include "../../projects/dashboard_data.h"
 #include "../../projects/standard_project_view.h"
 #include <limits>
 #include <map>
@@ -86,10 +87,11 @@ class ToolsOptionsDlg final : public wxDialog
         WordsBreakdown = 0x0800,
         SentencesBreakdown = 0x1000,
         PlainLanguageGuide = 0x2000,
-        UNUSED2 = 0x4000,
+        DashboardSection = 0x4000,
+        UNUSED1 = 0x8000,
         AllSections =
         (ProjectSection | GraphsSection | ScoresSection | TextSection | DocumentIndexing | Grammar |
-        Statistics | WordsBreakdown | SentencesBreakdown | PlainLanguageGuide)
+        Statistics | WordsBreakdown | SentencesBreakdown | PlainLanguageGuide | DashboardSection)
         };
 
     /// Constructor.
@@ -115,6 +117,7 @@ class ToolsOptionsDlg final : public wxDialog
     constexpr static int PROJECT_SETTINGS_PAGE = wxID_HIGHEST + 1;
     constexpr static int THEMES_PAGE = wxID_HIGHEST + 87;
     constexpr static int PLAIN_LANGUAGE_GUIDE_PAGE = wxID_HIGHEST + 88;
+    constexpr static int DASHBOARD_PAGE = wxID_HIGHEST + 90;
 
     constexpr static int DOCUMENT_DISPLAY_GENERAL_PAGE = wxID_HIGHEST + 2;
     constexpr static int DOCUMENT_DISPLAY_DOLCH_PAGE = wxID_HIGHEST + 3;
@@ -241,6 +244,43 @@ class ToolsOptionsDlg final : public wxDialog
     void OnDeleteFileClick([[maybe_unused]] wxCommandEvent& event);
     void OnNumberSyllabizeChange([[maybe_unused]] wxCommandEvent& event);
     void OnExclusionBlockTagChange([[maybe_unused]] wxCommandEvent& event);
+    // dashboard rankings
+    void OnSelectDashboardTests(const readability::test_language language);
+    void OnSelectDashboardReadabilityGraphs(const readability::test_language language);
+    void UpdateDashboardLabels();
+    /// @returns The tests that can be featured on the dashboard for a language,
+    ///     as pairs of test IDs and display names. These are the standard tests for
+    ///     the language, followed by the custom tests.
+    /// @param language The language to list tests for.
+    [[nodiscard]]
+    std::vector<std::pair<std::wstring, wxString>>
+    GetDashboardTestChoices(const readability::test_language language) const;
+    /// @returns The default ranking of tests for a language: every test,
+    ///     with the language's preferred tests first.
+    /// @param language The language to rank tests for.
+    [[nodiscard]]
+    std::vector<std::wstring>
+    GetDashboardDefaultTestRanking(const readability::test_language language) const;
+    /// @brief Shows a dialog to check and reorder a ranked list.
+    /// @param title The dialog's title.
+    /// @param choices The items to choose from (as IDs and display names).
+    /// @param defaultRanking The ranked IDs to show if @c ranking is empty.
+    /// @param[in,out] ranking The ranked IDs.
+    /// @returns @c true if the user accepted the dialog.
+    bool EditDashboardRanking(const wxString& title,
+                              const std::vector<std::pair<std::wstring, wxString>>& choices,
+                              const std::vector<std::wstring>& defaultRanking,
+                              std::vector<std::wstring>& ranking);
+    /// @returns The display names of a ranked list (or its default order, if empty),
+    ///     separated by commas.
+    /// @param choices The available items (as IDs and display names).
+    /// @param ranking The ranked IDs.
+    /// @param defaultRanking The ranked IDs to show if @c ranking is empty.
+    [[nodiscard]]
+    static wxString
+    FormatDashboardRanking(const std::vector<std::pair<std::wstring, wxString>>& choices,
+                           const std::vector<std::wstring>& ranking,
+                           const std::vector<std::wstring>& defaultRanking);
 
     // state functions
     [[nodiscard]]
@@ -276,6 +316,12 @@ class ToolsOptionsDlg final : public wxDialog
     bool HaveSentencesBreakdownOptionsChanged() const;
 
     [[nodiscard]]
+    bool HaveDashboardOptionsChanged() const noexcept
+        {
+        return m_dashboardRankings.has_changed();
+        }
+
+    [[nodiscard]]
     Wisteria::UI::ListCtrlEx* GetFileList() const noexcept
         {
         return m_fileList;
@@ -292,6 +338,7 @@ class ToolsOptionsDlg final : public wxDialog
     void CreateSentencesBreakdownSection();
     void CreateGrammarSection();
     void CreatePlainLanguageGuideSection();
+    void CreateDashboardSection();
     void CreateTextWindowSection();
     void CreateGraphSection();
     void CreateGraphGeneralSection();
@@ -1115,6 +1162,14 @@ class ToolsOptionsDlg final : public wxDialog
     bool m_excludedPhrasesEdited{ false };
     // label shown in the combo (e.g., "None" or "Legal Terms"), not the raw filename
     BackupVariable<wxString> m_plainLanguageGuideList;
+    // what the dashboard features
+    BackupVariable<DashboardRankings> m_dashboardRankings;
+    wxStaticText* m_dashboardEnglishTestsLabel{ nullptr };
+    wxStaticText* m_dashboardSpanishTestsLabel{ nullptr };
+    wxStaticText* m_dashboardGermanTestsLabel{ nullptr };
+    wxStaticText* m_dashboardEnglishReadabilityGraphsLabel{ nullptr };
+    wxStaticText* m_dashboardSpanishReadabilityGraphsLabel{ nullptr };
+    wxStaticText* m_dashboardGermanReadabilityGraphsLabel{ nullptr };
     BackupVariable<bool> m_includeExcludedPhraseFirstOccurrence;
     BackupVariable<std::vector<std::pair<wchar_t, wchar_t>>> m_exclusionBlockTags;
     int m_exclusionBlockTagsOption{ 0 };

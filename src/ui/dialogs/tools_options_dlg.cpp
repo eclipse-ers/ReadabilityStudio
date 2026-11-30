@@ -49,6 +49,7 @@
 
 #include "tools_options_dlg.h"
 #include "../../Wisteria-Dataviz/src/base/colorbrewer.h"
+#include "../../Wisteria-Dataviz/src/base/settings.h"
 #include "../../Wisteria-Dataviz/src/graphs/danielsonbryan2plot.h"
 #include "../../Wisteria-Dataviz/src/graphs/lixgauge.h"
 #include "../../Wisteria-Dataviz/src/graphs/lixgaugegerman.h"
@@ -65,6 +66,7 @@
 #include <wx/bannerwindow.h>
 #include <wx/colordlg.h>
 #include <wx/dir.h>
+#include <wx/rearrangectrl.h>
 #include <wx/valgen.h>
 #include <wx/wx.h>
 
@@ -952,6 +954,9 @@ ToolsOptionsDlg::ToolsOptionsDlg(wxWindow* parent, BaseProjectDoc* project /*= n
       m_plainLanguageGuideList(BaseProjectView::PlainLanguageGuideListNameToLabel(
           (project != nullptr) ? project->GetPlainLanguageGuideListName() :
                                  wxGetApp().GetAppOptions()->GetPlainLanguageGuideListName())),
+      m_dashboardRankings((project != nullptr) ?
+                              project->GetDashboardRankings() :
+                              wxGetApp().GetAppOptions()->GetDashboardRankings()),
       m_includeExcludedPhraseFirstOccurrence(
           (project != nullptr) ?
               project->IsIncludingExcludedPhraseFirstOccurrence() :
@@ -1205,6 +1210,10 @@ bool ToolsOptionsDlg::Create(wxWindow* parent, wxWindowID id, const wxString& ca
         else if (selectedID == BaseProjectView::SIDEBAR_READABILITY_SCORES_SECTION_ID)
             {
             SelectPage(SCORES_DISPLAY_PAGE);
+            }
+        else if (selectedID == BaseProjectView::SIDEBAR_DASHBOARD_SECTION_ID)
+            {
+            SelectPage(DASHBOARD_PAGE);
             }
         else if (selectedID == BaseProjectView::SIDEBAR_STATS_SUMMARY_SECTION_ID)
             {
@@ -1630,7 +1639,8 @@ bool ToolsOptionsDlg::HaveOptionsChanged() const
         // file list display
         m_filePathTruncationMode.has_changed() || m_reviewer.has_changed() ||
         m_status.has_changed() || m_description.has_changed() || HaveDocumentOptionsChanged() ||
-        HaveStatisticsOptionsChanged() || HaveGraphOptionsChanged();
+        HaveStatisticsOptionsChanged() || HaveGraphOptionsChanged() ||
+        HaveDashboardOptionsChanged();
     }
 
 //-------------------------------------------------------------
@@ -2294,6 +2304,7 @@ void ToolsOptionsDlg::SaveGlobalOptions()
         wxGetApp().GetAppOptions()->SetPlainLanguageGuideListName(
             BaseProjectView::PlainLanguageGuideLabelToListName(
                 m_plainLanguageGuideList.get_value()));
+        wxGetApp().GetAppOptions()->SetDashboardRankings(m_dashboardRankings.get_value());
         wxGetApp().GetAppOptions()->SetExclusionBlockTags(m_exclusionBlockTags.get_value());
         wxGetApp().GetAppOptions()->SetIncludeIncompleteSentencesIfLongerThanValue(
             m_includeIncompleteSentencesIfLongerThan.get_value());
@@ -2899,6 +2910,7 @@ void ToolsOptionsDlg::SaveProjectOptions()
         m_readabilityProjectDoc->SetPlainLanguageGuideListName(
             BaseProjectView::PlainLanguageGuideLabelToListName(
                 m_plainLanguageGuideList.get_value()));
+        m_readabilityProjectDoc->SetDashboardRankings(m_dashboardRankings.get_value());
         m_readabilityProjectDoc->IncludeExcludedPhraseFirstOccurrence(
             m_includeExcludedPhraseFirstOccurrence.get_value());
         m_readabilityProjectDoc->SetExclusionBlockTags(m_exclusionBlockTags.get_value());
@@ -4797,6 +4809,293 @@ void ToolsOptionsDlg::CreatePlainLanguageGuideSection()
     }
 
 //-------------------------------------------------------------
+void ToolsOptionsDlg::CreateDashboardSection()
+    {
+    if (((GetSectionsBeingShown() & DashboardSection) == 0) || IsBatchProjectSettings())
+        {
+        return;
+        }
+
+    auto* panel =
+        new wxPanel(m_sideBar, DASHBOARD_PAGE, wxDefaultPosition, wxDefaultSize, wxTAB_TRAVERSAL);
+    auto* panelSizer = new wxBoxSizer(wxVERTICAL);
+    panel->SetSizer(panelSizer);
+    m_sideBar->AddPage(panel, BaseProjectView::GetDashboardLabel(), DASHBOARD_PAGE,
+                       // if the only section being shown, then show this page
+                       (GetSectionsBeingShown() == DashboardSection));
+
+    auto* optionsSizer = new wxBoxSizer(wxVERTICAL);
+    panelSizer->Add(optionsSizer, wxSizerFlags{ 1 }.Expand().Border(
+                                      wxLEFT | wxTOP, wxSizerFlags::GetDefaultBorder()));
+
+    // adds a box of rankings with a row for each language, where each row has
+    // the language, a button to edit its ranking, and its current ranking
+    const auto addRankingBox =
+        [this, panel, optionsSizer](const wxString& title, const wxString& note,
+                                    const std::function<void(readability::test_language)>& onSelect)
+    {
+        const std::array<std::pair<readability::test_language, wxString>, 3> languages{
+            { { readability::test_language::english_test, _(L"English:") },
+              { readability::test_language::spanish_test, _(L"Spanish:") },
+              { readability::test_language::german_test, _(L"German:") } }
+        };
+
+        auto* rankingBox = new wxStaticBoxSizer(wxVERTICAL, panel, title);
+        auto* rankingGrid = new wxFlexGridSizer(3, wxSize{ FromDIP(12), FromDIP(4) });
+        std::array<wxStaticText*, 3> rankingLabels{};
+        for (size_t i = 0; i < languages.size(); ++i)
+            {
+            auto* languageLabel =
+                new wxStaticText(rankingBox->GetStaticBox(), wxID_STATIC, languages[i].second);
+            languageLabel->SetFont(languageLabel->GetFont().Bold());
+            rankingGrid->Add(languageLabel, wxSizerFlags{}.CenterVertical());
+
+            auto* selectButton =
+                new wxButton(rankingBox->GetStaticBox(), wxID_ANY, _(L"Select..."));
+            selectButton->Bind(wxEVT_BUTTON,
+                               [onSelect, language = languages[i].first](
+                                   [[maybe_unused]] wxCommandEvent&) { onSelect(language); });
+            rankingGrid->Add(selectButton, wxSizerFlags{}.CenterVertical());
+
+            // long rankings are truncated
+            rankingLabels[i] = new wxStaticText(rankingBox->GetStaticBox(), wxID_ANY, wxString{},
+                                                wxDefaultPosition, wxDefaultSize,
+                                                wxST_ELLIPSIZE_END | wxST_NO_AUTORESIZE);
+            rankingLabels[i]->SetMinSize(wxSize{ FromDIP(350), -1 });
+            rankingLabels[i]->SetForegroundColour(Wisteria::Settings::GetHighlightedLabelColor());
+            rankingGrid->Add(rankingLabels[i], wxSizerFlags{}.CenterVertical());
+            }
+        rankingBox->Add(rankingGrid, wxSizerFlags{}.Expand().Border());
+        rankingBox->Add(new wxStaticText(rankingBox->GetStaticBox(), wxID_STATIC, note),
+                        wxSizerFlags{}.Border(wxLEFT | wxRIGHT | wxBOTTOM));
+        optionsSizer->Add(rankingBox, wxSizerFlags{}.Expand().Border(wxRIGHT | wxBOTTOM));
+        return rankingLabels;
+    };
+
+    const auto testLabels = addRankingBox(
+        _(L"Featured Score"),
+        _(L"The first of these tests included in the project is featured. "
+          "If none are, then no score is featured."),
+        [this](const readability::test_language language) { OnSelectDashboardTests(language); });
+    m_dashboardEnglishTestsLabel = testLabels[0];
+    m_dashboardSpanishTestsLabel = testLabels[1];
+    m_dashboardGermanTestsLabel = testLabels[2];
+
+    const auto graphLabels =
+        addRankingBox(_(L"Featured Readability Graph"),
+                      _(L"The first of these graphs included in the project is shown. "
+                        "If none are, then no graph is shown."),
+                      [this](const readability::test_language language)
+                      { OnSelectDashboardReadabilityGraphs(language); });
+    m_dashboardEnglishReadabilityGraphsLabel = graphLabels[0];
+    m_dashboardSpanishReadabilityGraphsLabel = graphLabels[1];
+    m_dashboardGermanReadabilityGraphsLabel = graphLabels[2];
+
+    UpdateDashboardLabels();
+    }
+
+//-------------------------------------------------------------
+std::vector<std::pair<std::wstring, wxString>>
+ToolsOptionsDlg::GetDashboardTestChoices(const readability::test_language language) const
+    {
+    std::vector<std::pair<std::wstring, wxString>> choices;
+    const auto addStandardTests = [&choices, language](const auto& tests)
+    {
+        for (const auto& rTest : tests.get_tests())
+            {
+            if (rTest.get_test().has_language(language))
+                {
+                choices.emplace_back(std::wstring{ rTest.get_test().get_id().c_str() },
+                                     wxString{ rTest.get_test().get_long_name().c_str() });
+                }
+            }
+    };
+    if (m_readabilityProjectDoc != nullptr)
+        {
+        addStandardTests(m_readabilityProjectDoc->GetReadabilityTests());
+        }
+    else
+        {
+        addStandardTests(wxGetApp().GetAppOptions()->GetReadabilityTests());
+        }
+
+    // custom tests aren't language specific, and their names are their IDs
+    for (const auto& customTest : BaseProject::m_custom_word_tests)
+        {
+        choices.emplace_back(std::wstring{ customTest.get_name().c_str() },
+                             wxString{ customTest.get_name().c_str() });
+        }
+    return choices;
+    }
+
+//-------------------------------------------------------------
+std::vector<std::wstring>
+ToolsOptionsDlg::GetDashboardDefaultTestRanking(const readability::test_language language) const
+    {
+    auto defaultRanking = BaseProjectView::GetDefaultDashboardTestRanking(language);
+    for (const auto& testChoice : GetDashboardTestChoices(language))
+        {
+        if (std::ranges::find(defaultRanking, testChoice.first) == defaultRanking.cend())
+            {
+            defaultRanking.push_back(testChoice.first);
+            }
+        }
+    return defaultRanking;
+    }
+
+//-------------------------------------------------------------
+bool ToolsOptionsDlg::EditDashboardRanking(
+    const wxString& title, const std::vector<std::pair<std::wstring, wxString>>& choices,
+    const std::vector<std::wstring>& defaultRanking, std::vector<std::wstring>& ranking)
+    {
+    // the ranked items come first (checked), followed by the rest (unchecked),
+    // where unchecked items are stored as the complement of their index
+    wxArrayInt order;
+    std::vector<bool> isRanked(choices.size(), false);
+    for (const auto& rankedId : ranking.empty() ? defaultRanking : ranking)
+        {
+        const auto choicePos = std::ranges::find_if(choices, [&rankedId](const auto& choice)
+                                                    { return choice.first == rankedId; });
+        if (choicePos != choices.cend())
+            {
+            const auto choiceIndex =
+                static_cast<size_t>(std::distance(choices.cbegin(), choicePos));
+            if (!isRanked[choiceIndex])
+                {
+                isRanked[choiceIndex] = true;
+                order.Add(static_cast<int>(choiceIndex));
+                }
+            }
+        }
+    wxArrayString items;
+    for (size_t i = 0; i < choices.size(); ++i)
+        {
+        items.Add(choices[i].second);
+        if (!isRanked[i])
+            {
+            order.Add(~static_cast<int>(i));
+            }
+        }
+
+    wxRearrangeDialog dlg(this,
+                          _(L"Move the items into your order of preference.\n"
+                            "Uncheck any items that should never be featured."),
+                          title, order, items);
+    std::vector<std::wstring> newRanking;
+    // an empty ranking means to use the defaults, so at least one item must be checked
+    while (newRanking.empty())
+        {
+        if (dlg.ShowModal() != wxID_OK)
+            {
+            return false;
+            }
+        const auto& newOrder = dlg.GetOrder();
+        for (size_t i = 0; i < newOrder.size(); ++i)
+            {
+            if (newOrder[i] >= 0)
+                {
+                newRanking.push_back(choices[static_cast<size_t>(newOrder[i])].first);
+                }
+            }
+        if (newRanking.empty())
+            {
+            wxMessageBox(_(L"Please check at least one item."), title, wxOK | wxICON_WARNING, this);
+            }
+        }
+    // if the order matches the (available) defaults, then store it as empty, so that it stays
+    // as "use the defaults" and picks up items added later (e.g., new custom tests)
+    std::vector<std::wstring> availableDefaults;
+    std::ranges::copy_if(defaultRanking, std::back_inserter(availableDefaults),
+                         [&choices](const auto& defaultId)
+                         {
+                             return std::ranges::any_of(choices, [&defaultId](const auto& choice)
+                                                        { return choice.first == defaultId; });
+                         });
+    ranking =
+        (newRanking == availableDefaults) ? std::vector<std::wstring>{} : std::move(newRanking);
+    return true;
+    }
+
+//-------------------------------------------------------------
+wxString ToolsOptionsDlg::FormatDashboardRanking(
+    const std::vector<std::pair<std::wstring, wxString>>& choices,
+    const std::vector<std::wstring>& ranking, const std::vector<std::wstring>& defaultRanking)
+    {
+    wxString label;
+    for (const auto& rankedId : ranking.empty() ? defaultRanking : ranking)
+        {
+        const auto choicePos = std::ranges::find_if(choices, [&rankedId](const auto& choice)
+                                                    { return choice.first == rankedId; });
+        // skip items that are no longer available (e.g., a removed custom test)
+        if (choicePos == choices.cend())
+            {
+            continue;
+            }
+        if (!label.empty())
+            {
+            label += L", ";
+            }
+        label += choicePos->second;
+        }
+    return label;
+    }
+
+//-------------------------------------------------------------
+void ToolsOptionsDlg::UpdateDashboardLabels()
+    {
+    if (m_dashboardEnglishTestsLabel == nullptr)
+        {
+        return;
+        }
+
+    const auto setRankingLabel = [](wxStaticText* rankingLabel, const wxString& ranking)
+    { rankingLabel->SetLabel(ranking); };
+    const auto updateLabels = [this, &setRankingLabel](const readability::test_language language,
+                                                       wxStaticText* testsLabel,
+                                                       wxStaticText* graphsLabel)
+    {
+        setRankingLabel(testsLabel,
+                        FormatDashboardRanking(GetDashboardTestChoices(language),
+                                               m_dashboardRankings.get_value().GetTests(language),
+                                               GetDashboardDefaultTestRanking(language)));
+        setRankingLabel(graphsLabel,
+                        FormatDashboardRanking(
+                            BaseProjectView::GetDashboardReadabilityGraphChoices(language),
+                            m_dashboardRankings.get_value().GetReadabilityGraphs(language),
+                            BaseProjectView::GetDefaultDashboardReadabilityGraphRanking(language)));
+    };
+    updateLabels(readability::test_language::english_test, m_dashboardEnglishTestsLabel,
+                 m_dashboardEnglishReadabilityGraphsLabel);
+    updateLabels(readability::test_language::spanish_test, m_dashboardSpanishTestsLabel,
+                 m_dashboardSpanishReadabilityGraphsLabel);
+    updateLabels(readability::test_language::german_test, m_dashboardGermanTestsLabel,
+                 m_dashboardGermanReadabilityGraphsLabel);
+    }
+
+//-------------------------------------------------------------
+void ToolsOptionsDlg::OnSelectDashboardTests(const readability::test_language language)
+    {
+    if (EditDashboardRanking(_(L"Featured Score"), GetDashboardTestChoices(language),
+                             GetDashboardDefaultTestRanking(language),
+                             m_dashboardRankings.get_value().GetTests(language)))
+        {
+        UpdateDashboardLabels();
+        }
+    }
+
+//-------------------------------------------------------------
+void ToolsOptionsDlg::OnSelectDashboardReadabilityGraphs(const readability::test_language language)
+    {
+    if (EditDashboardRanking(_(L"Featured Readability Graph"),
+                             BaseProjectView::GetDashboardReadabilityGraphChoices(language),
+                             BaseProjectView::GetDefaultDashboardReadabilityGraphRanking(language),
+                             m_dashboardRankings.get_value().GetReadabilityGraphs(language)))
+        {
+        UpdateDashboardLabels();
+        }
+    }
+
+//-------------------------------------------------------------
 void ToolsOptionsDlg::CreateTextWindowSection()
     {
     const auto fontImage = wxArtProvider::GetBitmapBundle(L"ID_FONT", wxART_BUTTON);
@@ -5233,7 +5532,6 @@ void ToolsOptionsDlg::CreateProjectSection()
             m_addFilesButton =
                 new wxBitmapButton(projectSettingsPage, ID_ADD_FILES_BUTTON,
                                    wxArtProvider::GetBitmapBundle(L"ID_DOCUMENTS", wxART_BUTTON));
-            m_addFilesButton->SetToolTip(_(L"Browse for documents to add"));
             m_addFilesButton->Enable(m_documentStorageMethod ==
                                      static_cast<int>(TextStorage::NoEmbedText));
             filesButtonsSizer->Add(m_addFilesButton);
@@ -5242,7 +5540,6 @@ void ToolsOptionsDlg::CreateProjectSection()
             m_addFileButton =
                 new wxBitmapButton(projectSettingsPage, ID_ADD_FILE_BUTTON,
                                    wxArtProvider::GetBitmapBundle(L"ID_ADD", wxART_BUTTON));
-            m_addFileButton->SetToolTip(_(L"Enter a document"));
             m_addFileButton->Enable(m_documentStorageMethod ==
                                     static_cast<int>(TextStorage::NoEmbedText));
             filesButtonsSizer->Add(m_addFileButton);
@@ -5250,7 +5547,6 @@ void ToolsOptionsDlg::CreateProjectSection()
             m_deleteFileButton =
                 new wxBitmapButton(projectSettingsPage, ID_DELETE_FILE_BUTTON,
                                    wxArtProvider::GetBitmapBundle(wxART_DELETE, wxART_BUTTON));
-            m_deleteFileButton->SetToolTip(_(L"Remove selected document"));
             m_deleteFileButton->Enable(m_documentStorageMethod ==
                                        static_cast<int>(TextStorage::NoEmbedText));
             filesButtonsSizer->Add(m_deleteFileButton);
@@ -5506,6 +5802,9 @@ void ToolsOptionsDlg::CreateControls()
 
     // Document parsing page
     CreateDocumentIndexingSection();
+
+    // dashboard page (these options only apply to general options and standard projects)
+    CreateDashboardSection();
 
     // Readability settings
     CreateReadabilitySection();
