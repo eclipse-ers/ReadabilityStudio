@@ -325,6 +325,8 @@ bp:Close()
 -- Standard project
 -------------------
 sp = StandardProject(ScreenshotProjectsFolder .. "Cocoa Desserts.rsp")
+sp:SelectWindow(SideBarSection.Dashboard)
+Screenshot.SnapScreenshot(ImagePath .. "dashboard." .. FileExtension)
 sp:ScrollTextWindow(HighlightedReportType.GrammarHighlightedIssues, "Sift together one-half cup of the flour")
 Screenshot.SnapScreenshot(ImagePath .. "longsentences." .. FileExtension) 
 sp:SelectHighlightedWordReport(HighlightedReportType.ThreePlusSyllableHighlightedWords, "Consequently")

@@ -342,7 +342,7 @@ If you are excluding [incomplete sentences](#sec-how-text-is-excluded) (the defa
 Because this file contains numerous incomplete sentences, the program will ask you if excluding them is what you truly intend.
 In this case, these sentences are just list items that we should ignore, so click **Continue excluding incomplete sentences**.
 
-Once the project is loaded, the readability scores will be presented.
+Once the project is loaded, click on the **Readability Scores** icon on the project sidebar to display the scores.
 As we can see below, this document scores high within the collegiate range.
 
 ![](images/featuresscores.png)
@@ -512,7 +512,8 @@ Going to the **Test Selection** page, selecting **Recommended test selection bas
 :::
 
 Finally, click the `r keys('Finish')` button to create the project.
-When the project appears, note that only the [FORCAST](#sec-forcast-test) test was performed because it does not use sentence lengths.
+When the project appears, click on the **Readability Scores** icon on the project sidebar.
+Note that only the [FORCAST](#sec-forcast-test) test was performed because it does not use sentence lengths.
 Also, viewing any highlighted report will show that all text was included in the analysis.
 
 We will have a somewhat high FORCAST score, so we will want to review the lengthy words and see if we can make any improvements.

@@ -248,7 +248,6 @@ class ToolsOptionsDlg final : public wxDialog
     void OnSelectDashboardTests(const readability::test_language language);
     void OnSelectDashboardReadabilityGraphs(const readability::test_language language);
     void OnSelectDashboardStatisticalGraphs();
-    void UpdateDashboardLabels();
     /// @returns The tests that can be featured on the dashboard for a language,
     ///     as pairs of test IDs and display names. These are the standard tests for
     ///     the language, followed by the custom tests.
@@ -266,22 +265,11 @@ class ToolsOptionsDlg final : public wxDialog
     /// @param title The dialog's title.
     /// @param choices The items to choose from (as IDs and display names).
     /// @param defaultRanking The ranked IDs to show if @c ranking is empty.
-    /// @param[in,out] ranking The ranked IDs.
-    /// @returns @c true if the user accepted the dialog.
-    bool EditDashboardRanking(const wxString& title,
+    /// @param[in,out] ranking The ranked IDs (left unchanged if the user cancels).
+    void EditDashboardRanking(const wxString& title,
                               const std::vector<std::pair<std::wstring, wxString>>& choices,
                               const std::vector<std::wstring>& defaultRanking,
                               std::vector<std::wstring>& ranking);
-    /// @returns The display names of a ranked list (or its default order, if empty),
-    ///     separated by commas.
-    /// @param choices The available items (as IDs and display names).
-    /// @param ranking The ranked IDs.
-    /// @param defaultRanking The ranked IDs to show if @c ranking is empty.
-    [[nodiscard]]
-    static wxString
-    FormatDashboardRanking(const std::vector<std::pair<std::wstring, wxString>>& choices,
-                           const std::vector<std::wstring>& ranking,
-                           const std::vector<std::wstring>& defaultRanking);
 
     // state functions
     [[nodiscard]]
@@ -1165,13 +1153,6 @@ class ToolsOptionsDlg final : public wxDialog
     BackupVariable<wxString> m_plainLanguageGuideList;
     // what the dashboard features
     BackupVariable<DashboardRankings> m_dashboardRankings;
-    wxStaticText* m_dashboardEnglishTestsLabel{ nullptr };
-    wxStaticText* m_dashboardSpanishTestsLabel{ nullptr };
-    wxStaticText* m_dashboardGermanTestsLabel{ nullptr };
-    wxStaticText* m_dashboardEnglishReadabilityGraphsLabel{ nullptr };
-    wxStaticText* m_dashboardSpanishReadabilityGraphsLabel{ nullptr };
-    wxStaticText* m_dashboardGermanReadabilityGraphsLabel{ nullptr };
-    wxStaticText* m_dashboardStatisticalGraphsLabel{ nullptr };
     BackupVariable<bool> m_includeExcludedPhraseFirstOccurrence;
     BackupVariable<std::vector<std::pair<wchar_t, wchar_t>>> m_exclusionBlockTags;
     int m_exclusionBlockTagsOption{ 0 };

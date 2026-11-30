@@ -7,9 +7,26 @@ source('R/appdown.r')
 
 # Reviewing Standard Projects
 
+## Dashboard {#sec-reviewing-dashboard}
+
+After opening a project, the dashboard will be displayed.
+Here you can view an "executive summary" of the document, which includes:
+
+- featured readability scores
+- key metrics
+- an overview of the grade-level range and sentence lengths
+- featured graphs
+- grammar errors
+
+Clicking on any card will take you to the respective graph or metric in the project.
+
+The featured scores and graphs can be selected from the [**Dashboard**](#sec-options-dashboard) page of the **Options** dialog.
+
+![](images/dashboard.png)
+
 ## Test Scores {#sec-reviewing-test-scores}
 
-After opening a project, click on the **Readability Scores** icon on the project sidebar, and then click on **Scores** beneath that.
+Click on the **Readability Scores** icon on the project sidebar, and then click on **Scores** beneath that.
 Here you can view all the test scores, as well as their respective explanations and recommendations.
 
 The top area of the **Scores** window is the score grid.

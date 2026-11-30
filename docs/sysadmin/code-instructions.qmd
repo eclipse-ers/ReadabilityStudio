@@ -115,8 +115,20 @@ For options specific to a graph that needs to be added to the ribbon:
     `BatchProjectView::UpdateSideBarIcons()`
   - Add a blank graph for it in `MainFrame::OnBlankGraph()` and `MainFrame::FillBlankGraphsMenu()`
   - Bind the XRC ID for the test to `MainFrame::OnBlankGraph()` in `MainFrame::MainFrame()`
+  - Make it available to the **Dashboard**:
+    - Add a navigation anchor constant for the graph to the `NavLink` namespace in\
+      `r file_path(c("src", "projects", "project_navigation_links.h"))` and include it in `knownAnchors`
+    - Handle the anchor in `ProjectView::NavigateToHref()` (selects the graph window), so that the dashboard's graph card links to it
+    - Add the anchor and graph window ID to the `readabilityGraphs` table in `ProjectDoc::DisplayDashboard()`
+      (and increase the table's size).
+      Statistical graphs go in the `statisticalGraphs` table there instead, and in `BaseProjectView::GetDashboardStatisticalGraphChoices()`.
+    - Add the anchor and the graph's `GetXXXLabel()` to `BaseProjectView::GetDashboardReadabilityGraphChoices()` for each language the graph is meant for.
+      The order of that list is the default ranking of which graph the dashboard features.
 - Add this `AddXXXTest()` function to the test function pointer map in\
   `BaseProject::BaseProject()`
+- If the test should be preferred as the **Dashboard**'s featured score by default,
+  add its string ID to `BaseProjectView::GetDefaultDashboardTestRanking()` for its language(s), in order of preference.
+  (By default, tests not listed there are ranked after the listed ones, and users can reorder all of them in the **Dashboard** page of the options dialog.)
 - If an index test, add its score formatting logic to `BatchProjectView::UpdateStatAndTestPanes()`
 - Document it in the help:
   - Add a topic for it in `r file_path(c("docs", "readability-studio-manual", "[language]"))`,\

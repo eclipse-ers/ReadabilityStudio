@@ -540,6 +540,34 @@ Buttons to add, edit, and remove items are also available above the grid.
 
 \newpage
 
+## Dashboard {#sec-options-dashboard}
+
+The options on this page select which scores and graphs are featured on the [**Dashboard**](#sec-reviewing-dashboard).
+
+Clicking a **Select...** button will display a list of the available items.
+Move these items into your preferred order and uncheck any items that should never be featured.
+(At least one item must remain checked.)
+
+### Featured Scores {-}
+
+Select the tests to feature for each language.
+The first two of these tests included in the project are featured.
+If none are in the project, then no scores are featured.
+
+### Featured Readability Graph {-}
+
+Select the readability graphs to feature for each language.
+The first of these graphs included in the project is shown.
+If none are in the project, then no graph is shown.
+
+### Featured Statistical Graph {-}
+
+Select the statistical graph to feature (e.g., syllable counts, word counts, sentence lengths, etc.).
+The first of these graphs included in the project is shown.
+If none are, then no graph is shown.
+
+\newpage
+
 ## Readability Scores {#sec-readability-test-options}
 
 ### Test Options {-}

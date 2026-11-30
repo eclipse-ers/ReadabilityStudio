@@ -4829,7 +4829,7 @@ void ToolsOptionsDlg::CreateDashboardSection()
                                       wxLEFT | wxTOP, wxSizerFlags::GetDefaultBorder()));
 
     // adds a box of rankings with a row for each language, where each row has
-    // the language, a button to edit its ranking, and its current ranking
+    // the language and a button to edit its ranking
     const auto addRankingBox =
         [this, panel, optionsSizer](const wxString& title, const wxString& note,
                                     const std::function<void(readability::test_language)>& onSelect)
@@ -4841,79 +4841,47 @@ void ToolsOptionsDlg::CreateDashboardSection()
         };
 
         auto* rankingBox = new wxStaticBoxSizer(wxVERTICAL, panel, title);
-        auto* rankingGrid = new wxFlexGridSizer(3, wxSize{ FromDIP(12), FromDIP(4) });
-        std::array<wxStaticText*, 3> rankingLabels{};
-        for (size_t i = 0; i < languages.size(); ++i)
+        auto* rankingGrid = new wxFlexGridSizer(2, wxSize{ FromDIP(12), FromDIP(4) });
+        for (const auto& [language, languageName] : languages)
             {
             auto* languageLabel =
-                new wxStaticText(rankingBox->GetStaticBox(), wxID_STATIC, languages[i].second);
+                new wxStaticText(rankingBox->GetStaticBox(), wxID_STATIC, languageName);
             languageLabel->SetFont(languageLabel->GetFont().Bold());
             rankingGrid->Add(languageLabel, wxSizerFlags{}.CenterVertical());
 
             auto* selectButton =
                 new wxButton(rankingBox->GetStaticBox(), wxID_ANY, _(L"Select..."));
-            selectButton->Bind(wxEVT_BUTTON,
-                               [onSelect, language = languages[i].first](
-                                   [[maybe_unused]] wxCommandEvent&) { onSelect(language); });
+            selectButton->Bind(wxEVT_BUTTON, [onSelect, language]([[maybe_unused]] wxCommandEvent&)
+                               { onSelect(language); });
             rankingGrid->Add(selectButton, wxSizerFlags{}.CenterVertical());
-
-            // long rankings are truncated
-            rankingLabels[i] = new wxStaticText(rankingBox->GetStaticBox(), wxID_ANY, wxString{},
-                                                wxDefaultPosition, wxDefaultSize,
-                                                wxST_ELLIPSIZE_END | wxST_NO_AUTORESIZE);
-            rankingLabels[i]->SetMinSize(wxSize{ FromDIP(350), -1 });
-            rankingLabels[i]->SetForegroundColour(Wisteria::Settings::GetHighlightedLabelColor());
-            rankingGrid->Add(rankingLabels[i], wxSizerFlags{}.CenterVertical());
             }
         rankingBox->Add(rankingGrid, wxSizerFlags{}.Expand().Border());
         rankingBox->Add(new wxStaticText(rankingBox->GetStaticBox(), wxID_STATIC, note),
                         wxSizerFlags{}.Border(wxLEFT | wxRIGHT | wxBOTTOM));
         optionsSizer->Add(rankingBox, wxSizerFlags{}.Expand().Border(wxRIGHT | wxBOTTOM));
-        return rankingLabels;
     };
 
-    const auto testLabels = addRankingBox(
-        _(L"Featured Scores"),
-        _(L"The first two of these tests included in the project are featured. "
-          "If none are, then no scores are featured."),
-        [this](const readability::test_language language) { OnSelectDashboardTests(language); });
-    m_dashboardEnglishTestsLabel = testLabels[0];
-    m_dashboardSpanishTestsLabel = testLabels[1];
-    m_dashboardGermanTestsLabel = testLabels[2];
+    addRankingBox(_(L"Featured Scores"),
+                  _(L"The first two of these tests included in the project are featured."),
+                  [this](const readability::test_language language)
+                  { OnSelectDashboardTests(language); });
 
-    const auto graphLabels =
-        addRankingBox(_(L"Featured Readability Graph"),
-                      _(L"The first of these graphs included in the project is shown. "
-                        "If none are, then no graph is shown."),
-                      [this](const readability::test_language language)
-                      { OnSelectDashboardReadabilityGraphs(language); });
-    m_dashboardEnglishReadabilityGraphsLabel = graphLabels[0];
-    m_dashboardSpanishReadabilityGraphsLabel = graphLabels[1];
-    m_dashboardGermanReadabilityGraphsLabel = graphLabels[2];
+    addRankingBox(_(L"Featured Readability Graph"),
+                  _(L"The first of these graphs included in the project is shown."),
+                  [this](const readability::test_language language)
+                  { OnSelectDashboardReadabilityGraphs(language); });
 
     // statistical graphs aren't language specific, so these have a single ranking
     auto* statGraphBox = new wxStaticBoxSizer(wxVERTICAL, panel, _(L"Featured Statistical Graph"));
-    auto* statGraphRow = new wxBoxSizer(wxHORIZONTAL);
     auto* statGraphButton = new wxButton(statGraphBox->GetStaticBox(), wxID_ANY, _(L"Select..."));
     statGraphButton->Bind(wxEVT_BUTTON, [this]([[maybe_unused]] wxCommandEvent&)
                           { OnSelectDashboardStatisticalGraphs(); });
-    statGraphRow->Add(statGraphButton, wxSizerFlags{}.CenterVertical());
-    m_dashboardStatisticalGraphsLabel =
-        new wxStaticText(statGraphBox->GetStaticBox(), wxID_ANY, wxString{}, wxDefaultPosition,
-                         wxDefaultSize, wxST_ELLIPSIZE_END | wxST_NO_AUTORESIZE);
-    m_dashboardStatisticalGraphsLabel->SetMinSize(wxSize{ FromDIP(350), -1 });
-    m_dashboardStatisticalGraphsLabel->SetForegroundColour(
-        Wisteria::Settings::GetHighlightedLabelColor());
-    statGraphRow->Add(m_dashboardStatisticalGraphsLabel,
-                      wxSizerFlags{ 1 }.CenterVertical().Border(wxLEFT, FromDIP(12)));
-    statGraphBox->Add(statGraphRow, wxSizerFlags{}.Expand().Border());
+    statGraphBox->Add(statGraphButton, wxSizerFlags{}.Border());
     statGraphBox->Add(new wxStaticText(statGraphBox->GetStaticBox(), wxID_STATIC,
                                        _(L"The first of these graphs included in the project is "
-                                         "shown. If none are, then no graph is shown.")),
+                                         "shown.")),
                       wxSizerFlags{}.Border(wxLEFT | wxRIGHT | wxBOTTOM));
     optionsSizer->Add(statGraphBox, wxSizerFlags{}.Expand().Border(wxRIGHT | wxBOTTOM));
-
-    UpdateDashboardLabels();
     }
 
 //-------------------------------------------------------------
@@ -4966,7 +4934,7 @@ ToolsOptionsDlg::GetDashboardDefaultTestRanking(const readability::test_language
     }
 
 //-------------------------------------------------------------
-bool ToolsOptionsDlg::EditDashboardRanking(
+void ToolsOptionsDlg::EditDashboardRanking(
     const wxString& title, const std::vector<std::pair<std::wstring, wxString>>& choices,
     const std::vector<std::wstring>& defaultRanking, std::vector<std::wstring>& ranking)
     {
@@ -5009,7 +4977,7 @@ bool ToolsOptionsDlg::EditDashboardRanking(
         {
         if (dlg.ShowModal() != wxID_OK)
             {
-            return false;
+            return;
             }
         const auto& newOrder = dlg.GetOrder();
         for (size_t i = 0; i < newOrder.size(); ++i)
@@ -5035,103 +5003,32 @@ bool ToolsOptionsDlg::EditDashboardRanking(
                          });
     ranking =
         (newRanking == availableDefaults) ? std::vector<std::wstring>{} : std::move(newRanking);
-    return true;
-    }
-
-//-------------------------------------------------------------
-wxString ToolsOptionsDlg::FormatDashboardRanking(
-    const std::vector<std::pair<std::wstring, wxString>>& choices,
-    const std::vector<std::wstring>& ranking, const std::vector<std::wstring>& defaultRanking)
-    {
-    wxString label;
-    for (const auto& rankedId : ranking.empty() ? defaultRanking : ranking)
-        {
-        const auto choicePos = std::ranges::find_if(choices, [&rankedId](const auto& choice)
-                                                    { return choice.first == rankedId; });
-        // skip items that are no longer available (e.g., a removed custom test)
-        if (choicePos == choices.cend())
-            {
-            continue;
-            }
-        if (!label.empty())
-            {
-            label += L", ";
-            }
-        label += choicePos->second;
-        }
-    return label;
-    }
-
-//-------------------------------------------------------------
-void ToolsOptionsDlg::UpdateDashboardLabels()
-    {
-    if (m_dashboardEnglishTestsLabel == nullptr)
-        {
-        return;
-        }
-
-    const auto setRankingLabel = [](wxStaticText* rankingLabel, const wxString& ranking)
-    { rankingLabel->SetLabel(ranking); };
-    const auto updateLabels = [this, &setRankingLabel](const readability::test_language language,
-                                                       wxStaticText* testsLabel,
-                                                       wxStaticText* graphsLabel)
-    {
-        setRankingLabel(testsLabel,
-                        FormatDashboardRanking(GetDashboardTestChoices(language),
-                                               m_dashboardRankings.get_value().GetTests(language),
-                                               GetDashboardDefaultTestRanking(language)));
-        setRankingLabel(graphsLabel,
-                        FormatDashboardRanking(
-                            BaseProjectView::GetDashboardReadabilityGraphChoices(language),
-                            m_dashboardRankings.get_value().GetReadabilityGraphs(language),
-                            BaseProjectView::GetDefaultDashboardReadabilityGraphRanking(language)));
-    };
-    updateLabels(readability::test_language::english_test, m_dashboardEnglishTestsLabel,
-                 m_dashboardEnglishReadabilityGraphsLabel);
-    updateLabels(readability::test_language::spanish_test, m_dashboardSpanishTestsLabel,
-                 m_dashboardSpanishReadabilityGraphsLabel);
-    updateLabels(readability::test_language::german_test, m_dashboardGermanTestsLabel,
-                 m_dashboardGermanReadabilityGraphsLabel);
-    setRankingLabel(
-        m_dashboardStatisticalGraphsLabel,
-        FormatDashboardRanking(BaseProjectView::GetDashboardStatisticalGraphChoices(),
-                               m_dashboardRankings.get_value().m_statisticalGraphs,
-                               BaseProjectView::GetDefaultDashboardStatisticalGraphRanking()));
     }
 
 //-------------------------------------------------------------
 void ToolsOptionsDlg::OnSelectDashboardTests(const readability::test_language language)
     {
-    if (EditDashboardRanking(_(L"Featured Scores"), GetDashboardTestChoices(language),
-                             GetDashboardDefaultTestRanking(language),
-                             m_dashboardRankings.get_value().GetTests(language)))
-        {
-        UpdateDashboardLabels();
-        }
+    EditDashboardRanking(_(L"Featured Scores"), GetDashboardTestChoices(language),
+                         GetDashboardDefaultTestRanking(language),
+                         m_dashboardRankings.get_value().GetTests(language));
     }
 
 //-------------------------------------------------------------
 void ToolsOptionsDlg::OnSelectDashboardReadabilityGraphs(const readability::test_language language)
     {
-    if (EditDashboardRanking(_(L"Featured Readability Graph"),
-                             BaseProjectView::GetDashboardReadabilityGraphChoices(language),
-                             BaseProjectView::GetDefaultDashboardReadabilityGraphRanking(language),
-                             m_dashboardRankings.get_value().GetReadabilityGraphs(language)))
-        {
-        UpdateDashboardLabels();
-        }
+    EditDashboardRanking(_(L"Featured Readability Graph"),
+                         BaseProjectView::GetDashboardReadabilityGraphChoices(language),
+                         BaseProjectView::GetDefaultDashboardReadabilityGraphRanking(language),
+                         m_dashboardRankings.get_value().GetReadabilityGraphs(language));
     }
 
 //-------------------------------------------------------------
 void ToolsOptionsDlg::OnSelectDashboardStatisticalGraphs()
     {
-    if (EditDashboardRanking(_(L"Featured Statistical Graph"),
-                             BaseProjectView::GetDashboardStatisticalGraphChoices(),
-                             BaseProjectView::GetDefaultDashboardStatisticalGraphRanking(),
-                             m_dashboardRankings.get_value().m_statisticalGraphs))
-        {
-        UpdateDashboardLabels();
-        }
+    EditDashboardRanking(_(L"Featured Statistical Graph"),
+                         BaseProjectView::GetDashboardStatisticalGraphChoices(),
+                         BaseProjectView::GetDefaultDashboardStatisticalGraphRanking(),
+                         m_dashboardRankings.get_value().m_statisticalGraphs);
     }
 
 //-------------------------------------------------------------
