@@ -67,10 +67,10 @@ TEST_CASE("Dashboard bad score", "[dashboard]")
         CHECK(DashboardData::IsScoreBad(result));
         }
 
-    SECTION("Cloze threshold")
+    SECTION("Cloze only is neutral without a goal")
         {
         CHECK_FALSE(DashboardData::IsScoreBad(MakeCloze(L"a", 50)));
-        CHECK(DashboardData::IsScoreBad(MakeCloze(L"a", DashboardData::BAD_CLOZE_SCORE - 1)));
+        CHECK_FALSE(DashboardData::IsScoreBad(MakeCloze(L"a", 10)));
         }
 
     SECTION("Index only is neutral without a goal")
@@ -104,51 +104,73 @@ TEST_CASE("Dashboard bad score", "[dashboard]")
         }
     }
 
-TEST_CASE("Dashboard primary test", "[dashboard]")
+TEST_CASE("Dashboard featured tests", "[dashboard]")
     {
     const std::vector<DashboardTestResult> results{ MakeIndex(L"flesch-test", 60),
                                                     MakeGrade(L"fog", 11),
                                                     MakeGrade(L"smog", 12) };
 
-    SECTION("First ranked ID found")
+    SECTION("Top two ranked IDs found, in ranked order")
         {
-        const auto pos = DashboardData::SelectPrimaryTest({ L"smog", L"fog" }, results);
-        REQUIRE(pos.has_value());
-        CHECK(results[pos.value()].m_id == L"smog");
+        const auto featured =
+            DashboardData::SelectFeaturedTests({ L"smog", L"fog", L"flesch-test" }, results);
+        REQUIRE(featured.size() == 2);
+        CHECK(results[featured[0]].m_id == L"smog");
+        CHECK(results[featured[1]].m_id == L"fog");
         }
 
     SECTION("Skips ranked IDs not in results")
         {
-        const auto pos = DashboardData::SelectPrimaryTest({ L"ari", L"fog" }, results);
-        REQUIRE(pos.has_value());
-        CHECK(results[pos.value()].m_id == L"fog");
+        const auto featured =
+            DashboardData::SelectFeaturedTests({ L"ari", L"fog", L"lix", L"smog" }, results);
+        REQUIRE(featured.size() == 2);
+        CHECK(results[featured[0]].m_id == L"fog");
+        CHECK(results[featured[1]].m_id == L"smog");
+        }
+
+    SECTION("Only one ranked ID found")
+        {
+        const auto featured = DashboardData::SelectFeaturedTests({ L"ari", L"fog" }, results);
+        REQUIRE(featured.size() == 1);
+        CHECK(results[featured[0]].m_id == L"fog");
+        }
+
+    SECTION("Duplicate ranked IDs are only featured once")
+        {
+        const auto featured =
+            DashboardData::SelectFeaturedTests({ L"fog", L"FOG", L"smog" }, results);
+        REQUIRE(featured.size() == 2);
+        CHECK(results[featured[0]].m_id == L"fog");
+        CHECK(results[featured[1]].m_id == L"smog");
         }
 
     SECTION("Ranking is case insensitive")
         {
-        const auto pos = DashboardData::SelectPrimaryTest({ L"SMOG" }, results);
-        REQUIRE(pos.has_value());
-        CHECK(results[pos.value()].m_id == L"smog");
+        const auto featured = DashboardData::SelectFeaturedTests({ L"SMOG" }, results);
+        REQUIRE(featured.size() == 1);
+        CHECK(results[featured[0]].m_id == L"smog");
         }
 
     SECTION("No ranked match selects nothing")
         {
-        CHECK_FALSE(DashboardData::SelectPrimaryTest({ L"ari" }, results).has_value());
-        CHECK_FALSE(DashboardData::SelectPrimaryTest({}, results).has_value());
+        CHECK(DashboardData::SelectFeaturedTests({ L"ari" }, results).empty());
+        CHECK(DashboardData::SelectFeaturedTests({}, results).empty());
         }
 
     SECTION("Index-only results can be ranked")
         {
         const std::vector<DashboardTestResult> indexOnly{ MakeIndex(L"flesch-test", 60),
                                                           MakeCloze(L"bormuth", 40) };
-        const auto pos = DashboardData::SelectPrimaryTest({ L"ari", L"bormuth" }, indexOnly);
-        REQUIRE(pos.has_value());
-        CHECK(indexOnly[pos.value()].m_id == L"bormuth");
+        const auto featured =
+            DashboardData::SelectFeaturedTests({ L"ari", L"bormuth", L"flesch-test" }, indexOnly);
+        REQUIRE(featured.size() == 2);
+        CHECK(indexOnly[featured[0]].m_id == L"bormuth");
+        CHECK(indexOnly[featured[1]].m_id == L"flesch-test");
         }
 
     SECTION("Empty results")
         {
-        CHECK_FALSE(DashboardData::SelectPrimaryTest({ L"fog" }, {}).has_value());
+        CHECK(DashboardData::SelectFeaturedTests({ L"fog" }, {}).empty());
         }
     }
 
@@ -245,6 +267,15 @@ TEST_CASE("Dashboard rankings", "[dashboard]")
         CHECK(other == rankings);
         other.m_germanTests = { L"amstad" };
         CHECK_FALSE(other == rankings);
+        }
+
+    SECTION("Statistical graphs affect equality")
+        {
+        auto other = rankings;
+        other.m_statisticalGraphs = { L"sentence-box-plot", L"syllable-pie-chart" };
+        CHECK_FALSE(other == rankings);
+        rankings.m_statisticalGraphs = other.m_statisticalGraphs;
+        CHECK(other == rankings);
         }
     }
 

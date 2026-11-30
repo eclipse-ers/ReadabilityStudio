@@ -66,6 +66,9 @@ struct DashboardRankings
     /// @brief The ranked readability graph IDs for German projects.
     ///     Empty to use the default order.
     std::vector<std::wstring> m_germanReadabilityGraphs;
+    /// @brief The ranked statistical graph IDs (for all languages).
+    ///     Empty to use the default order.
+    std::vector<std::wstring> m_statisticalGraphs;
 
     /// @returns The ranked test IDs for a project's language.
     /// @param language The project's language.
@@ -132,16 +135,13 @@ class DashboardData
     /// @brief Grade levels at or above this we will consider to be difficult
     ///     (eighth grade is usually the target for most writers).
     constexpr static double BAD_GRADE_LEVEL{ 9.0 };
-    /// @brief Predicted cloze scores below this we will consider to be difficult
-    ///     (refer to Bormuth).
-    constexpr static double BAD_CLOZE_SCORE{ 35.0 };
 
     /// @returns @c true if a test's score should be flagged as difficult.
     /// @param result The test result to review.
     /// @details If the test has a goal, then failing the goal is what makes
-    ///     a score bad. Otherwise, a grade level (if available) or predicted cloze
-    ///     score is compared against default thresholds. Index-only scores are never
-    ///     flagged without a goal, as their scales vary between tests.
+    ///     a score bad. Otherwise, a grade level (if available) is compared against
+    ///     a default threshold. Scores without a grade level are never flagged
+    ///     without a goal.
     [[nodiscard]]
     static bool IsScoreBad(const DashboardTestResult& result) noexcept
         {
@@ -150,40 +150,48 @@ class DashboardData
             return !result.m_goalPassed.value();
             }
 
-        if (HasGradeLevel(result.m_testType))
-            {
-            return !std::isnan(result.m_gradeLevel) && result.m_gradeLevel >= BAD_GRADE_LEVEL;
-            }
-        if (result.m_testType == readability::readability_test_type::predicted_cloze_score)
-            {
-            return !std::isnan(result.m_clozeScore) && result.m_clozeScore < BAD_CLOZE_SCORE;
-            }
-        return false;
+        return HasGradeLevel(result.m_testType) && !std::isnan(result.m_gradeLevel) &&
+               result.m_gradeLevel >= BAD_GRADE_LEVEL;
         }
 
-    /// @brief Selects which test to feature as the dashboard's top score.
+    /// @brief The number of tests to feature as the dashboard's top scores.
+    constexpr static size_t MAX_FEATURED_TESTS{ 2 };
+
+    /// @brief Selects which tests to feature as the dashboard's top scores.
     /// @param rankedIds The user's ranked list of preferred test IDs.
     /// @param results The project's test results.
-    /// @returns The index into @c results of the first ranked test found,
-    ///     or empty if none of the ranked tests are in the results.
+    /// @returns The indices into @c results of the first ranked tests found
+    ///     (up to @c MAX_FEATURED_TESTS), in ranked order. This will be empty
+    ///     if none of the ranked tests are in the results.
     [[nodiscard]]
-    static std::optional<size_t> SelectPrimaryTest(const std::vector<std::wstring>& rankedIds,
+    static std::vector<size_t> SelectFeaturedTests(const std::vector<std::wstring>& rankedIds,
                                                    const std::vector<DashboardTestResult>& results)
         {
+        std::vector<size_t> featured;
         for (const auto& rankedId : rankedIds)
             {
             const auto foundPos = std::ranges::find_if(
                 results, [&rankedId](const auto& result)
                 { return string_util::stricmp(result.m_id.c_str(), rankedId.c_str()) == 0; });
-            if (foundPos != results.cend())
+            if (foundPos == results.cend())
                 {
-                return static_cast<size_t>(std::distance(results.cbegin(), foundPos));
+                continue;
+                }
+            const auto foundIndex = static_cast<size_t>(std::distance(results.cbegin(), foundPos));
+            // the ranking may list a test more than once
+            if (std::ranges::find(featured, foundIndex) == featured.cend())
+                {
+                featured.push_back(foundIndex);
+                if (featured.size() >= MAX_FEATURED_TESTS)
+                    {
+                    break;
+                    }
                 }
             }
-        return std::nullopt;
+        return featured;
         }
 
-    /// @brief Selects which readability graph to show on the dashboard.
+    /// @brief Selects which graph (e.g., readability or statistical) to show on the dashboard.
     /// @param rankedGraphIds The user's ranked list of preferred graph IDs.
     /// @param availableGraphIds The graphs available in the project.
     /// @returns The first ranked graph that is available, or empty if none

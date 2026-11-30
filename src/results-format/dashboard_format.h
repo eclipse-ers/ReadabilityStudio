@@ -15,7 +15,6 @@
 #define DASHBOARD_FORMAT_H
 
 #include "../projects/dashboard_data.h"
-#include <optional>
 #include <string_view>
 #include <vector>
 #include <wx/gdicmn.h>
@@ -41,6 +40,22 @@ struct DashboardGoal
     bool m_passed{ true };
     };
 
+/// @brief A graph featured on the dashboard.
+struct DashboardGraph
+    {
+    /// @brief The graph's display name.
+    wxString m_label;
+    /// @brief The graph's SVG content, without the outer @c \<svg\> element
+    ///     (empty if no graph).
+    /// @details Inlined (rather than embedded as an image) so that the dashboard's
+    ///     stylesheet can adapt its colors to dark mode.
+    wxString m_svg;
+    /// @brief The size (in DIPs) that the graph was rendered at.
+    wxSize m_size;
+    /// @brief The navigation anchor (see @c NavLink) to the graph's page.
+    wxString m_anchor;
+    };
+
 /// @brief Everything shown on the dashboard, gathered from a project.
 struct DashboardContent
     {
@@ -49,8 +64,8 @@ struct DashboardContent
 
     /// @brief Every test's results.
     std::vector<DashboardTestResult> m_testResults;
-    /// @brief The index into @c m_testResults of the featured test.
-    std::optional<size_t> m_primaryTest;
+    /// @brief The indices into @c m_testResults of the featured tests, in ranked order.
+    std::vector<size_t> m_featuredTests;
 
     /// @brief Goal statuses for tests and statistics.
     std::vector<DashboardGoal> m_goals;
@@ -61,6 +76,8 @@ struct DashboardContent
     double m_sentenceCount{ 0 };
     /// @brief The average number of words per sentence.
     double m_averageSentenceLength{ 0 };
+    /// @brief The average number of syllables per word.
+    double m_averageSyllablesPerWord{ 0 };
     /// @brief The percentage of words that have three or more syllables.
     double m_complexWordPercentage{ 0 };
     /// @brief The number of overly long sentences.
@@ -81,22 +98,10 @@ struct DashboardContent
     /// @brief Sentences longer than this are considered difficult.
     double m_difficultSentenceLength{ 0 };
 
-    /// @brief The featured readability graph's name (empty if no graph).
-    wxString m_graphLabel;
-    /// @brief The featured graph's SVG content, without the outer @c \<svg\> element
-    ///     (empty if no graph).
-    /// @details Inlined (rather than embedded as an image) so that the dashboard's
-    ///     stylesheet can adapt its colors to dark mode.
-    wxString m_graphSvg;
-    /// @brief The size (in DIPs) that the featured graph was rendered at.
-    wxSize m_graphSize;
-    /// @brief The navigation anchor to the featured graph's page.
-    wxString m_graphAnchor;
-    /// @brief The syllable pie chart's SVG content, without the outer @c \<svg\> element
-    ///     (empty if not available).
-    wxString m_syllablePieSvg;
-    /// @brief The size (in DIPs) that the syllable pie chart was rendered at.
-    wxSize m_syllablePieSize;
+    /// @brief The featured readability graph.
+    DashboardGraph m_readabilityGraph;
+    /// @brief The featured statistical graph (e.g., syllable counts).
+    DashboardGraph m_statisticalGraph;
     };
 
 /// @brief Formats a project's results into the dashboard's HTML.
@@ -116,11 +121,6 @@ class DashboardFormat
         {
         return { anchor.data(), anchor.length() };
         }
-
-    /// @brief The width (in DIPs) to render graphs at for the dashboard.
-    constexpr static int GRAPH_RENDER_WIDTH{ 600 };
-    /// @brief The height (in DIPs) to render graphs at for the dashboard.
-    constexpr static int GRAPH_RENDER_HEIGHT{ 450 };
 
     /// @brief The maximum number of bars in the sentence-length strip.
     /// @details Longer documents are binned, with each bar showing its bin's
@@ -143,9 +143,18 @@ class DashboardFormat
     [[nodiscard]]
     static wxString FormatBanner(const DashboardContent& content);
     [[nodiscard]]
-    static wxString FormatTopScore(const DashboardContent& content);
+    static wxString FormatTopScores(const DashboardContent& content);
+    [[nodiscard]]
+    static wxString FormatTopScore(const DashboardTestResult& result);
+    /// @returns Whether a test result is one of the featured tests.
+    [[nodiscard]]
+    static bool IsFeaturedTest(const DashboardContent& content,
+                               const DashboardTestResult& result) noexcept;
     [[nodiscard]]
     static wxString FormatStatistics(const DashboardContent& content);
+    [[nodiscard]]
+    static wxString FormatBigStatistic(const wxString& title, const wxString& value,
+                                       const wxString& label);
     [[nodiscard]]
     static wxString FormatGoals(const DashboardContent& content);
     [[nodiscard]]
@@ -157,8 +166,7 @@ class DashboardFormat
     [[nodiscard]]
     static wxString FormatSentenceStrip(const DashboardContent& content);
     [[nodiscard]]
-    static wxString FormatGraph(const wxString& title, const wxString& svgContent,
-                                const wxSize& size, const wxString& anchor);
+    static wxString FormatGraph(const DashboardGraph& graph);
 
     /// @returns The score to feature for a test result (grade level, then cloze, then index).
     [[nodiscard]]

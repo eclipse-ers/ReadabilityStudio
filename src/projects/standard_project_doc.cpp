@@ -4338,6 +4338,14 @@ std::vector<std::wstring> ProjectDoc::GetDashboardReadabilityGraphRanking() cons
     }
 
 //-------------------------------------------------------
+std::vector<std::wstring> ProjectDoc::GetDashboardStatisticalGraphRanking() const
+    {
+    const auto& ranking = GetDashboardRankings().m_statisticalGraphs;
+    return ranking.empty() ? BaseProjectView::GetDefaultDashboardStatisticalGraphRanking() :
+                             ranking;
+    }
+
+//-------------------------------------------------------
 void ProjectDoc::DisplayDashboard()
     {
     auto* view = dynamic_cast<ProjectView*>(GetFirstView());
@@ -4352,8 +4360,8 @@ void ProjectDoc::DisplayDashboard()
 
     // scores
     content.m_testResults = m_dashboardTestResults;
-    content.m_primaryTest =
-        DashboardData::SelectPrimaryTest(GetDashboardTestRanking(), content.m_testResults);
+    content.m_featuredTests =
+        DashboardData::SelectFeaturedTests(GetDashboardTestRanking(), content.m_testResults);
 
     // goals
     for (const auto& goal : GetTestGoals())
@@ -4384,6 +4392,7 @@ void ProjectDoc::DisplayDashboard()
     content.m_wordCount = GetTotalWords();
     content.m_sentenceCount = GetTotalSentences();
     content.m_averageSentenceLength = safe_divide<double>(GetTotalWords(), GetTotalSentences());
+    content.m_averageSyllablesPerWord = safe_divide<double>(GetTotalSyllables(), GetTotalWords());
     content.m_complexWordPercentage =
         DashboardData::Percentage(GetTotal3PlusSyllabicWords(), GetTotalWords());
     content.m_difficultSentenceCount = GetTotalOverlyLongSentences();
@@ -4437,16 +4446,22 @@ void ProjectDoc::DisplayDashboard()
     content.m_difficultSentenceLength = GetDifficultSentenceLength();
 
     // graphs, inlined as SVG so that the dashboard's stylesheet can adapt them to dark mode
-    const wxSize graphRenderSize{ DashboardFormat::GRAPH_RENDER_WIDTH,
-                                  DashboardFormat::GRAPH_RENDER_HEIGHT };
-    const auto renderGraph = [&graphRenderSize](Wisteria::Canvas* canvas, const wxString& scope)
+    const auto renderGraph =
+        [](Wisteria::Canvas* canvas, const wxSize& renderSize, const wxString& scope)
     {
+        // Lay the canvas out at exactly the render size (used by the SVG's viewBox).
+        // It is laid out, otherwise, at its on-screen size (or minimum size, if larger)
+        // and whatever is outside the viewBox is clipped.
+        const bool wasFittingToPage{ canvas->IsFittingToPageWhenPrinting() };
+        canvas->FitToPageWhenPrinting(true);
         // each graph's element IDs are scoped, since they are numbered from zero
         // for every render and would otherwise collide on the page
-        return Wisteria::HtmlDashboardPrintout::ScopeSvgIds(
+        wxString svg{ Wisteria::HtmlDashboardPrintout::ScopeSvgIds(
             Wisteria::HtmlDashboardPrintout::AddSvgFontFallbacks(
-                Wisteria::SVGReportPrintout::RenderCanvasToSvg(canvas, graphRenderSize)),
-            scope);
+                Wisteria::SVGReportPrintout::RenderCanvasToSvg(canvas, renderSize)),
+            scope) };
+        canvas->FitToPageWhenPrinting(wasFittingToPage);
+        return svg;
     };
 
     // the readability graphs available in the project, keyed by their navigation anchors
@@ -4463,43 +4478,86 @@ void ProjectDoc::DisplayDashboard()
           { NavLink::LixGauge, BaseProjectView::LIX_GAUGE_PAGE_ID },
           { NavLink::DanielsonBryan2, BaseProjectView::DB2_PAGE_ID } }
     };
-    std::vector<std::wstring> availableGraphs;
-    for (const auto& [anchor, pageId] : readabilityGraphs)
-        {
-        if (dynamic_cast<Wisteria::Canvas*>(
-                view->GetReadabilityResultsView().FindWindowById(pageId)) != nullptr)
+    // the statistical graphs available in the project, keyed by their navigation anchors
+    const std::array<std::pair<std::wstring_view, int>, 7> statisticalGraphs{
+        { { NavLink::SyllablePieChart, BaseProjectView::SYLLABLE_PIECHART_PAGE_ID },
+          { NavLink::SyllableHistogram, BaseProjectView::SYLLABLE_HISTOGRAM_PAGE_ID },
+          { NavLink::WordCounts, BaseProjectView::WORD_BREAKDOWN_PAGE_ID },
+          { NavLink::SentenceBoxPlot, BaseProjectView::SENTENCE_BOX_PLOT_PAGE_ID },
+          { NavLink::SentenceHistogram, BaseProjectView::SENTENCE_HISTOGRAM_PAGE_ID },
+          { NavLink::SentenceHeatmap, BaseProjectView::SENTENCE_HEATMAP_PAGE_ID },
+          { NavLink::WordCloud, BaseProjectView::WORD_CLOUD_PAGE_ID } }
+    };
+
+    // renders the first ranked graph that is in the project
+    const auto featureGraph =
+        [&renderGraph](
+            const std::vector<std::wstring>& ranking, const auto& graphs, const auto& findCanvas,
+            const std::vector<std::pair<std::wstring, wxString>>& choices, const wxString& scope)
+    {
+        DashboardGraph featuredGraph;
+        std::vector<std::wstring> availableGraphs;
+        for (const auto& [anchor, pageId] : graphs)
             {
-            availableGraphs.emplace_back(anchor);
+            if (findCanvas(pageId) != nullptr)
+                {
+                availableGraphs.emplace_back(anchor);
+                }
             }
-        }
-    const auto favoriteGraph =
-        DashboardData::SelectFavoriteGraph(GetDashboardReadabilityGraphRanking(), availableGraphs);
-    if (favoriteGraph.has_value())
-        {
+        const auto selectedGraph = DashboardData::SelectFavoriteGraph(ranking, availableGraphs);
+        if (!selectedGraph.has_value())
+            {
+            return featuredGraph;
+            }
         const auto graphPos =
-            std::ranges::find_if(readabilityGraphs, [&favoriteGraph](const auto& graph)
-                                 { return graph.first == favoriteGraph.value(); });
-        auto* graphCanvas =
-            (graphPos != readabilityGraphs.cend()) ?
-                dynamic_cast<Wisteria::Canvas*>(
-                    view->GetReadabilityResultsView().FindWindowById(graphPos->second)) :
-                nullptr;
+            std::ranges::find_if(graphs, [&selectedGraph](const auto& graph)
+                                 { return graph.first == selectedGraph.value(); });
+        auto* graphCanvas = (graphPos != graphs.cend()) ? findCanvas(graphPos->second) : nullptr;
         if (graphCanvas != nullptr)
             {
-            content.m_graphLabel = graphCanvas->GetName();
-            content.m_graphAnchor = DashboardFormat::ToAnchor(graphPos->first);
-            content.m_graphSvg = renderGraph(graphCanvas, _DT(L"dash-graph"));
-            content.m_graphSize = graphRenderSize;
+            const auto choicePos =
+                std::ranges::find_if(choices, [&selectedGraph](const auto& choice)
+                                     { return choice.first == selectedGraph.value(); });
+            featuredGraph.m_label =
+                (choicePos != choices.cend()) ? choicePos->second : graphCanvas->GetName();
+            featuredGraph.m_anchor = DashboardFormat::ToAnchor(graphPos->first);
+            // render at the canvas's natural size, keeping the graph's aspect ratio
+            featuredGraph.m_size = wxSize{ (graphCanvas->GetCanvasMinWidthDIPs() > 0) ?
+                                               graphCanvas->GetCanvasMinWidthDIPs() :
+                                               Wisteria::Canvas::GetDefaultCanvasWidthDIPs(),
+                                           (graphCanvas->GetCanvasMinHeightDIPs() > 0) ?
+                                               graphCanvas->GetCanvasMinHeightDIPs() :
+                                               Wisteria::Canvas::GetDefaultCanvasHeightDIPs() };
+            featuredGraph.m_svg = renderGraph(graphCanvas, featuredGraph.m_size, scope);
             }
-        }
+        return featuredGraph;
+    };
 
-    auto* pieCanvas = dynamic_cast<Wisteria::Canvas*>(
-        view->GetWordsBreakdownView().FindWindowById(BaseProjectView::SYLLABLE_PIECHART_PAGE_ID));
-    if (pieCanvas != nullptr)
+    content.m_readabilityGraph = featureGraph(
+        GetDashboardReadabilityGraphRanking(), readabilityGraphs,
+        [view](const int pageId)
         {
-        content.m_syllablePieSvg = renderGraph(pieCanvas, _DT(L"dash-pie"));
-        content.m_syllablePieSize = graphRenderSize;
-        }
+            return dynamic_cast<Wisteria::Canvas*>(
+                view->GetReadabilityResultsView().FindWindowById(pageId));
+        },
+        BaseProjectView::GetDashboardReadabilityGraphChoices(GetProjectLanguage()),
+        L"readability-graph");
+
+    content.m_statisticalGraph = featureGraph(
+        GetDashboardStatisticalGraphRanking(), statisticalGraphs,
+        [view](const int pageId)
+        {
+            // statistical graphs are in either the words or sentences breakdown sections
+            auto* canvas = dynamic_cast<Wisteria::Canvas*>(
+                view->GetWordsBreakdownView().FindWindowById(pageId));
+            if (canvas == nullptr)
+                {
+                canvas = dynamic_cast<Wisteria::Canvas*>(
+                    view->GetSentencesBreakdownView().FindWindowById(pageId));
+                }
+            return canvas;
+        },
+        BaseProjectView::GetDashboardStatisticalGraphChoices(), L"statistical-graph");
 
     auto* dashboardWindow = dynamic_cast<wxWebView*>(
         view->GetDashboardView().FindWindowById(BaseProjectView::DASHBOARD_PAGE_ID));

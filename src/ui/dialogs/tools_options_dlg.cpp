@@ -4873,9 +4873,9 @@ void ToolsOptionsDlg::CreateDashboardSection()
     };
 
     const auto testLabels = addRankingBox(
-        _(L"Featured Score"),
-        _(L"The first of these tests included in the project is featured. "
-          "If none are, then no score is featured."),
+        _(L"Featured Scores"),
+        _(L"The first two of these tests included in the project are featured. "
+          "If none are, then no scores are featured."),
         [this](const readability::test_language language) { OnSelectDashboardTests(language); });
     m_dashboardEnglishTestsLabel = testLabels[0];
     m_dashboardSpanishTestsLabel = testLabels[1];
@@ -4890,6 +4890,28 @@ void ToolsOptionsDlg::CreateDashboardSection()
     m_dashboardEnglishReadabilityGraphsLabel = graphLabels[0];
     m_dashboardSpanishReadabilityGraphsLabel = graphLabels[1];
     m_dashboardGermanReadabilityGraphsLabel = graphLabels[2];
+
+    // statistical graphs aren't language specific, so these have a single ranking
+    auto* statGraphBox = new wxStaticBoxSizer(wxVERTICAL, panel, _(L"Featured Statistical Graph"));
+    auto* statGraphRow = new wxBoxSizer(wxHORIZONTAL);
+    auto* statGraphButton = new wxButton(statGraphBox->GetStaticBox(), wxID_ANY, _(L"Select..."));
+    statGraphButton->Bind(wxEVT_BUTTON, [this]([[maybe_unused]] wxCommandEvent&)
+                          { OnSelectDashboardStatisticalGraphs(); });
+    statGraphRow->Add(statGraphButton, wxSizerFlags{}.CenterVertical());
+    m_dashboardStatisticalGraphsLabel =
+        new wxStaticText(statGraphBox->GetStaticBox(), wxID_ANY, wxString{}, wxDefaultPosition,
+                         wxDefaultSize, wxST_ELLIPSIZE_END | wxST_NO_AUTORESIZE);
+    m_dashboardStatisticalGraphsLabel->SetMinSize(wxSize{ FromDIP(350), -1 });
+    m_dashboardStatisticalGraphsLabel->SetForegroundColour(
+        Wisteria::Settings::GetHighlightedLabelColor());
+    statGraphRow->Add(m_dashboardStatisticalGraphsLabel,
+                      wxSizerFlags{ 1 }.CenterVertical().Border(wxLEFT, FromDIP(12)));
+    statGraphBox->Add(statGraphRow, wxSizerFlags{}.Expand().Border());
+    statGraphBox->Add(new wxStaticText(statGraphBox->GetStaticBox(), wxID_STATIC,
+                                       _(L"The first of these graphs included in the project is "
+                                         "shown. If none are, then no graph is shown.")),
+                      wxSizerFlags{}.Border(wxLEFT | wxRIGHT | wxBOTTOM));
+    optionsSizer->Add(statGraphBox, wxSizerFlags{}.Expand().Border(wxRIGHT | wxBOTTOM));
 
     UpdateDashboardLabels();
     }
@@ -5070,12 +5092,17 @@ void ToolsOptionsDlg::UpdateDashboardLabels()
                  m_dashboardSpanishReadabilityGraphsLabel);
     updateLabels(readability::test_language::german_test, m_dashboardGermanTestsLabel,
                  m_dashboardGermanReadabilityGraphsLabel);
+    setRankingLabel(
+        m_dashboardStatisticalGraphsLabel,
+        FormatDashboardRanking(BaseProjectView::GetDashboardStatisticalGraphChoices(),
+                               m_dashboardRankings.get_value().m_statisticalGraphs,
+                               BaseProjectView::GetDefaultDashboardStatisticalGraphRanking()));
     }
 
 //-------------------------------------------------------------
 void ToolsOptionsDlg::OnSelectDashboardTests(const readability::test_language language)
     {
-    if (EditDashboardRanking(_(L"Featured Score"), GetDashboardTestChoices(language),
+    if (EditDashboardRanking(_(L"Featured Scores"), GetDashboardTestChoices(language),
                              GetDashboardDefaultTestRanking(language),
                              m_dashboardRankings.get_value().GetTests(language)))
         {
@@ -5090,6 +5117,18 @@ void ToolsOptionsDlg::OnSelectDashboardReadabilityGraphs(const readability::test
                              BaseProjectView::GetDashboardReadabilityGraphChoices(language),
                              BaseProjectView::GetDefaultDashboardReadabilityGraphRanking(language),
                              m_dashboardRankings.get_value().GetReadabilityGraphs(language)))
+        {
+        UpdateDashboardLabels();
+        }
+    }
+
+//-------------------------------------------------------------
+void ToolsOptionsDlg::OnSelectDashboardStatisticalGraphs()
+    {
+    if (EditDashboardRanking(_(L"Featured Statistical Graph"),
+                             BaseProjectView::GetDashboardStatisticalGraphChoices(),
+                             BaseProjectView::GetDefaultDashboardStatisticalGraphRanking(),
+                             m_dashboardRankings.get_value().m_statisticalGraphs))
         {
         UpdateDashboardLabels();
         }

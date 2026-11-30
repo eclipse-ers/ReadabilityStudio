@@ -196,7 +196,12 @@ class ProjectDoc final : public BaseProjectDoc
     ///     ranked them, then the default order is used.
     [[nodiscard]]
     std::vector<std::wstring> GetDashboardReadabilityGraphRanking() const;
-    /// @returns The ranking of tests to feature as the dashboard's top score
+    /// @returns The ranking of statistical graphs to feature on the dashboard
+    ///     (as @c NavLink anchors). If the user hasn't ranked them,
+    ///     then the default order is used.
+    [[nodiscard]]
+    std::vector<std::wstring> GetDashboardStatisticalGraphRanking() const;
+    /// @returns The ranking of tests to feature as the dashboard's top scores
     ///     for the project's language. If the user hasn't ranked them, then every test
     ///     is ranked, with the language's preferred tests first.
     [[nodiscard]]

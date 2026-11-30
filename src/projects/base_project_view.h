@@ -654,11 +654,11 @@ class BaseProjectView : public wxView
                      ReadabilityMessages::LIX().ToStdWstring() };
         default:
             return { ReadabilityMessages::FLESCH_KINCAID().ToStdWstring(),
+                     ReadabilityMessages::FLESCH().ToStdWstring(),
                      ReadabilityMessages::GUNNING_FOG().ToStdWstring(),
                      ReadabilityMessages::SMOG().ToStdWstring(),
                      ReadabilityMessages::FRY().ToStdWstring(),
                      ReadabilityMessages::RAYGOR().ToStdWstring(),
-                     ReadabilityMessages::FLESCH().ToStdWstring(),
                      ReadabilityMessages::LIX().ToStdWstring() };
             }
         }
@@ -702,6 +702,35 @@ class BaseProjectView : public wxView
         {
         std::vector<std::wstring> ranking;
         for (const auto& graphChoice : GetDashboardReadabilityGraphChoices(language))
+            {
+            ranking.push_back(graphChoice.first);
+            }
+        return ranking;
+        }
+
+    /// @returns The statistical graphs that can be featured on the dashboard,
+    ///     in their default order. Each is a pair of the graph's ID (its @c NavLink anchor)
+    ///     and its display label.
+    [[nodiscard]]
+    static std::vector<std::pair<std::wstring, wxString>> GetDashboardStatisticalGraphChoices()
+        {
+        return { { std::wstring{ NavLink::SyllablePieChart }, _(L"Syllable Counts (Pie Chart)") },
+                 { std::wstring{ NavLink::SyllableHistogram }, _(L"Syllable Counts (Histogram)") },
+                 { std::wstring{ NavLink::WordCounts }, GetWordCountsLabel() },
+                 { std::wstring{ NavLink::SentenceBoxPlot }, _(L"Sentence Lengths (Spread)") },
+                 { std::wstring{ NavLink::SentenceHistogram },
+                   _(L"Sentence Lengths (Distribution)") },
+                 { std::wstring{ NavLink::SentenceHeatmap }, _(L"Sentence Lengths (Density)") },
+                 { std::wstring{ NavLink::WordCloud }, GetWordCloudLabel() } };
+        }
+
+    /// @returns The default order of statistical graphs to feature on the
+    ///     dashboard (as @c NavLink anchors).
+    [[nodiscard]]
+    static std::vector<std::wstring> GetDefaultDashboardStatisticalGraphRanking()
+        {
+        std::vector<std::wstring> ranking;
+        for (const auto& graphChoice : GetDashboardStatisticalGraphChoices())
             {
             ranking.push_back(graphChoice.first);
             }

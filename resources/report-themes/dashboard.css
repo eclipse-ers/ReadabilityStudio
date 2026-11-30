@@ -5,7 +5,7 @@
 :root
   {
   --dash-bad: light-dark(#C62828, #FF6B6B);         /* difficult score / failed goal */
-  --dash-good: light-dark(#1A7F37, #3FB950);        /* passed goal */
+  --dash-good: light-dark(#15803D, #4ADE80);        /* good score / passed goal */
   --dash-neutral: light-dark(#57606A, #8B949E);     /* secondary text */
   --dash-card-bg: color-mix(in srgb, var(--banner-color) 4%, Canvas);
   --dash-radius: 14px;
@@ -55,6 +55,39 @@
   /* auto-fit reflows the layout when cards (e.g., graphs) are absent */
   grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
   gap: var(--dash-gap);
+  }
+
+/* the featured scores, stacked on the left with the featured graph beside them */
+.dash-stack
+  {
+  display: flex;
+  flex-direction: column;
+  gap: var(--dash-gap);
+  min-width: 0;
+  }
+
+/* the score cards split the stack's height evenly */
+.dash-stack > .dash-card
+  { flex: 1 1 auto; }
+
+/* without a graph beside them, the score cards go side by side instead */
+.dash-top:not(:has(.dash-graph)) .dash-stack
+  {
+  flex-direction: row;
+  flex-wrap: wrap;
+  }
+
+.dash-top:not(:has(.dash-graph)) .dash-stack > .dash-card
+  { flex: 1 1 280px; }
+
+@media (min-width: 760px)
+  {
+  .dash-top:has(> .dash-stack + .dash-card)
+    { grid-template-columns: minmax(280px, 1fr) 2fr; }
+
+  /* the two big statistics, then the statistics box */
+  .dash-stats-row
+    { grid-template-columns: 1fr 1fr 2fr; }
   }
 
 .dash-card
@@ -111,11 +144,10 @@
   font-weight: 800;
   line-height: 1;
   letter-spacing: -0.03em;
-  color: var(--header-accent);
   }
 
-.dash-big-number.dash-bad
-  { color: var(--dash-bad); }
+.dash-big-number.dash-medium
+  { font-size: 3.5em; }
 
 .dash-big-label
   {
@@ -140,7 +172,7 @@
 .dash-stats
   {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
+  grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: 12px;
   }
 
@@ -312,7 +344,7 @@
   { fill: color-mix(in srgb, var(--banner-color) 45%, Canvas); }
 
 .dash-svg .dash-spread-marker
-  { fill: var(--header-accent); }
+  { fill: var(--dash-good); }
 
 .dash-svg .dash-spread-marker.dash-bad
   { fill: var(--dash-bad); }
@@ -324,7 +356,7 @@
   }
 
 .dash-svg .dash-bar
-  { fill: color-mix(in srgb, var(--banner-color) 55%, Canvas); }
+  { fill: var(--dash-good); }
 
 .dash-svg .dash-bar.dash-bad
   { fill: var(--dash-bad); }

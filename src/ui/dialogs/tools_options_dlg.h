@@ -247,6 +247,7 @@ class ToolsOptionsDlg final : public wxDialog
     // dashboard rankings
     void OnSelectDashboardTests(const readability::test_language language);
     void OnSelectDashboardReadabilityGraphs(const readability::test_language language);
+    void OnSelectDashboardStatisticalGraphs();
     void UpdateDashboardLabels();
     /// @returns The tests that can be featured on the dashboard for a language,
     ///     as pairs of test IDs and display names. These are the standard tests for
@@ -1170,6 +1171,7 @@ class ToolsOptionsDlg final : public wxDialog
     wxStaticText* m_dashboardEnglishReadabilityGraphsLabel{ nullptr };
     wxStaticText* m_dashboardSpanishReadabilityGraphsLabel{ nullptr };
     wxStaticText* m_dashboardGermanReadabilityGraphsLabel{ nullptr };
+    wxStaticText* m_dashboardStatisticalGraphsLabel{ nullptr };
     BackupVariable<bool> m_includeExcludedPhraseFirstOccurrence;
     BackupVariable<std::vector<std::pair<wchar_t, wchar_t>>> m_exclusionBlockTags;
     int m_exclusionBlockTagsOption{ 0 };

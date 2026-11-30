@@ -2158,6 +2158,7 @@ void ReadabilityAppOptions::LoadDashboardNode(tinyxml2::XMLElement* projectSetti
         readRanking(XML_DASHBOARD_SPANISH_READABILITY_GRAPH);
     m_dashboardRankings.m_germanReadabilityGraphs =
         readRanking(XML_DASHBOARD_GERMAN_READABILITY_GRAPH);
+    m_dashboardRankings.m_statisticalGraphs = readRanking(XML_DASHBOARD_STATISTICAL_GRAPH);
     }
 
 //------------------------------------------------
@@ -4228,6 +4229,7 @@ bool ReadabilityAppOptions::SaveOptionsFile(const wxString& optionsFile /*= wxSt
                  GetDashboardRankings().m_spanishReadabilityGraphs);
     writeRanking(XML_DASHBOARD_GERMAN_READABILITY_GRAPH,
                  GetDashboardRankings().m_germanReadabilityGraphs);
+    writeRanking(XML_DASHBOARD_STATISTICAL_GRAPH, GetDashboardRankings().m_statisticalGraphs);
     projectSettings->InsertEndChild(dashboardSection);
 
     // text views
