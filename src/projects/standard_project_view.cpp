@@ -619,6 +619,26 @@ bool ProjectView::NavigateToHref(const wxString& href)
         {
         GetSideBar()->SelectSubItem(GetSideBar()->FindSubItem(SYLLABLE_PIECHART_PAGE_ID));
         }
+    else if (anchor == NavLink::SyllableHistogram)
+        {
+        GetSideBar()->SelectSubItem(GetSideBar()->FindSubItem(SYLLABLE_HISTOGRAM_PAGE_ID));
+        }
+    else if (anchor == NavLink::WordCounts)
+        {
+        GetSideBar()->SelectSubItem(GetSideBar()->FindSubItem(WORD_BREAKDOWN_PAGE_ID));
+        }
+    else if (anchor == NavLink::WordCloud)
+        {
+        GetSideBar()->SelectSubItem(GetSideBar()->FindSubItem(WORD_CLOUD_PAGE_ID));
+        }
+    else if (anchor == NavLink::SentenceBoxPlot)
+        {
+        GetSideBar()->SelectSubItem(GetSideBar()->FindSubItem(SENTENCE_BOX_PLOT_PAGE_ID));
+        }
+    else if (anchor == NavLink::SentenceHistogram)
+        {
+        GetSideBar()->SelectSubItem(GetSideBar()->FindSubItem(SENTENCE_HISTOGRAM_PAGE_ID));
+        }
     else if (anchor == NavLink::SentenceHeatmap)
         {
         GetSideBar()->SelectSubItem(GetSideBar()->FindSubItem(SENTENCE_HEATMAP_PAGE_ID));

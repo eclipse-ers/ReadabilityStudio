@@ -37,6 +37,11 @@ namespace NavLink
     inline constexpr std::wstring_view GermanLixGauge{ L"german-lix-gauge" };
     inline constexpr std::wstring_view FleschChart{ L"flesch-chart" };
     inline constexpr std::wstring_view SyllablePieChart{ L"syllable-pie-chart" };
+    inline constexpr std::wstring_view SyllableHistogram{ L"syllable-histogram" };
+    inline constexpr std::wstring_view WordCounts{ L"word-counts" };
+    inline constexpr std::wstring_view WordCloud{ L"word-cloud" };
+    inline constexpr std::wstring_view SentenceBoxPlot{ L"sentence-box-plot" };
+    inline constexpr std::wstring_view SentenceHistogram{ L"sentence-histogram" };
     inline constexpr std::wstring_view SentenceHeatmap{ L"sentence-heatmap" };
 
     // score and statistics links
@@ -102,6 +107,11 @@ namespace NavLink
                                                GermanLixGauge,
                                                FleschChart,
                                                SyllablePieChart,
+                                               SyllableHistogram,
+                                               WordCounts,
+                                               WordCloud,
+                                               SentenceBoxPlot,
+                                               SentenceHistogram,
                                                SentenceHeatmap,
                                                ReadabilityScores,
                                                ReadabilityGoals,
