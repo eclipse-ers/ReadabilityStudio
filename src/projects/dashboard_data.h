@@ -16,8 +16,10 @@
 
 #include "../Wisteria-Dataviz/src/math/safe_math.h"
 #include "../Wisteria-Dataviz/src/util/string_util.h"
+#include "../readability/readability.h"
 #include "../readability/readability_test.h"
 #include <algorithm>
+#include <array>
 #include <cmath>
 #include <iterator>
 #include <limits>
@@ -135,23 +137,53 @@ class DashboardData
     /// @brief Grade levels at or above this we will consider to be difficult
     ///     (eighth grade is usually the target for most writers).
     constexpr static double BAD_GRADE_LEVEL{ 9.0 };
+    /// @brief Predicted cloze scores below this we will consider to be difficult
+    ///     (refer to Bormuth 1969).
+    constexpr static double BAD_CLOZE_SCORE{ 35.0 };
 
-    /// @returns @c true if a test's score should be flagged as difficult.
+    /// @brief Reviews a test's score against its goal or a default threshold.
     /// @param result The test result to review.
+    /// @returns @c true if the score is difficult, @c false if it is not,
+    ///     or empty if there is no goal or default threshold to review it against.
     /// @details If the test has a goal, then failing the goal is what makes
-    ///     a score bad. Otherwise, a grade level (if available) is compared against
-    ///     a default threshold. Scores without a grade level are never flagged
-    ///     without a goal.
+    ///     a score bad. Otherwise, the score is compared against a default threshold:
+    ///     - A grade level (if available),
+    ///     - or a predicted cloze score (if available),
+    ///     - or an index score from Flesch Reading Ease (or one of its variations
+    ///       with the same scale), where "fairly difficult" or harder is bad.\n
+    ///     Other index scores are not reviewed without a goal, as their scales differ
+    ///     in direction between tests.
     [[nodiscard]]
-    static bool IsScoreBad(const DashboardTestResult& result) noexcept
+    static std::optional<bool> ReviewScore(const DashboardTestResult& result) noexcept
         {
         if (result.m_goalPassed.has_value())
             {
             return !result.m_goalPassed.value();
             }
+        if (HasGradeLevel(result.m_testType) && !std::isnan(result.m_gradeLevel))
+            {
+            return result.m_gradeLevel >= BAD_GRADE_LEVEL;
+            }
+        if (!std::isnan(result.m_clozeScore))
+            {
+            return result.m_clozeScore < BAD_CLOZE_SCORE;
+            }
+        if (IsFleschScale(result.m_id) && !std::isnan(result.m_indexScore))
+            {
+            return readability::flesch_score_to_difficulty_level(
+                       static_cast<size_t>(std::clamp(result.m_indexScore, 0.0, 100.0))) >=
+                   readability::flesch_difficulty::flesch_fairly_difficult;
+            }
+        return std::nullopt;
+        }
 
-        return HasGradeLevel(result.m_testType) && !std::isnan(result.m_gradeLevel) &&
-               result.m_gradeLevel >= BAD_GRADE_LEVEL;
+    /// @returns @c true if a test's score should be flagged as difficult.
+    /// @param result The test result to review.
+    /// @sa ReviewScore().
+    [[nodiscard]]
+    static bool IsScoreBad(const DashboardTestResult& result) noexcept
+        {
+        return ReviewScore(result).value_or(false);
         }
 
     /// @brief The number of tests to feature as the dashboard's top scores.
@@ -231,6 +263,17 @@ class DashboardData
                testType == readability::readability_test_type::index_value_and_grade_level ||
                testType ==
                    readability::readability_test_type::grade_level_and_predicted_cloze_score;
+        }
+
+    /// @returns @c true if the test's difficulty levels are defined by the
+    ///     Flesch Reading Ease scale (0-100, the higher the score, the easier to read).
+    [[nodiscard]]
+    static bool IsFleschScale(const std::wstring_view testId) noexcept
+        {
+        constexpr std::array<std::wstring_view, 4> FLESCH_SCALE_TESTS{ L"flesch-test", L"amstad",
+                                                                       L"farr-jenkins-paterson",
+                                                                       L"danielson-bryan-2" };
+        return std::ranges::find(FLESCH_SCALE_TESTS, testId) != FLESCH_SCALE_TESTS.cend();
         }
     };
 

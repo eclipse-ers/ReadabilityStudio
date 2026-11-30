@@ -67,17 +67,37 @@ TEST_CASE("Dashboard bad score", "[dashboard]")
         CHECK(DashboardData::IsScoreBad(result));
         }
 
-    SECTION("Cloze only is neutral without a goal")
+    SECTION("Cloze threshold")
         {
         CHECK_FALSE(DashboardData::IsScoreBad(MakeCloze(L"a", 50)));
-        CHECK_FALSE(DashboardData::IsScoreBad(MakeCloze(L"a", 10)));
+        CHECK_FALSE(DashboardData::IsScoreBad(MakeCloze(L"a", DashboardData::BAD_CLOZE_SCORE)));
+        CHECK(DashboardData::IsScoreBad(MakeCloze(L"a", DashboardData::BAD_CLOZE_SCORE - 1)));
+        CHECK(DashboardData::IsScoreBad(MakeCloze(L"a", 10)));
+        CHECK(DashboardData::ReviewScore(MakeCloze(L"a", 50)).has_value());
         }
 
-    SECTION("Index only is neutral without a goal")
+    SECTION("Flesch scale threshold")
+        {
+        // standard (60-69) or easier is fine, fairly difficult (59 or below) is bad
+        CHECK_FALSE(DashboardData::IsScoreBad(MakeIndex(L"flesch-test", 60)));
+        CHECK_FALSE(DashboardData::IsScoreBad(MakeIndex(L"flesch-test", 95)));
+        CHECK(DashboardData::IsScoreBad(MakeIndex(L"flesch-test", 59)));
+        CHECK(DashboardData::IsScoreBad(MakeIndex(L"flesch-test", 5)));
+        CHECK(DashboardData::IsScoreBad(MakeIndex(L"amstad", 40)));
+        CHECK(DashboardData::IsScoreBad(MakeIndex(L"farr-jenkins-paterson", 40)));
+        CHECK(DashboardData::IsScoreBad(MakeIndex(L"danielson-bryan-2", 40)));
+        CHECK(DashboardData::ReviewScore(MakeIndex(L"flesch-test", 60)).has_value());
+        }
+
+    SECTION("Other index scores are not reviewed without a goal")
         {
         // index scales differ in direction between tests, so no default threshold
         CHECK_FALSE(DashboardData::IsScoreBad(MakeIndex(L"a", 5)));
         CHECK_FALSE(DashboardData::IsScoreBad(MakeIndex(L"a", 95)));
+        CHECK_FALSE(DashboardData::ReviewScore(MakeIndex(L"a", 5)).has_value());
+        CHECK_FALSE(
+            DashboardData::ReviewScore(
+                MakeIndex(L"flesch-test", std::numeric_limits<double>::quiet_NaN())).has_value());
         }
 
     SECTION("Goal overrides default threshold")

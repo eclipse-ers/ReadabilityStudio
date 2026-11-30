@@ -146,13 +146,18 @@ namespace readability
         key_stages_england_wales
         };
 
+    /// @brief The lowest possible K-12+ grade level.
+    inline constexpr double MIN_K12_PLUS_GRADE{ 0 };
+    /// @brief The highest possible K-12+ grade level.
+    inline constexpr double MAX_K12_PLUS_GRADE{ 19 };
+
     /// @brief Bounds checks a K-12 grade within 0-19.
     /// @param value The value to clamp to a K-12 grade level.
     /// @returns @c value, clamped to a K-12 grade level.
     [[nodiscard]]
     inline constexpr double truncate_k12_plus_grade(const double value) noexcept
         {
-        return std::clamp<double>(value, 0, 19);
+        return std::clamp<double>(value, MIN_K12_PLUS_GRADE, MAX_K12_PLUS_GRADE);
         }
 
     /** @brief Splits a K-12 grade score into grade and month.

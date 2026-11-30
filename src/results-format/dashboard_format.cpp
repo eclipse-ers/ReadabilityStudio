@@ -16,6 +16,7 @@
 #include "../Wisteria-Dataviz/src/math/safe_math.h"
 #include "../Wisteria-Dataviz/src/reporting/htmldashboardprintout.h"
 #include "../projects/project_navigation_links.h"
+#include "../readability/grade_scales.h"
 #include "project_report_format.h"
 #include <algorithm>
 #include <cmath>
@@ -164,11 +165,17 @@ wxString DashboardFormat::FormatTopScore(const DashboardTestResult& result)
                                         L"<span class='dash-goal-status dash-bad'>", L"</span>");
         }
 
+    // scores without a goal or default threshold use the normal text color
+    const auto isBad = DashboardData::ReviewScore(result);
+    const wxString scoreClass = !isBad.has_value() ? wxString{} :
+                                isBad.value()      ? wxString{ L" dash-bad" } :
+                                                     wxString{ L" dash-good" };
+
     return FormatLinkedCardStart(_(L"Readability Score"), ToAnchor(NavLink::ReadabilityScores)) +
-           wxString::Format(L"<div class='dash-big-number'>%s</div>"
+           wxString::Format(L"<div class='dash-big-number%s'>%s</div>"
                             "<div class='dash-big-label'>%s</div>"
                             "<div class='dash-caption'>%s</div>%s</div>",
-                            scoreText, Encode(result.m_name), scoreTypeLabel, goalText);
+                            scoreClass, scoreText, Encode(result.m_name), scoreTypeLabel, goalText);
     }
 
 //------------------------------------------------
@@ -246,17 +253,14 @@ wxString DashboardFormat::FormatScoreSpread(const DashboardContent& content)
     const auto [minResult, maxResult] =
         std::ranges::minmax_element(gradeResults, [](const auto* lhs, const auto* rhs)
                                     { return lhs->m_gradeLevel < rhs->m_gradeLevel; });
-    // the scale always includes the difficulty threshold, so that its reference line is shown
-    const double scaleMin = std::max(
-        0.0, std::floor(std::min((*minResult)->m_gradeLevel, DashboardData::BAD_GRADE_LEVEL)) - 1);
-    const double scaleMax =
-        std::ceil(std::max((*maxResult)->m_gradeLevel, DashboardData::BAD_GRADE_LEVEL)) + 1;
-
+    // the scale covers every possible grade level, so that it is consistent between projects
     constexpr static double CHART_MARGIN{ 10 };
-    const auto toX = [scaleMin, scaleMax](const double grade)
+    const auto toX = [](const double grade)
     {
-        return CHART_MARGIN + safe_divide(grade - scaleMin, scaleMax - scaleMin) *
-                                  (CHART_WIDTH - (CHART_MARGIN * 2));
+        return CHART_MARGIN +
+               safe_divide(grade - readability::MIN_K12_PLUS_GRADE,
+                           readability::MAX_K12_PLUS_GRADE - readability::MIN_K12_PLUS_GRADE) *
+                   (CHART_WIDTH - (CHART_MARGIN * 2));
     };
 
     wxString svg = wxString::Format(
@@ -266,6 +270,13 @@ wxString DashboardFormat::FormatScoreSpread(const DashboardContent& content)
         static_cast<int>(CHART_WIDTH), _(L"Range of grade-level scores"), CHART_MARGIN,
         CHART_WIDTH - (CHART_MARGIN * 2), toX((*minResult)->m_gradeLevel),
         std::max(toX((*maxResult)->m_gradeLevel) - toX((*minResult)->m_gradeLevel), 8.0));
+
+    // the ends of the scale
+    svg += wxString::Format(L"<text x='%.1f' y='14'>%s</text>"
+                            "<text x='%.1f' y='14' text-anchor='end'>%s</text>",
+                            CHART_MARGIN, FormatNumber(readability::MIN_K12_PLUS_GRADE, 0),
+                            CHART_WIDTH - CHART_MARGIN,
+                            FormatNumber(readability::MAX_K12_PLUS_GRADE, 0));
 
     // reference line for the difficulty threshold (drawn beneath the dots)
     svg += wxString::Format(
@@ -404,11 +415,19 @@ wxString DashboardFormat::FormatSentenceStrip(const DashboardContent& content)
 
     return FormatLinkedCardStart(_(L"Sentence Lengths"), ToAnchor(NavLink::SentenceHeatmap)) + svg +
            L"<div class='dash-caption'>" +
-           wxString::Format(
-               // TRANSLATORS: %s is the number of words that makes a sentence difficult
-               _(L"From the start of the document to the end. Red bars are "
-                 "sentences of more than %s words."),
-               FormatNumber(content.m_difficultSentenceLength, 0)) +
+           // longer documents are binned, with each bar showing its bin's longest sentence
+           ((barCount < sentenceCount) ?
+                wxString::Format(
+                    // TRANSLATORS: %s is the number of words that makes a sentence difficult
+                    _(L"From the start of the document to the end. Each bar is the longest "
+                      "sentence in its part of the document. Red bars are parts with "
+                      "a sentence of more than %s words."),
+                    FormatNumber(content.m_difficultSentenceLength, 0)) :
+                wxString::Format(
+                    // TRANSLATORS: %s is the number of words that makes a sentence difficult
+                    _(L"From the start of the document to the end. Red bars are "
+                      "sentences of more than %s words."),
+                    FormatNumber(content.m_difficultSentenceLength, 0))) +
            L"</div></div>";
     }
 
