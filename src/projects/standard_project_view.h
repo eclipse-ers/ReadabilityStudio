@@ -267,7 +267,7 @@ class ProjectView final : public BaseProjectView
     // menu and ribbon commands
     void OnTextWindowColorsChange([[maybe_unused]] wxRibbonButtonBarEvent& event);
     void OnGradeScale(wxCommandEvent& event);
-    void OnExportAll([[maybe_unused]] wxCommandEvent& event);
+    void OnExportAll(wxCommandEvent& event);
     void OnExportFilteredDocument([[maybe_unused]] wxCommandEvent& event);
     void OnLongFormat([[maybe_unused]] wxRibbonButtonBarEvent& event);
     void OnTestDelete([[maybe_unused]] wxRibbonButtonBarEvent& event);

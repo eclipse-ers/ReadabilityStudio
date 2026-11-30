@@ -84,7 +84,7 @@ Continuing\index{editing!from other programs|(} from the previous example (see @
 
 From *LibreOffice*, save the document and move the program over to the side of the screen.
 Next, go back to the project in *{{< var PROGRAM_NAME >}}*.
-From the *Home* tab on the ribbon, click the `r keys('Properties')` button.
+From the *File* tab, select *Properties*.
 On the *Project Properties* dialog, select *Project Settings* on the sidebar.
 Then, under *Linking and embedding*, select *Reload the document when opening project*.
 

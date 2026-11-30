@@ -15,6 +15,7 @@ source('../R/appdown.r')
 - Added a **Tell Me** search box to projects (`r keys(c('Alt','Q'))` on `r os_logo('windows')` and `r os_logo('linux')`, `r keys(c('Control','Option','Q'))` on `r os_logo('apple')`) for finding and running commands, adding tests, and opening help topics.
 - The search bar in projects is now at the bottom of the window and is hidden until needed.
   Press `r keys(c('Ctrl','F'))` (`r os_logo('windows')`, `r os_logo('linux')`) or `r keys(c('\\cmd','F'))` (`r os_logo('apple')`) to show it, and press `r keys('Esc')` or click its close button to hide it.
+- Added a Backstage view (the **File** tab) to projects for opening, saving, printing, and exporting.
 - Added undo/redo support.
 - Added a **Preview** page to the project wizard.
   This shows an excerpt of your document to preview how it will appear with your current settings.
@@ -29,7 +30,6 @@ source('../R/appdown.r')
   - Added a branded masthead banner.
   - Added a sticky, numbered table of contents sidebar.
   - Each section can now be collapsed or expanded from its heading.
-- Export options are now located under a dedicated `r keys("Export")` button (on the ribbon), separate from the `r keys("Save")` button.
 - Added color balance, despeckle, and sharpen effects for plot background images.
 - Added **Merge Images** and **Apply Effect** tools to the **Image** section on the **Tools** tab of the ribbon.
   - Includes new features for postprocessing documents scanned as images.

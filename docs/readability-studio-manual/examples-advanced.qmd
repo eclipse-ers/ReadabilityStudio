@@ -74,7 +74,7 @@ Note how some sentences have been split into incomplete fragments (as it appeare
 ![](images/peter-rabbit-split-sentences.png)
 
 To correct this, we will change how sentences are deduced for this project.
-Click the `r keys("Properties")` button on the **Home** tab and then select **Document Indexing**.
+Select **Properties** on the **File** tab and then select **Document Indexing**.
 First, ensure that **Line ends** is set to **only begin a new paragraph if following a valid sentence** (this should be the default).
 Then check the options **Ignore blank lines** and **Ignore indenting** and click `r keys("OK")` to accept.
 (Note that we also selected **Ignore indenting** because this file contains some indented text.)
@@ -100,7 +100,7 @@ A warning about an incomplete sentence being included because of its length will
 
 For now click `r keys("Close")`; we will review this sentence later in this example.
 
-Once the project is loaded, on the **Home** tab click the `r keys("Properties")` button under the **Project** section.
+Once the project is loaded, select **Properties** on the **File** tab.
 On the **Properties** dialog, click **Analysis** on the sidebar and select **Document Indexing**.
 Uncheck all the options shown below and click `r keys("OK")`:
 
@@ -243,7 +243,7 @@ For example, adding *product* to an exclusion list will remove the *\<Product\>*
 Also, the last paragraph is valid, but because it is just a comment we will want to exclude this also.
 For these situations, we will need to use tagged-block exclusion.
 
-Open the **Properties** dialog and select **Document Indexing** (`r menu(c("Home", "Properties", "Document Indexing"))`).
+Open the **Properties** dialog and select **Document Indexing** (`r menu(c("File", "Properties", "Document Indexing"))`).
 Set the option **Exclude text between** to **\< and \>**, as shown below:
 
 ![](images/exclusion-tags-example-options.png){width=75% fig-align="center"}
@@ -304,7 +304,7 @@ As we scroll through this window, note the highlighted difficult words:
 As we can see, this document could use some improving.
 Before we can do that, though, the new owners of our software company have also requested that a disclaimer be appended to all sign-up forms such as this.
 Rather than running a separate analysis on this disclaimer, we would like to append this document to our flyer and analyze them together.
-To do this, go to the **Home** tab of the ribbon and select **Properties**.
+To do this, select **Properties** on the **File** tab.
 On the **Properties** dialog, select **Project Settings** on the sidebar.
 Next, under the **Append Additional Document** section, click the folder button and navigate to the *examples* folder from where *{{< var PROGRAM_NAME >}}* is installed.
 Select the file "Instructional Disclaimer.odt":

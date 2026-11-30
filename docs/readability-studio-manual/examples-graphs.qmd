@@ -91,7 +91,7 @@ Click the `r keys("Background")` button and select `r menu(c('Plot Image', 'Effe
 ## Adding Watermarks and Logos {#sec-graph-watermark-example}
 
 Next, let's put a [watermark](#sec-options-graphs) across our graph.
-On the **Home** tab, click `r menu(c('Print', 'Watermark...'))`
+On the **File** tab, select `r menu(c('Print', 'Watermark'))`.
 Enter the following into the **Watermark** dialog and click `r keys("OK")`:
 
 > INTERNAL USE ONLY

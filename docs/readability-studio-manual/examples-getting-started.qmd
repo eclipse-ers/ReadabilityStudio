@@ -62,7 +62,7 @@ If you are an educator assigning this book to your students, you can export the 
 You can hand this report out to your students and ask them to define these terms before reading the book.
 This will help prepare them for the book and make it easier and more enjoyable to read.
 
-To do this, click the `r keys("Export")` button on the **Home** tab and use the **Save As...** dialog to save this list to either an HTML or text file.
+To do this, go to the **File** tab, select **Export**, click the button under **Selected Window**, and use the **Save As...** dialog to save this list to either an HTML or text file.
 You can also do this with any of the other difficult word lists, such as the Spache unfamiliar words list.
 Refer to @sec-vocab-builder-example for an example.
 
@@ -82,8 +82,8 @@ Your word list will look like this:
 
 ![](images/difficultwords2.png)
 
-Now that you have selected the words that you want to save, click the `r keys("Export")` button on the **Home** tab.
-From the menu that appears, select **Export 3+ Syllables List\.\.\.**.
+Now that you have selected the words that you want to save, go to the **File** tab and select **Export**.
+Under **Selected Window**, click **Export 3+ Syllables List**.
 
 First, you will be prompted to save as either HTML or text (refer to @sec-export-list for a discussion of these formats).
 After specifying the format, the **Save As** dialog will appear.
@@ -228,7 +228,7 @@ As illustrated below, we have replaced a few words, such as substituting *incorp
 
 After we finish reworking the original document, we will want to analyze it again to see if it now meets our target audience.
 Because this project is already linked to the recipe document, we can reload it (rather than starting all over with a new project).
-To view this connection, click the `r keys("Properties")` button on the **Home** tab to open the **Project Properties** dialog.
+To view this connection, select **Properties** on the **File** tab to open the **Project Properties** dialog.
 Select the **Project Settings** icon and note the option **Reload the source document when opening project**:
 
 ![](images/linktofile.png){width=75% fig-align="center"}
@@ -290,7 +290,7 @@ That is, nothing highlighted gray here counts towards the overall sentence, para
 Aside from non-narrative forms, it is normally recommended to ignore incomplete sentences.
 This is especially true for webpages, because often HTML tables and lists are used on websites to display menus—items that are not normally part of the page's narrative.
 
-If you wish to include incomplete sentences in the analysis, click the `r keys("Properties")` button on the **Home** tab to display the **Project Properties** dialog.
+If you wish to include incomplete sentences in the analysis, select **Properties** on the **File** tab to display the **Project Properties** dialog.
 Next, click the **Document Indexing** icon, and select the **Do not exclude any text** option.
 
 ![](images/donotexcludeincompletesentences.png){width=75% fig-align="center"}
@@ -299,7 +299,7 @@ Note that this option is also available on the [**Options**](#sec-options-overvi
 
 One last item to discuss about loading a webpage is whether you want to reanalyze it later as it changes.
 By default, the project will directly link to the webpage, although you can change this to embed a snapshot of the page into the project.
-To toggle this behavior, click the `r keys("Properties")` button on the **Home** tab to display the **Project Properties** dialog.
+To toggle this behavior, select **Properties** on the **File** tab to display the **Project Properties** dialog.
 Then click the **Project Settings** icon.
 Here, we can see that **Reload the source document when opening project** is selected.
 
@@ -370,7 +370,7 @@ By default, the program considers sentences overly long if they contain more tha
 As we can see, there are a few sentences that are barely over 22 words that are not problematic.
 However, there are a few clustered sentences which exceed 40 words.
 At this point, we will want to temporarily filter out the smaller of these long sentences and search for the "worst offenders."
-From the **Home** tab, click the `r keys("Properties")` button and then select **Analysis**.
+From the **File** tab, select **Properties** and then select **Analysis**.
 As shown below, we have a couple of different ways to determine if a sentence is overly long:
 
 ![](images/featuressentoptions.png){width=75% fig-align="center"}
@@ -383,7 +383,7 @@ As shown below, sentences that are between 23–25 words are no longer being con
 ![](images/featuressentences25.png){width=75% fig-align="center"}
 
 The second option is to consider sentences overly long if they are comparatively longer than the other sentences in the document.
-From the **Home** tab, click the `r keys("Properties")` button and then select **Analysis**.
+From the **File** tab, select **Properties** and then select **Analysis**.
 Select the option **Outside sentence-length outlier range** and click the `r keys("OK")` button.
 At this point, the boundary for overly-long sentences will be calculated based on the outlier range of the sentence lengths.
 After reanalyzing the file, note how there are only two highlighted sentences.

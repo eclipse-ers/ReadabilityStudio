@@ -88,6 +88,7 @@
 #include <algorithm>
 #include <array>
 #include <utility>
+#include <wx/clipbrd.h>
 #include <wx/dir.h>
 #include <wx/richmsgdlg.h>
 #include <wx/imagjpeg.h>
@@ -97,6 +98,7 @@
 #include <wx/regex.h>
 #include <wx/stc/stc.h>
 #include <wx/webview.h>
+#include <wx/weakref.h>
 #include <wx/xml/xml.h>
 #include <wx/zstream.h>
 
@@ -1526,7 +1528,7 @@ void ReadabilityApp::LoadInterface()
         {
         GetDocManager()->FileHistoryAddFilesToMenu(&GetMainFrameEx()->m_fileOpenMenu);
         }
-    FillPrintMenu(GetMainFrameEx()->m_printMenu, RibbonType::MainFrameRibbon);
+    FillPrintMenu(GetMainFrameEx()->m_printMenu);
     GetMainFrameEx()->AddExamplesToMenu(&GetMainFrameEx()->m_exampleMenu);
     MainFrame::FillMenuWithCustomTests(&GetMainFrameEx()->m_customTestsMenu, nullptr, false);
     MainFrame::FillMenuWithTestBundles(&GetMainFrameEx()->m_testsBundleMenu, nullptr, false);
@@ -1611,12 +1613,14 @@ void ReadabilityApp::RegisterTellMeFeatures()
                    dynamic_cast<const BaseProjectDoc*>(docFrame->GetDocument()) :
                    nullptr;
     };
-    const auto sendMenuCommand = [](wxWindow* frame, const wxWindowID commandId)
+    const auto sendMenuCommand =
+        [](wxWindow* frame, const wxWindowID commandId, const int intValue = 0)
     {
         if (frame != nullptr)
             {
             wxCommandEvent cmd{ wxEVT_MENU, commandId };
             cmd.SetEventObject(frame);
+            cmd.SetInt(intValue);
             frame->ProcessWindowEvent(cmd);
             }
     };
@@ -1663,6 +1667,26 @@ void ReadabilityApp::RegisterTellMeFeatures()
                    projectDoc->GetProjectLanguage() == readability::test_language::english_test &&
                    isTestMenuAvailable(frame);
         });
+
+    // Export All, with the method already chosen
+    const auto isProjectFrame = [getProjectDoc](wxWindow* frame)
+    { return getProjectDoc(frame) != nullptr; };
+    registry.RegisterAction(
+        L"ID_EXPORT_ALL_SINGLE_REPORT",
+        [sendMenuCommand](wxWindow* frame)
+        {
+            sendMenuCommand(frame, XRCID("ID_EXPORT_ALL"),
+                            static_cast<int>(BaseProjectView::ExportAllMethod::SingleReport));
+        },
+        isProjectFrame);
+    registry.RegisterAction(
+        L"ID_EXPORT_ALL_SEPARATE_FILES",
+        [sendMenuCommand](wxWindow* frame)
+        {
+            sendMenuCommand(frame, XRCID("ID_EXPORT_ALL"),
+                            static_cast<int>(BaseProjectView::ExportAllMethod::SeparateFiles));
+        },
+        isProjectFrame);
 
     // everything else in the file is a ribbon button or menu command, named by its XRC ID
     registry.SetCommandResolver([](const wxString& name) -> std::optional<wxWindowID>
@@ -1979,109 +2003,9 @@ void ReadabilityApp::FillGradeScalesMenu(wxMenu& menu)
     }
 
 //-----------------------------------
-void ReadabilityApp::FillSaveMenu(wxMenu& saveMenu, const RibbonType rtype)
+void ReadabilityApp::FillPrintMenu(wxMenu& printMenu)
     {
-    wxASSERT_MSG(rtype != RibbonType::MainFrameRibbon, L"Mainframe should not have a save menu!");
-    if (rtype == RibbonType::MainFrameRibbon)
-        {
-        return;
-        }
-
-    const auto saveIcon = GetResourceManager().GetSVG(L"ribbon/file-save.svg");
-
-    // Don't use stock wxID_SAVE and wxID_SAVEAS because of event handling issues
-    // under GTK+ and also because we use can't use wxID_SAVE on a hybrid ribbon
-    // button; otherwise, it becomes disabled when the document isn't dirty, and
-    // then you can't access the other save options from the menu.
-    auto* item = new wxMenuItem(&saveMenu, XRCID("ID_SAVE_PROJECT"), _(L"Save") + L"\tCtrl+S");
-    item->SetBitmap(saveIcon);
-    saveMenu.Append(item);
-
-    item = new wxMenuItem(&saveMenu, XRCID("ID_SAVE_PROJECT_AS"), _(L"Save As..."));
-    item->SetBitmap(saveIcon);
-    saveMenu.Append(item);
-    }
-
-//-----------------------------------
-void ReadabilityApp::FillExportMenu(wxMenu& exportMenu, const RibbonType rtype)
-    {
-    wxASSERT_MSG(rtype != RibbonType::MainFrameRibbon,
-                 L"Mainframe should not have an export menu!");
-    if (rtype == RibbonType::MainFrameRibbon)
-        {
-        return;
-        }
-
-    const auto filterIcon = GetResourceManager().GetSVG(L"ribbon/filter.svg");
-    const auto exportAllIcon = GetResourceManager().GetSVG(L"ribbon/export-all.svg");
-    const auto reportIcon = GetResourceManager().GetSVG(L"ribbon/report.svg");
-
-    if (rtype == RibbonType::StandardProjectRibbon)
-        {
-        auto* item = new wxMenuItem(&exportMenu, XRCID("ID_SAVE_ITEM"), _(L"Export..."));
-        exportMenu.Append(item);
-
-        item = new wxMenuItem(&exportMenu, XRCID("ID_EXPORT_ALL"), _(L"Export All..."));
-        item->SetBitmap(exportAllIcon);
-        exportMenu.Append(item);
-        exportMenu.AppendSeparator();
-
-        item = new wxMenuItem(&exportMenu, XRCID("ID_EXPORT_FILTERED_DOCUMENT"),
-                              _(L"Export Filtered Document..."));
-        item->SetBitmap(filterIcon);
-        exportMenu.Append(item);
-        }
-    else if (rtype == RibbonType::BatchProjectRibbon)
-        {
-        auto* item = new wxMenuItem(&exportMenu, XRCID("ID_SAVE_ITEM"), _(L"Export..."));
-        exportMenu.Append(item);
-
-        item = new wxMenuItem(&exportMenu, XRCID("ID_EXPORT_ALL"), _(L"Export All..."));
-        item->SetBitmap(exportAllIcon);
-        exportMenu.Append(item);
-        exportMenu.AppendSeparator();
-
-        item = new wxMenuItem(&exportMenu, XRCID("ID_EXPORT_SCORES_AND_STATISTICS"),
-                              _(L"Export Scores && Statistics..."));
-        item->SetBitmap(reportIcon);
-        exportMenu.Append(item);
-
-        item = new wxMenuItem(&exportMenu, XRCID("ID_EXPORT_STATISTICS"),
-                              _(L"Export Statistics Report..."));
-        item->SetBitmap(reportIcon);
-        exportMenu.Append(item);
-        exportMenu.AppendSeparator();
-
-        item = new wxMenuItem(&exportMenu, XRCID("ID_EXPORT_FILTERED_DOCUMENT"),
-                              _(L"Export Filtered Document..."));
-        item->SetBitmap(filterIcon);
-        exportMenu.Append(item);
-
-        item = new wxMenuItem(&exportMenu, XRCID("ID_BATCH_EXPORT_FILTERED_DOCUMENTS"),
-                              _(L"Batch Export Filtered Document..."));
-        item->SetBitmap(filterIcon);
-        exportMenu.Append(item);
-        }
-    }
-
-//-----------------------------------
-void ReadabilityApp::FillPrintMenu(wxMenu& printMenu, const RibbonType rtype)
-    {
-    wxMenuItem* item(nullptr);
-    if (rtype != RibbonType::MainFrameRibbon)
-        {
-        // Don't use stock wxID_PRINT because of event handling issues under GTK+
-        item = new wxMenuItem(&printMenu, XRCID("ID_PRINT"), _(L"Print...") + _DT(L"\tCtrl+P"));
-        item->SetBitmap(GetResourceManager().GetSVG(L"ribbon/print.svg"));
-        printMenu.Append(item);
-// macOS's and GTK+'s print dialogs have their own built-in preview option
-#ifdef __WXMSW__
-        item = new wxMenuItem(&printMenu, wxID_PREVIEW, _(L"Print Preview..."));
-        item->SetBitmap(GetResourceManager().GetSVG(L"ribbon/preview.svg"));
-        printMenu.Append(item);
-#endif
-        }
-    item = new wxMenuItem(&printMenu, wxID_PRINT_SETUP, _(L"Page Setup..."));
+    auto* item = new wxMenuItem(&printMenu, wxID_PRINT_SETUP, _(L"Page Setup..."));
     item->SetBitmap(GetResourceManager().GetSVG(L"ribbon/print-setup.svg"));
     printMenu.Append(item);
     item =
@@ -3008,30 +2932,35 @@ void ReadabilityApp::LoadRibbonHomePageTextWindowSection(wxRibbonPage* homePage)
     }
 
 //-----------------------------------
-void ReadabilityApp::LoadRibbonHomePage(wxRibbonBar* ribbon, const RibbonType rtype,
-                                        const wxDocument* doc)
+wxRibbonPage* ReadabilityApp::LoadRibbonHomePage(wxRibbonBar* ribbon, const RibbonType rtype,
+                                                 const wxDocument* doc)
     {
-    GetMainFrameEx()->m_homeRibbonPage = new wxRibbonPage(
-        ribbon, wxID_ANY, _(L"Home"),
-        ReadSvgIcon(wxSystemSettings::GetAppearance().IsDark() ? L"ribbon/home-dark-mode.svg" :
-                                                                 L"ribbon/home.svg",
-                    wxSize{ 16, 16 }));
+    auto* homePage = new wxRibbonPage(ribbon, wxID_ANY, _(L"Home"),
+                                      ReadSvgIcon(wxSystemSettings::GetAppearance().IsDark() ?
+                                                      L"ribbon/home-dark-mode.svg" :
+                                                      L"ribbon/home.svg",
+                                                  wxSize{ 16, 16 }));
     auto* projectPanel =
-        new wxRibbonPanel(GetMainFrameEx()->m_homeRibbonPage, wxID_ANY, _(L"Project"), wxNullBitmap,
-                          wxDefaultPosition, wxDefaultSize, wxRIBBON_PANEL_NO_AUTO_MINIMISE);
+        new wxRibbonPanel(homePage, wxID_ANY, _(L"Project"), wxNullBitmap, wxDefaultPosition,
+                          wxDefaultSize, wxRIBBON_PANEL_NO_AUTO_MINIMISE);
     auto* projectButtonBar =
         new wxRibbonButtonBar(projectPanel, MainFrame::ID_PROJECT_RIBBON_BUTTON_BAR);
-    projectButtonBar->AddHybridButton(wxID_NEW, _(L"New"), ReadSvgIcon(L"ribbon/document.svg"),
-                                      _(L"Create a new project."));
-    projectButtonBar->AddHybridButton(wxID_OPEN, _(L"Open"), ReadSvgIcon(L"ribbon/file-open.svg"),
-                                      _(L"Open an existing project."));
-    projectButtonBar->SetKeyTip(wxID_NEW, _DT(L"N"));
-    projectButtonBar->SetKeyTip(wxID_OPEN, _DT(L"O"));
+    // project windows have these in their backstage (File tab) instead
+    if (rtype == RibbonType::MainFrameRibbon)
+        {
+        projectButtonBar->AddHybridButton(wxID_NEW, _(L"New"), ReadSvgIcon(L"ribbon/document.svg"),
+                                          _(L"Create a new project."));
+        projectButtonBar->AddHybridButton(wxID_OPEN, _(L"Open"),
+                                          ReadSvgIcon(L"ribbon/file-open.svg"),
+                                          _(L"Open an existing project."));
+        projectButtonBar->SetKeyTip(wxID_NEW, _DT(L"N"));
+        projectButtonBar->SetKeyTip(wxID_OPEN, _DT(L"O"));
+        }
     if (rtype == RibbonType::BatchProjectRibbon)
         {
-        auto* documentsPanel = new wxRibbonPanel(GetMainFrameEx()->m_homeRibbonPage, wxID_ANY,
-                                                 _(L"Documents"), wxNullBitmap, wxDefaultPosition,
-                                                 wxDefaultSize, wxRIBBON_PANEL_NO_AUTO_MINIMISE);
+        auto* documentsPanel =
+            new wxRibbonPanel(homePage, wxID_ANY, _(L"Documents"), wxNullBitmap, wxDefaultPosition,
+                              wxDefaultSize, wxRIBBON_PANEL_NO_AUTO_MINIMISE);
         auto* documentsButtonBar = new wxRibbonButtonBar(documentsPanel);
         documentsButtonBar->AddButton(XRCID("ID_SEND_TO_STANDARD_PROJECT"), _(L"Subproject"),
                                       ReadSvgIcon(L"ribbon/send-to-subproject.svg"),
@@ -3063,17 +2992,6 @@ void ReadabilityApp::LoadRibbonHomePage(wxRibbonBar* ribbon, const RibbonType rt
                                               _(L"Automatically reload the project as the "
                                                 "source document is edited externally."));
             }
-        projectButtonBar->AddHybridButton(XRCID("ID_SAVE_PROJECT"), _(L"Save"),
-                                          ReadSvgIcon(L"ribbon/file-save.svg"),
-                                          _(L"Save the project."));
-        projectButtonBar->AddHybridButton(XRCID("ID_SAVE_ITEM"), _(L"Export"),
-                                          ReadSvgIcon(L"ribbon/export.svg"),
-                                          _(L"Export the selected window."));
-        projectButtonBar->AddHybridButton(wxID_PRINT, _(L"Print"), ReadSvgIcon(L"ribbon/print.svg"),
-                                          _(L"Print the selected window."));
-        projectButtonBar->AddButton(wxID_PROPERTIES, _(L"Properties"),
-                                    ReadSvgIcon(L"ribbon/project-settings.svg"),
-                                    _(L"Change the settings for this project."));
         projectButtonBar->AddToggleButton(XRCID("ID_SHOW_SIDEBAR"), _(L"Sidebar"),
                                           ReadSvgIcon(L"ribbon/toggle-sidebar.svg"),
                                           _(L"Shows or hides the sidebar."));
@@ -3086,28 +3004,24 @@ void ReadabilityApp::LoadRibbonHomePage(wxRibbonBar* ribbon, const RibbonType rt
             {
             projectButtonBar->SetKeyTip(XRCID("ID_REALTIME_UPDATE"), _DT(L"U"));
             }
-        projectButtonBar->SetKeyTip(XRCID("ID_SAVE_PROJECT"), _DT(L"S"));
-        projectButtonBar->SetKeyTip(XRCID("ID_SAVE_ITEM"), _DT(L"X"));
-        projectButtonBar->SetKeyTip(wxID_PRINT, _DT(L"I"));
-        projectButtonBar->SetKeyTip(wxID_PROPERTIES, _DT(L"Y"));
         projectButtonBar->SetKeyTip(XRCID("ID_SHOW_SIDEBAR"), _DT(L"B"));
 
         // edit sections
         //--------------
-        LoadRibbonHomePageListSection(GetMainFrameEx()->m_homeRibbonPage);
-        LoadRibbonHomePageHtmlReportSection(GetMainFrameEx()->m_homeRibbonPage);
-        LoadRibbonHomePageExplanationListSection(GetMainFrameEx()->m_homeRibbonPage);
-        LoadRibbonHomePageTextWindowSection(GetMainFrameEx()->m_homeRibbonPage);
-        LoadRibbonHomePageStatisticsReportSection(GetMainFrameEx()->m_homeRibbonPage);
-        LoadRibbonHomePagePlainLanguageGuideSection(GetMainFrameEx()->m_homeRibbonPage);
-        LoadRibbonHomePageGraphSection(GetMainFrameEx()->m_homeRibbonPage, doc);
+        LoadRibbonHomePageListSection(homePage);
+        LoadRibbonHomePageHtmlReportSection(homePage);
+        LoadRibbonHomePageExplanationListSection(homePage);
+        LoadRibbonHomePageTextWindowSection(homePage);
+        LoadRibbonHomePageStatisticsReportSection(homePage);
+        LoadRibbonHomePagePlainLanguageGuideSection(homePage);
+        LoadRibbonHomePageGraphSection(homePage, doc);
         }
     else // rtype == RibbonType::MainFrameRibbon
         {
         // settings section
-        auto* settingsPanel = new wxRibbonPanel(GetMainFrameEx()->m_homeRibbonPage, wxID_ANY,
-                                                _(L"Settings"), wxNullBitmap, wxDefaultPosition,
-                                                wxDefaultSize, wxRIBBON_PANEL_NO_AUTO_MINIMISE);
+        auto* settingsPanel =
+            new wxRibbonPanel(homePage, wxID_ANY, _(L"Settings"), wxNullBitmap, wxDefaultPosition,
+                              wxDefaultSize, wxRIBBON_PANEL_NO_AUTO_MINIMISE);
         auto* settingsButtonBar = new wxRibbonButtonBar(settingsPanel);
         settingsButtonBar->AddDropdownButton(XRCID("ID_PRINT_OPTIONS"), _(L"Printing"),
                                              ReadSvgIcon(L"ribbon/print.svg"),
@@ -3123,9 +3037,9 @@ void ReadabilityApp::LoadRibbonHomePage(wxRibbonBar* ribbon, const RibbonType rt
         settingsButtonBar->SetKeyTip(XRCID("ID_EDIT_DICTIONARY"), _DT(L"K"));
         settingsButtonBar->SetKeyTip(wxID_PREFERENCES, _DT(L"C"));
         // test section
-        auto* readabilityTestsPanel = new wxRibbonPanel(
-            GetMainFrameEx()->m_homeRibbonPage, wxID_ANY, _(L"Readability Tests"), wxNullBitmap,
-            wxDefaultPosition, wxDefaultSize, wxRIBBON_PANEL_NO_AUTO_MINIMISE);
+        auto* readabilityTestsPanel =
+            new wxRibbonPanel(homePage, wxID_ANY, _(L"Readability Tests"), wxNullBitmap,
+                              wxDefaultPosition, wxDefaultSize, wxRIBBON_PANEL_NO_AUTO_MINIMISE);
         auto* readabilityTestsBar = new wxRibbonButtonBar(readabilityTestsPanel);
         readabilityTestsBar->AddDropdownButton(XRCID("ID_CUSTOM_TESTS"), _(L"Custom"),
                                                ReadSvgIcon(L"ribbon/formula.svg"),
@@ -3149,9 +3063,9 @@ void ReadabilityApp::LoadRibbonHomePage(wxRibbonBar* ribbon, const RibbonType rt
         readabilityTestsBar->SetKeyTip(XRCID("ID_WORD_LISTS"), _DT(L"W"));
         readabilityTestsBar->SetKeyTip(XRCID("ID_BLANK_GRAPHS"), _DT(L"G"));
         // tools section
-        auto* toolsPanel = new wxRibbonPanel(GetMainFrameEx()->m_homeRibbonPage, wxID_ANY,
-                                             _(L"Tools"), wxNullBitmap, wxDefaultPosition,
-                                             wxDefaultSize, wxRIBBON_PANEL_NO_AUTO_MINIMISE);
+        auto* toolsPanel =
+            new wxRibbonPanel(homePage, wxID_ANY, _(L"Tools"), wxNullBitmap, wxDefaultPosition,
+                              wxDefaultSize, wxRIBBON_PANEL_NO_AUTO_MINIMISE);
         auto* toolButtonBar = new wxRibbonButtonBar(toolsPanel);
         toolButtonBar->AddButton(XRCID("ID_WEB_HARVEST"), _(L"Web Harvester"),
                                  ReadSvgIcon(L"ribbon/web-export.svg"),
@@ -3169,9 +3083,9 @@ void ReadabilityApp::LoadRibbonHomePage(wxRibbonBar* ribbon, const RibbonType rt
 #endif
 
         // image section
-        auto* imagePanel = new wxRibbonPanel(GetMainFrameEx()->m_homeRibbonPage, wxID_ANY,
-                                             _(L"Image"), wxNullBitmap, wxDefaultPosition,
-                                             wxDefaultSize, wxRIBBON_PANEL_NO_AUTO_MINIMISE);
+        auto* imagePanel =
+            new wxRibbonPanel(homePage, wxID_ANY, _(L"Image"), wxNullBitmap, wxDefaultPosition,
+                              wxDefaultSize, wxRIBBON_PANEL_NO_AUTO_MINIMISE);
         auto* imageButtonBar = new wxRibbonButtonBar(imagePanel);
         imageButtonBar->AddButton(XRCID("ID_TOOLS_MERGE_IMAGES"), _(L"Merge Images"),
                                   ReadSvgIcon(L"ribbon/photos-merge.svg"),
@@ -3183,6 +3097,8 @@ void ReadabilityApp::LoadRibbonHomePage(wxRibbonBar* ribbon, const RibbonType rt
         imageButtonBar->SetKeyTip(XRCID("ID_TOOLS_MERGE_IMAGES"), _DT(L"M"));
         imageButtonBar->SetKeyTip(XRCID("ID_TOOLS_IMAGE_EFFECT"), _DT(L"A"));
         }
+
+    return homePage;
     }
 
 //-----------------------------------
@@ -3690,7 +3606,20 @@ wxRibbonBar* ReadabilityApp::CreateRibbon(wxWindow* frame, const wxDocument* doc
 
     auto* ribbon = new wxRibbonBar(frame, wxID_ANY, wxDefaultPosition, wxDefaultSize,
                                    wxRIBBON_BAR_SHOW_PAGE_ICONS | wxRIBBON_BAR_DEFAULT_STYLE);
-    LoadRibbonHomePage(ribbon, rtype, doc);
+    // File tab (shows the backstage, project windows only)
+    if (rtype != RibbonType::MainFrameRibbon)
+        {
+        auto* filePage = new wxRibbonPage(ribbon, wxID_ANY, _(L"File"));
+        ribbon->SetBackstagePage(filePage);
+        ribbon->SetPageKeyTip(filePage, _DT(L"F"));
+        }
+    auto* homePage = LoadRibbonHomePage(ribbon, rtype, doc);
+    // only the main frame's ribbon belongs to the main frame
+    // (a project's ribbon is destroyed with its window)
+    if (rtype == RibbonType::MainFrameRibbon)
+        {
+        GetMainFrameEx()->m_homeRibbonPage = homePage;
+        }
     auto* documentPage = LoadRibbonDocumentPage(ribbon, rtype);
     auto* readabilityPage = LoadRibbonReadabilityPage(ribbon, rtype);
     auto* toolsPage = LoadRibbonToolsPage(ribbon, rtype);
@@ -3709,7 +3638,7 @@ wxRibbonBar* ReadabilityApp::CreateRibbon(wxWindow* frame, const wxDocument* doc
         }
     auto* helpPage = LoadRibbonHelpPage(ribbon);
 
-    ribbon->SetPageKeyTip(GetMainFrameEx()->GetHomeRibbonPage(), _DT(L"H"));
+    ribbon->SetPageKeyTip(homePage, _DT(L"H"));
     if (documentPage != nullptr)
         {
         ribbon->SetPageKeyTip(documentPage, _DT(L"D"));
@@ -3732,8 +3661,491 @@ wxRibbonBar* ReadabilityApp::CreateRibbon(wxWindow* frame, const wxDocument* doc
     ribbon->SetArtProvider(new wxRibbonMSWFlatArtProvider);
 
     ribbon->Realize();
+    // the File tab comes first, but it shows the backstage rather than being a page
+    ribbon->SetActivePage(homePage);
 
     return ribbon;
+    }
+
+//-----------------------------------
+wxBackstage* ReadabilityApp::CreateBackstage(wxWindow* parent, wxRibbonBar* ribbon,
+                                             wxWindow* content, wxDocument* doc)
+    {
+    const bool isBatchProject = doc->IsKindOf(wxCLASSINFO(BatchProjectDoc));
+    const int margin = parent->FromDIP(30);
+
+    auto* backstage = new wxBackstage(parent);
+    backstage->AddButton(XRCID("ID_BACKSTAGE_NEW"), _(L"New"));
+    backstage->AddButton(XRCID("ID_BACKSTAGE_OPEN"), _(L"Open"));
+    backstage->AddSeparator();
+    backstage->AddButton(XRCID("ID_BACKSTAGE_INFO"), _(L"Info"));
+    // Save and Save As have no pages, so they are just actions
+    backstage->AddButton(XRCID("ID_BACKSTAGE_SAVE"), _(L"Save"));
+    backstage->AddButton(XRCID("ID_BACKSTAGE_SAVE_AS"), _(L"Save As"));
+    backstage->AddSeparator();
+    backstage->AddButton(XRCID("ID_BACKSTAGE_PRINT"), _(L"Print"));
+    backstage->AddButton(XRCID("ID_BACKSTAGE_EXPORT"), _(L"Export"));
+    backstage->AddFlexibleSpace();
+    backstage->AddButton(XRCID("ID_BACKSTAGE_PROPERTIES"), _(L"Properties"));
+    backstage->AddButton(XRCID("ID_BACKSTAGE_CLOSE"), _(L"Close"));
+
+    // the project window handles these like its regular menu commands
+    const auto sendCommand = [backstage](const wxWindowID commandId, const int intValue = 0)
+    {
+        wxCommandEvent commandEvent{ wxEVT_MENU, commandId };
+        commandEvent.SetEventObject(backstage);
+        commandEvent.SetInt(intValue);
+        backstage->ProcessWindowEvent(commandEvent);
+    };
+
+    // a wide button (with an optional description) for a page's list of commands
+    const auto addCommandButton = [backstage, sendCommand, margin,
+                                   this](wxWindow* page, wxSizer* sizer, const wxWindowID commandId,
+                                         const wxString& label, const wxString& iconPath,
+                                         const wxString& description = wxString{})
+    {
+        auto* button =
+            new wxBackstageButton(page, commandId, label, GetResourceManager().GetSVG(iconPath),
+                                  wxBackstageButtonStyle::Wide, description);
+        button->SetMinSize(page->FromDIP(wxSize{ 340, -1 }));
+        sizer->Add(button, wxSizerFlags{}.Border(wxLEFT | wxTOP, margin / 2));
+        backstage->Bind(
+            wxEVT_BUTTON, [sendCommand, commandId](wxCommandEvent&) { sendCommand(commandId); },
+            commandId);
+        return button;
+    };
+
+    // New page
+    auto* newPage = backstage->AddPage(XRCID("ID_BACKSTAGE_NEW"));
+    auto* newSizer = new wxBoxSizer(wxVERTICAL);
+    newSizer->Add(new wxBackstageHeading(newPage, wxID_ANY, _(L"New")),
+                  wxSizerFlags{}.Border(wxLEFT | wxTOP, margin));
+    newSizer->Add(new wxBackstageButton(newPage, XRCID("ID_BACKSTAGE_NEW_PROJECT"),
+                                        _(L"New Project"),
+                                        GetResourceManager().GetSVG(L"ribbon/document.svg"),
+                                        wxBackstageButtonStyle::Card),
+                  wxSizerFlags{}.Border(wxLEFT | wxTOP, margin));
+    newPage->SetSizer(newSizer);
+    backstage->Bind(
+        wxEVT_BUTTON, [sendCommand](wxCommandEvent&) { sendCommand(wxID_NEW); },
+        XRCID("ID_BACKSTAGE_NEW_PROJECT"));
+
+    // Open page
+    auto* openPage = backstage->AddPage(XRCID("ID_BACKSTAGE_OPEN"));
+    auto* openSizer = new wxBoxSizer(wxVERTICAL);
+    openSizer->Add(new wxBackstageHeading(openPage, wxID_ANY, _(L"Open")),
+                   wxSizerFlags{}.Border(wxLEFT | wxTOP, margin));
+
+    auto* openColumns = new wxBoxSizer(wxHORIZONTAL);
+    // left column: Browse
+    openColumns->Add(
+        new wxBackstageButton(openPage, XRCID("ID_BACKSTAGE_OPEN_BROWSE"), _(L"Browse"),
+                              GetResourceManager().GetSVG(L"ribbon/file-open.svg"),
+                              wxBackstageButtonStyle::Wide, _(L"Open an existing project")),
+        wxSizerFlags{}.Top().Border(wxLEFT | wxTOP, margin));
+    // right column: recent files
+    auto* recentColumn = new wxBoxSizer(wxVERTICAL);
+    recentColumn->Add(
+        new wxBackstageHeading(openPage, wxID_ANY, _(L"Recent"), wxBackstageHeadingStyle::Section),
+        wxSizerFlags{}.Border(wxBOTTOM, margin / 2));
+    auto* recentList = new wxBackstageMRUList(openPage, XRCID("ID_BACKSTAGE_RECENT_LIST"));
+    recentList->SetEmptyText(_(L"You haven't opened any projects recently."));
+    // projects are shown with the app's icon rather than a generic file icon
+    recentList->SetIconProvider([appIcon = GetResourceManager().GetSVG(L"ribbon/app-logo.svg")](
+                                    const wxString&) { return appIcon; });
+    recentList->SetMinSize(openPage->FromDIP(wxSize{ 560, 340 }));
+    recentColumn->Add(recentList, wxSizerFlags{ 1 }.Expand());
+    openColumns->Add(recentColumn, wxSizerFlags{ 1 }.Expand().Border(wxALL, margin));
+
+    openSizer->Add(openColumns, wxSizerFlags{ 1 }.Expand());
+    openPage->SetSizer(openSizer);
+
+    // the file history changes while the app runs, so refresh before showing the page
+    recentList->SetFiles(*GetDocManager()->GetFileHistory());
+    backstage->Bind(
+        wxEVT_BACKSTAGE_CLICKED,
+        [this, recentList](wxNotifyEvent& event)
+        {
+            recentList->SetFiles(*GetDocManager()->GetFileHistory());
+            event.Skip();
+        },
+        XRCID("ID_BACKSTAGE_OPEN"));
+    backstage->Bind(
+        wxEVT_BUTTON, [sendCommand](wxCommandEvent&) { sendCommand(wxID_OPEN); },
+        XRCID("ID_BACKSTAGE_OPEN_BROWSE"));
+    backstage->Bind(
+        wxEVT_BACKSTAGE_ITEM_CLICKED,
+        [this, recentList](wxCommandEvent& event)
+        {
+            // open it through the file history's menu command, which also removes
+            // a file that no longer exists from the history
+            const auto* fileHistory = GetDocManager()->GetFileHistory();
+            for (size_t i = 0; i < fileHistory->GetCount(); ++i)
+                {
+                if (fileHistory->GetHistoryFile(i) == event.GetString())
+                    {
+                    wxCommandEvent mruEvent{ wxEVT_MENU, wxID_FILE1 + static_cast<wxWindowID>(i) };
+                    GetDocManager()->ProcessEvent(mruEvent);
+                    recentList->SetFiles(*fileHistory);
+                    return;
+                    }
+                }
+        },
+        XRCID("ID_BACKSTAGE_RECENT_LIST"));
+
+    // Print page
+    auto* printPage = backstage->AddPage(XRCID("ID_BACKSTAGE_PRINT"));
+    auto* printSizer = new wxBoxSizer(wxVERTICAL);
+    printSizer->Add(new wxBackstageHeading(printPage, wxID_ANY, _(L"Print")),
+                    wxSizerFlags{}.Border(wxLEFT | wxTOP, margin));
+    // don't use stock wxID_PRINT because of event handling issues under GTK+
+    auto* printButton = new wxBackstageButton(printPage, XRCID("ID_PRINT"), _(L"Print"),
+                                              GetResourceManager().GetSVG(L"ribbon/print.svg"));
+    printButton->SetIconSize(wxSize{ 48, 48 });
+    printSizer->Add(printButton, wxSizerFlags{}.Border(wxLEFT | wxTOP, margin));
+    backstage->Bind(
+        wxEVT_BUTTON, [sendCommand](wxCommandEvent&) { sendCommand(XRCID("ID_PRINT")); },
+        XRCID("ID_PRINT"));
+
+    printSizer->Add(new wxBackstageHeading(printPage, wxID_ANY, _(L"Settings"),
+                                           wxBackstageHeadingStyle::Section),
+                    wxSizerFlags{}.Border(wxLEFT | wxTOP, margin));
+// macOS's and GTK+'s print dialogs have their own built-in preview option
+#ifdef __WXMSW__
+    addCommandButton(printPage, printSizer, wxID_PREVIEW, _(L"Print Preview"),
+                     L"ribbon/preview.svg");
+#endif
+    addCommandButton(printPage, printSizer, wxID_PRINT_SETUP, _(L"Page Setup"),
+                     L"ribbon/print-setup.svg");
+    addCommandButton(printPage, printSizer, XRCID("ID_PRINTER_HEADER_FOOTER"),
+                     _(L"Headers & Footers"), L"ribbon/print-header-footer.svg");
+    addCommandButton(printPage, printSizer, XRCID("ID_EDIT_WATERMARK"), _(L"Watermark"),
+                     L"ribbon/watermark.svg");
+    printPage->SetSizer(printSizer);
+
+    // Export page
+    auto* exportPage = backstage->AddPage(XRCID("ID_BACKSTAGE_EXPORT"));
+    auto* exportSizer = new wxBoxSizer(wxVERTICAL);
+    exportSizer->Add(new wxBackstageHeading(exportPage, wxID_ANY, _(L"Export")),
+                     wxSizerFlags{}.Border(wxLEFT | wxTOP, margin));
+
+    // the window selected in the sidebar, which is only shown when there is one
+    auto* windowExportSizer = new wxBoxSizer(wxVERTICAL);
+    windowExportSizer->Add(new wxBackstageHeading(exportPage, wxID_ANY, _(L"Selected Window"),
+                                                  wxBackstageHeadingStyle::Section),
+                           wxSizerFlags{}.Border(wxLEFT | wxTOP, margin));
+    auto* windowExportButton =
+        new wxBackstageButton(exportPage, XRCID("ID_BACKSTAGE_EXPORT_WINDOW"), _(L"Export"),
+                              GetResourceManager().GetSVG(L"ribbon/export.svg"));
+    windowExportButton->SetIconSize(wxSize{ 64, 64 });
+    windowExportSizer->Add(windowExportButton, wxSizerFlags{}.Border(wxLEFT | wxTOP, margin));
+    auto* windowExportDescription = new wxStaticText(exportPage, wxID_ANY, wxString{});
+    windowExportSizer->Add(windowExportDescription,
+                           wxSizerFlags{}.Border(wxLEFT | wxTOP, margin / 2));
+    exportSizer->Add(windowExportSizer, wxSizerFlags{}.Expand());
+    // the project window exports its selected window through its regular export handler
+    backstage->Bind(
+        wxEVT_BUTTON, [sendCommand](wxCommandEvent&) { sendCommand(XRCID("ID_SAVE_ITEM")); },
+        XRCID("ID_BACKSTAGE_EXPORT_WINDOW"));
+
+    // the project-level exports (batch projects only), which only need a heading
+    // when a window's export is shown
+    wxBackstageHeading* projectExportHeading{ nullptr };
+    if (isBatchProject)
+        {
+        projectExportHeading = new wxBackstageHeading(exportPage, wxID_ANY, _(L"Project"),
+                                                      wxBackstageHeadingStyle::Section);
+        exportSizer->Add(projectExportHeading, wxSizerFlags{}.Border(wxLEFT | wxTOP, margin));
+        addCommandButton(exportPage, exportSizer, XRCID("ID_EXPORT_SCORES_AND_STATISTICS"),
+                         _(L"Scores & Statistics"), L"ribbon/report.svg");
+        addCommandButton(exportPage, exportSizer, XRCID("ID_EXPORT_STATISTICS"),
+                         _(L"Statistics Report"), L"ribbon/report.svg");
+        }
+
+    // Export All, in its own section
+    exportSizer->Add(new wxBackstageHeading(exportPage, wxID_ANY, _(L"Export All"),
+                                            wxBackstageHeadingStyle::Section),
+                     wxSizerFlags{}.Border(wxLEFT | wxTOP, margin));
+    auto* exportAllButton = new wxBackstageButton(
+        exportPage, XRCID("ID_BACKSTAGE_EXPORT_ALL"), _(L"Export All"),
+        GetResourceManager().GetSVG(L"ribbon/export-all-report.svg"), wxBackstageButtonStyle::Wide,
+        _(L"Export all of the project's results at once"));
+    exportAllButton->ShowDropDownArrow();
+    exportAllButton->SetMinSize(exportPage->FromDIP(wxSize{ 340, -1 }));
+    exportSizer->Add(exportAllButton, wxSizerFlags{}.Border(wxLEFT | wxTOP, margin / 2));
+
+    // less common exports, at the bottom
+    exportSizer->Add(
+        new wxBackstageHeading(exportPage, wxID_ANY, _(L"Other"), wxBackstageHeadingStyle::Section),
+        wxSizerFlags{}.Border(wxLEFT | wxTOP, margin));
+    addCommandButton(exportPage, exportSizer, XRCID("ID_EXPORT_FILTERED_DOCUMENT"),
+                     _(L"Filtered Document"), L"ribbon/filter.svg");
+    if (isBatchProject)
+        {
+        addCommandButton(exportPage, exportSizer, XRCID("ID_BATCH_EXPORT_FILTERED_DOCUMENTS"),
+                         _(L"Batch Export Filtered Documents"), L"ribbon/filter.svg");
+        }
+    exportPage->SetSizer(exportSizer);
+
+    // the export method is chosen from the button's menu
+    backstage->Bind(
+        wxEVT_BUTTON,
+        [this, exportAllButton, sendCommand](wxCommandEvent&)
+        {
+            wxMenu menu;
+            auto* singleReportItem = new wxMenuItem(&menu, wxID_ANY, _(L"Single Report (HTML)..."));
+            singleReportItem->SetBitmap(
+                GetResourceManager().GetSVG(L"ribbon/export-all-report.svg"));
+            menu.Append(singleReportItem);
+            // TRANSLATORS: Different (multiple) files. "Separate" is not a verb here.
+            auto* separateFilesItem = new wxMenuItem(&menu, wxID_ANY, _(L"Separate Files..."));
+            separateFilesItem->SetBitmap(GetResourceManager().GetSVG(L"ribbon/export-all.svg"));
+            menu.Append(separateFilesItem);
+
+            const int selectedId = exportAllButton->GetPopupMenuSelectionFromUser(
+                menu, wxPoint{ 0, exportAllButton->GetSize().GetHeight() });
+            if (selectedId == singleReportItem->GetId())
+                {
+                sendCommand(XRCID("ID_EXPORT_ALL"),
+                            static_cast<int>(BaseProjectView::ExportAllMethod::SingleReport));
+                }
+            else if (selectedId == separateFilesItem->GetId())
+                {
+                sendCommand(XRCID("ID_EXPORT_ALL"),
+                            static_cast<int>(BaseProjectView::ExportAllMethod::SeparateFiles));
+                }
+        },
+        XRCID("ID_BACKSTAGE_EXPORT_ALL"));
+
+    // shows the selected window's export (and the project heading below it)
+    // only if a window is selected, and names the window on the button
+    const auto refreshWindowExport = [this, doc, exportPage, exportSizer, windowExportSizer,
+                                      windowExportButton, windowExportDescription,
+                                      projectExportHeading]()
+    {
+        auto* view = dynamic_cast<BaseProjectView*>(doc->GetFirstView());
+        const wxWindow* activeWindow = (view != nullptr) ? view->GetActiveProjectWindow() : nullptr;
+        if (activeWindow != nullptr)
+            {
+            wxString iconPath{ L"ribbon/document.svg" };
+            wxString description{ _(L"Exports the selected text window.") };
+            if (activeWindow->IsKindOf(wxCLASSINFO(Wisteria::Canvas)))
+                {
+                iconPath = L"ribbon/bar-chart.svg";
+                description = _(L"Exports the selected graph to an image file.");
+                }
+            else if (activeWindow->IsKindOf(wxCLASSINFO(Wisteria::UI::ListCtrlEx)) ||
+                     activeWindow->IsKindOf(wxCLASSINFO(ExplanationListCtrl)))
+                {
+                iconPath = L"ribbon/spreadsheet.svg";
+                description = _(L"Exports the selected list.");
+                }
+            else if (activeWindow->IsKindOf(wxCLASSINFO(wxHtmlWindow)) ||
+                     activeWindow->IsKindOf(wxCLASSINFO(wxWebView)))
+                {
+                iconPath = L"ribbon/report.svg";
+                description = _(L"Exports the selected report.");
+                }
+            windowExportButton->SetLabel(wxString::Format(
+                // TRANSLATORS: %s is the name of a window (e.g., a graph or list)
+                _(L"Export %s"), wxControl::EscapeMnemonics(activeWindow->GetName())));
+            windowExportButton->SetIcon(GetResourceManager().GetSVG(iconPath));
+            windowExportDescription->SetLabel(description);
+            }
+        exportSizer->Show(windowExportSizer, activeWindow != nullptr, true);
+        if (projectExportHeading != nullptr)
+            {
+            exportSizer->Show(projectExportHeading, activeWindow != nullptr);
+            }
+        exportPage->Layout();
+        // Layout() doesn't update a scrolled window's scrollable area
+        exportPage->FitInside();
+    };
+    refreshWindowExport();
+
+    // a different window (or none) may be selected since the page was last shown
+    backstage->Bind(
+        wxEVT_BACKSTAGE_CLICKED,
+        [refreshWindowExport](wxNotifyEvent& event)
+        {
+            refreshWindowExport();
+            event.Skip();
+        },
+        XRCID("ID_BACKSTAGE_EXPORT"));
+    // the backstage reopens on the page it was closed on, which may be this one
+    backstage->Bind(wxEVT_SHOW,
+                    [refreshWindowExport](wxShowEvent& event)
+                    {
+                        if (event.IsShown())
+                            {
+                            refreshWindowExport();
+                            }
+                        event.Skip();
+                    });
+
+    // Info page
+    auto* infoPage = backstage->AddPage(XRCID("ID_BACKSTAGE_INFO"));
+    auto* infoSizer = new wxBoxSizer(wxVERTICAL);
+    infoSizer->Add(new wxBackstageHeading(infoPage, wxID_ANY, _(L"Info")),
+                   wxSizerFlags{}.Border(wxLEFT | wxTOP, margin));
+
+    auto* infoColumns = new wxBoxSizer(wxHORIZONTAL);
+
+    // project name, folder, and file actions
+    auto* infoMainSizer = new wxBoxSizer(wxVERTICAL);
+    auto* projectName =
+        new wxBackstageHeading(infoPage, wxID_ANY, wxString{}, wxBackstageHeadingStyle::Section);
+    infoMainSizer->Add(projectName, wxSizerFlags{}.Border(wxBOTTOM, margin / 6));
+    auto* pathSizer = new wxBoxSizer(wxHORIZONTAL);
+    auto* projectFolder = new wxStaticText(infoPage, wxID_ANY, wxString{}, wxDefaultPosition,
+                                           wxDefaultSize, wxST_ELLIPSIZE_MIDDLE);
+    projectFolder->SetMinSize(infoPage->FromDIP(wxSize{ 420, -1 }));
+    pathSizer->Add(projectFolder, wxSizerFlags{ 1 }.CenterVertical());
+    auto* copyPathButton = new wxBitmapButton(
+        infoPage, XRCID("ID_BACKSTAGE_COPY_PATH"), GetResourceManager().GetSVG(L"ribbon/copy.svg"),
+        wxDefaultPosition, infoPage->FromDIP(wxSize{ 16, 16 }), wxBORDER_SIMPLE);
+    pathSizer->Add(copyPathButton, wxSizerFlags{}.CenterVertical().Border(wxLEFT, margin / 4));
+    infoMainSizer->Add(pathSizer, wxSizerFlags{}.Border(wxBOTTOM, margin / 2));
+    infoColumns->Add(infoMainSizer, wxSizerFlags{ 1 }.Border(wxLEFT | wxTOP, margin));
+
+    // properties and dates
+    auto* infoPropertiesSizer = new wxBoxSizer(wxVERTICAL);
+    auto* infoGrid = new wxFlexGridSizer(2, wxSize{ margin, margin / 6 });
+    const auto addInfoSection = [infoPage, infoGrid, margin](const wxString& title)
+    {
+        infoGrid->Add(
+            new wxBackstageHeading(infoPage, wxID_ANY, title, wxBackstageHeadingStyle::Section),
+            wxSizerFlags{}.Border(wxTOP, margin / 2));
+        infoGrid->AddSpacer(0);
+    };
+    const auto addInfoRow = [infoPage, infoGrid](const wxString& label)
+    {
+        infoGrid->Add(new wxStaticText(infoPage, wxID_ANY, label));
+        auto* value = new wxStaticText(infoPage, wxID_ANY, wxString{});
+        infoGrid->Add(value);
+        return value;
+    };
+    addInfoSection(_(L"Properties"));
+    auto* sizeValue = addInfoRow(_(L"Size"));
+    addInfoSection(_(L"Related Dates"));
+    auto* modifiedValue = addInfoRow(_(L"Last Modified"));
+    auto* createdValue = addInfoRow(_(L"Created"));
+    infoPropertiesSizer->Add(infoGrid);
+    infoColumns->Add(infoPropertiesSizer, wxSizerFlags{}.Top().Border(wxALL, margin));
+
+    infoSizer->Add(infoColumns, wxSizerFlags{ 1 }.Expand());
+    infoPage->SetSizer(infoSizer);
+
+    // everything that can be known about the project's file
+    const auto refreshInfo = [doc, projectName, projectFolder, copyPathButton, sizeValue,
+                              modifiedValue, createdValue, infoPage]()
+    {
+        const wxString notSaved{ _(L"Not saved yet") };
+        const wxFileName projectFile{ doc->GetFilename() };
+        const bool fileExists = projectFile.IsOk() && projectFile.FileExists();
+
+        projectName->SetLabel(doc->GetUserReadableName());
+        projectFolder->SetLabel(fileExists ? projectFile.GetPath() : notSaved);
+        copyPathButton->Enable(fileExists);
+
+        wxDateTime modified;
+        wxDateTime created;
+        if (fileExists)
+            {
+            projectFile.GetTimes(nullptr, &modified, &created);
+            }
+        const auto formatDate = [&notSaved](const wxDateTime& date)
+        { return date.IsValid() ? date.FormatDate() + L" " + date.FormatTime() : notSaved; };
+        sizeValue->SetLabel(fileExists ? projectFile.GetHumanReadableSize() : notSaved);
+        modifiedValue->SetLabel(formatDate(modified));
+        createdValue->SetLabel(formatDate(created));
+
+        infoPage->Layout();
+        infoPage->FitInside();
+    };
+    refreshInfo();
+
+    // the project may have been saved since the page was last shown
+    backstage->Bind(
+        wxEVT_BACKSTAGE_CLICKED,
+        [refreshInfo](wxNotifyEvent& event)
+        {
+            refreshInfo();
+            event.Skip();
+        },
+        XRCID("ID_BACKSTAGE_INFO"));
+    // the backstage reopens on the page it was closed on, which may be this one
+    backstage->Bind(wxEVT_SHOW,
+                    [refreshInfo](wxShowEvent& event)
+                    {
+                        if (event.IsShown())
+                            {
+                            refreshInfo();
+                            }
+                        event.Skip();
+                    });
+
+    copyPathButton->Bind(wxEVT_BUTTON,
+                         [doc](wxCommandEvent&)
+                         {
+                             if (wxTheClipboard->Open())
+                                 {
+                                 wxTheClipboard->SetData(new wxTextDataObject(doc->GetFilename()));
+                                 wxTheClipboard->Close();
+                                 }
+                         });
+
+    // Save, Save As, and Properties have no pages, so they are just actions
+    // that are routed to the project window's regular handlers
+    // (the backstage stays open after saving, so update Info in case it is showing)
+    backstage->Bind(
+        wxEVT_BACKSTAGE_CLICKED,
+        [sendCommand, refreshInfo](wxNotifyEvent&)
+        {
+            sendCommand(XRCID("ID_SAVE_PROJECT"));
+            refreshInfo();
+        },
+        XRCID("ID_BACKSTAGE_SAVE"));
+    backstage->Bind(
+        wxEVT_BACKSTAGE_CLICKED,
+        [sendCommand, refreshInfo](wxNotifyEvent&)
+        {
+            sendCommand(XRCID("ID_SAVE_PROJECT_AS"));
+            refreshInfo();
+        },
+        XRCID("ID_BACKSTAGE_SAVE_AS"));
+    backstage->Bind(
+        wxEVT_BACKSTAGE_CLICKED,
+        [sendCommand, refreshWindowExport](wxNotifyEvent&)
+        {
+            sendCommand(wxID_PROPERTIES);
+            // the backstage stays on its current page, and a reanalysis may have rebuilt
+            // the windows, so update Export in case it is showing
+            refreshWindowExport();
+        },
+        XRCID("ID_BACKSTAGE_PROPERTIES"));
+
+    // Close has no page, so it is just an action
+    backstage->Bind(
+        wxEVT_BACKSTAGE_CLICKED,
+        [this, doc](wxNotifyEvent&)
+        {
+            // closing destroys the project window that this backstage lives in
+            // (the weak ref is cleared if the document is closed before then)
+            CallAfter(
+                [this, docRef = wxWeakRef<wxDocument>{ doc }]()
+                {
+                    if (docRef != nullptr)
+                        {
+                        GetDocManager()->CloseDocument(docRef.get());
+                        }
+                });
+        },
+        XRCID("ID_BACKSTAGE_CLOSE"));
+
+    backstage->Hide();
+    ribbon->SetBackstage(backstage, content);
+    return backstage;
     }
 
 //---------------------------------------------------

@@ -161,12 +161,6 @@ class ProjectDocChildFrame : public wxDocChildFrame
         OnDocumentRefresh(cmd);
         }
 
-    void OnOpenDropdown(wxRibbonButtonBarEvent& evt) { evt.PopupMenu(&m_fileOpenMenu); }
-
-    void OnSaveDropdown(wxRibbonButtonBarEvent& evt);
-
-    void OnExportDropdown(wxRibbonButtonBarEvent& evt) { evt.PopupMenu(&m_exportMenu); }
-
     void OnLongSentencesDropdown(wxRibbonButtonBarEvent& event)
         {
         event.PopupMenu(&m_longSentencesMenu);
@@ -224,8 +218,6 @@ class ProjectDocChildFrame : public wxDocChildFrame
     void OnCustomTestsDropdown(wxRibbonButtonBarEvent& evt) { evt.PopupMenu(&m_customTestsMenu); }
 
     void OnTestBundlesDropdown(wxRibbonButtonBarEvent& evt) { evt.PopupMenu(&m_testsBundleMenu); }
-
-    void OnPrintDropdown(wxRibbonButtonBarEvent& evt) { evt.PopupMenu(&m_printMenu); }
 
     void OnExampleDropdown(wxRibbonButtonBarEvent& evt) { evt.PopupMenu(&m_exampleMenu); }
 
@@ -344,9 +336,6 @@ class ProjectDocChildFrame : public wxDocChildFrame
 
     wxMenu* m_testsBundleRegularMenu{ nullptr };
     wxMenu* m_customTestsRegularMenu{ nullptr };
-    wxMenu m_fileOpenMenu;
-    wxMenu m_saveMenu;
-    wxMenu m_exportMenu;
     wxMenu m_longSentencesMenu;
     wxMenu m_histoBarLabelsMenu;
     wxMenu m_numeralSyllabicationMenu;
@@ -365,7 +354,6 @@ class ProjectDocChildFrame : public wxDocChildFrame
     wxMenu m_blankGraphMenu;
     wxMenu m_customTestsMenu;
     wxMenu m_testsBundleMenu;
-    wxMenu m_printMenu;
     wxMenu m_graphSortMenu;
     wxMenu m_exampleMenu;
     wxMenu m_gradeScaleMenu;

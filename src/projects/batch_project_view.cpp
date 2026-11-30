@@ -83,15 +83,12 @@ wxIMPLEMENT_DYNAMIC_CLASS(BatchProjectView, BaseProjectView)
     Bind(wxEVT_RIBBONBUTTONBAR_CLICKED, &BatchProjectView::OnRibbonButtonCommand, this,
          wxID_SELECTALL);
     Bind(wxEVT_RIBBONBUTTONBAR_CLICKED, &BatchProjectView::OnRibbonButtonCommand, this, wxID_COPY);
-    Bind(wxEVT_RIBBONBUTTONBAR_CLICKED, &BatchProjectView::OnRibbonButtonCommand, this, wxID_PRINT);
     Bind(wxEVT_RIBBONBUTTONBAR_CLICKED, &BatchProjectView::OnRibbonButtonCommand, this,
          wxID_ZOOM_IN);
     Bind(wxEVT_RIBBONBUTTONBAR_CLICKED, &BatchProjectView::OnRibbonButtonCommand, this,
          wxID_ZOOM_OUT);
     Bind(wxEVT_RIBBONBUTTONBAR_CLICKED, &BatchProjectView::OnRibbonButtonCommand, this,
          wxID_ZOOM_FIT);
-    Bind(wxEVT_RIBBONBUTTONBAR_CLICKED, &BatchProjectView::OnRibbonButtonCommand, this,
-         XRCID("ID_SAVE_ITEM"));
     Bind(wxEVT_RIBBONBUTTONBAR_CLICKED, &BatchProjectView::OnRibbonButtonCommand, this,
          XRCID("ID_VIEW_ITEM"));
     Bind(wxEVT_RIBBONBUTTONBAR_CLICKED, &BatchProjectView::OnRibbonButtonCommand, this,
@@ -100,9 +97,6 @@ wxIMPLEMENT_DYNAMIC_CLASS(BatchProjectView, BaseProjectView)
          XRCID("ID_SEND_TO_STANDARD_PROJECT"));
     Bind(wxEVT_RIBBONBUTTONBAR_CLICKED, &BatchProjectView::OnRibbonButtonCommand, this,
          XRCID("ID_LAUNCH_SOURCE_FILE"));
-    Bind(wxEVT_RIBBONBUTTONBAR_CLICKED, &BatchProjectView::OnRibbonButtonCommand, this, wxID_NEW);
-    Bind(wxEVT_RIBBONBUTTONBAR_CLICKED, &BatchProjectView::OnRibbonButtonCommand, this, wxID_OPEN);
-    Bind(wxEVT_RIBBONBUTTONBAR_CLICKED, &BatchProjectView::OnRibbonButtonCommand, this, wxID_SAVE);
 
     Bind(wxEVT_RIBBONBUTTONBAR_CLICKED, &BatchProjectView::OnLongFormat, this,
          XRCID("ID_LONG_FORMAT"));
@@ -222,17 +216,6 @@ wxIMPLEMENT_DYNAMIC_CLASS(BatchProjectView, BaseProjectView)
     Bind(wxEVT_MENU, &BatchProjectView::OnMenuCommand, this, wxID_ZOOM_FIT);
 
     Bind(
-        wxEVT_RIBBONBUTTONBAR_CLICKED,
-        [this]([[maybe_unused]] wxCommandEvent&)
-        {
-            auto* projDoc = dynamic_cast<BatchProjectDoc*>(GetDocument());
-            if (projDoc != nullptr)
-                {
-                projDoc->Save();
-                }
-        },
-        XRCID("ID_SAVE_PROJECT"));
-    Bind(
         wxEVT_MENU,
         [this]([[maybe_unused]] wxCommandEvent&)
         {
@@ -242,6 +225,7 @@ wxIMPLEMENT_DYNAMIC_CLASS(BatchProjectView, BaseProjectView)
                 projDoc->Save();
                 }
         },
+        // not wxID_SAVE, which has event handling issues under GTK+
         XRCID("ID_SAVE_PROJECT"));
     Bind(
         wxEVT_MENU,
@@ -373,7 +357,7 @@ void BatchProjectView::OnPaneShowOrHide(wxRibbonButtonBarEvent& event)
             m_statsReport->Show(!m_statsReport->IsShown());
             }
         }
-    GetPanel()->Layout();
+    GetWorkSpacePanel()->Layout();
     }
 
 //------------------------------------------------------
@@ -605,7 +589,7 @@ bool BatchProjectView::OnCreate(wxDocument* doc, long flags)
         return false;
         }
 
-    m_testExplanations = wxWebView::New(GetPanel(), wxID_ANY);
+    m_testExplanations = wxWebView::New(GetWorkSpacePanel(), wxID_ANY);
     if (m_testExplanations != nullptr)
         {
         m_testExplanations->Hide();
@@ -619,7 +603,7 @@ bool BatchProjectView::OnCreate(wxDocument* doc, long flags)
         GetWorkSpaceSizer()->Add(m_testExplanations, wxSizerFlags{ 1 }.Expand());
         }
 
-    m_statsReport = wxWebView::New(GetPanel(), wxID_ANY);
+    m_statsReport = wxWebView::New(GetWorkSpacePanel(), wxID_ANY);
     if (m_statsReport != nullptr)
         {
         m_statsReport->Hide();
@@ -1429,14 +1413,8 @@ void BatchProjectView::OnItemSelected(wxCommandEvent& event)
             }
         }
 
-    // add the label for the window type to the export menu item
+    // add the label for the window type to the menu bar's export item
     wxASSERT(GetActiveProjectWindow());
-    if (auto* exportMenuItem{ GetDocFrame()->m_exportMenu.FindChildItem(XRCID("ID_SAVE_ITEM")) };
-        exportMenuItem != nullptr && GetActiveProjectWindow() != nullptr)
-        {
-        exportMenuItem->SetItemLabel(
-            wxString::Format(_(L"Export %s..."), GetActiveProjectWindow()->GetName()));
-        }
     if (GetMenuBar() != nullptr)
         {
         GetMenuBar()->SetLabel(
@@ -2608,15 +2586,7 @@ bool BatchProjectView::ExportAllToHtml(
 void BatchProjectView::OnRibbonButtonCommand(wxRibbonButtonBarEvent& event)
     {
     wxCommandEvent cmd(wxEVT_MENU, event.GetId());
-    // the document frame needs to handle document events
-    if (event.GetId() == wxID_OPEN || event.GetId() == wxID_NEW || event.GetId() == wxID_SAVE)
-        {
-        GetDocFrame()->ProcessWindowEvent(cmd);
-        }
-    else
-        {
-        OnMenuCommand(cmd);
-        }
+    OnMenuCommand(cmd);
     }
 
 //---------------------------------------------------
@@ -2872,22 +2842,31 @@ void BatchProjectView::OnMenuCommand(wxCommandEvent& event)
         }
     else if (event.GetId() == XRCID("ID_EXPORT_ALL"))
         {
-        wxArrayString choices, descriptions;
-        choices.Add(_(L"Single report"));
-        descriptions.Add(_(L"Saves the results into a single <span style='font-weight: bold;'>"
-                           "HTML</span> report."));
-        choices.Add(_(L"Separate files"));
-        descriptions.Add(_(L"Saves each result window to a separate file."));
-        Wisteria::UI::RadioBoxDlg exportTypesDlg(GetDocFrame(), _(L"Select How to Export"),
-                                                 wxString{}, _(L"Export methods:"),
-                                                 _(L"Export All"), choices, descriptions);
-        if (exportTypesDlg.ShowModal() != wxID_OK)
+        // the caller (e.g., the backstage) may have already chosen how to export
+        auto exportMethod = static_cast<ExportAllMethod>(event.GetInt());
+        if (exportMethod != ExportAllMethod::SingleReport &&
+            exportMethod != ExportAllMethod::SeparateFiles)
             {
-            return;
+            wxArrayString choices, descriptions;
+            choices.Add(_(L"Single report"));
+            descriptions.Add(_(L"Saves the results into a single "
+                               "<span style='font-weight: bold;'>HTML</span> report."));
+            choices.Add(_(L"Separate files"));
+            descriptions.Add(_(L"Saves each result window to a separate file."));
+            Wisteria::UI::RadioBoxDlg exportTypesDlg(GetDocFrame(), _(L"Select How to Export"),
+                                                     wxString{}, _(L"Export methods:"),
+                                                     _(L"Export All"), choices, descriptions);
+            if (exportTypesDlg.ShowModal() != wxID_OK)
+                {
+                return;
+                }
+            exportMethod = (exportTypesDlg.GetSelection() == 0) ? ExportAllMethod::SingleReport :
+                                                                  ExportAllMethod::SeparateFiles;
             }
+        const bool singleReport{ exportMethod == ExportAllMethod::SingleReport };
 
         const BaseProjectDoc::UndoScope undo{ GetDocument(), _(L"Change Export Options") };
-        ExportAllDlg dlg(GetDocFrame(), doc, (exportTypesDlg.GetSelection() == 0));
+        ExportAllDlg dlg(GetDocFrame(), doc, singleReport);
         if ((m_activeWindow != nullptr) && m_activeWindow->GetClientSize().IsFullySpecified())
             {
             dlg.GetImageExportOptions().m_imageSize = m_activeWindow->GetClientSize();
@@ -2897,7 +2876,7 @@ void BatchProjectView::OnMenuCommand(wxCommandEvent& event)
             {
             return;
             }
-        if (exportTypesDlg.GetSelection() == 0)
+        if (singleReport)
             {
             ExportAllToHtml(dlg.GetFilePath(), dlg.GetExportGraphExt(),
                             dlg.IsExportingHardWordLists(), dlg.IsExportingSentencesBreakdown(),

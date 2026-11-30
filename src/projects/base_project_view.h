@@ -77,6 +77,19 @@ class BaseProjectView : public wxView
 
     ~BaseProjectView() override;
 
+    /// @brief How an @c ID_EXPORT_ALL command exports, which is sent as the event's int.
+    /// @details This lets callers that already know the method (e.g., the backstage)
+    ///     skip asking the user for it.
+    enum class ExportAllMethod
+        {
+        /// @brief Ask the user how to export.
+        Ask,
+        /// @brief Export everything into a single HTML report.
+        SingleReport,
+        /// @brief Export each result window into a separate file.
+        SeparateFiles
+        };
+
     void SetLeftPaneSize(const int leftPaneWidth)
         {
         m_splitter->SetMinimumPaneSize(leftPaneWidth);
@@ -168,11 +181,11 @@ class BaseProjectView : public wxView
         return m_frame;
         }
 
-    /// @returns The panel inside the frame that hosts the frame's controls.
+    /// @returns The panel below the ribbon that hosts the workspace (and its info and search bars).
     [[nodiscard]]
-    wxPanel* GetPanel() noexcept
+    wxPanel* GetWorkSpacePanel() noexcept
         {
-        return m_panel;
+        return m_workSpacePanel;
         }
 
     [[nodiscard]]
@@ -1003,6 +1016,8 @@ class BaseProjectView : public wxView
 
     ProjectDocChildFrame* m_frame{ nullptr };
     wxPanel* m_panel{ nullptr };
+    // everything below the ribbon, which the backstage replaces while it is shown
+    wxPanel* m_workSpacePanel{ nullptr };
     wxRibbonBar* m_ribbon{ nullptr };
     Wisteria::UI::SideBar* m_sideBar{ nullptr };
     wxAuiToolBar* m_quickToolbar{ nullptr };

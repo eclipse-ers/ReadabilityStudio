@@ -260,9 +260,9 @@ ReadabilityAppOptions::ReadabilityAppOptions()
                        wxYES_NO | wxICON_QUESTION, false));
     WarningManager::AddWarning(WarningMessage(
         _DT(L"note-export-from-save"),
-        _(L"Any window can be exported by selecting \"Export\" from the \"Save\" button."),
-        wxString{}, _(L"Prompt about how windows can be exported from the Save button."),
-        wxICON_INFORMATION, true));
+        _(L"Any window can be exported by selecting \"Export\" from the \"File\" tab."), wxString{},
+        _(L"Prompt about how windows can be exported from the File tab."), wxICON_INFORMATION,
+        true));
     WarningManager::AddWarning(WarningMessage(
         _DT(L"click-test-to-view"), _(L"Double click a test to view more information."), wxString{},
         _(L"Prompt about how double-clicking a test can show its help."), wxICON_INFORMATION,

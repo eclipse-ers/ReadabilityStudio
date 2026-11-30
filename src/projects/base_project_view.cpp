@@ -1181,13 +1181,21 @@ void BaseProjectView::ShowSideBar(const bool show /*= true*/)
 //---------------------------------------------------
 void BaseProjectView::OnDClickRibbonBar([[maybe_unused]] wxRibbonBarEvent& event)
     {
-    GetRibbon()->ShowPanels(!GetRibbon()->ArePanelsShown());
+    // the backstage keeps the ribbon collapsed while it is shown
+    if (!GetRibbon()->IsBackstageShown())
+        {
+        GetRibbon()->ShowPanels(!GetRibbon()->ArePanelsShown());
+        }
     }
 
 //---------------------------------------------------
 void BaseProjectView::OnClickRibbonBar(wxRibbonBarEvent& event)
     {
-    GetRibbon()->ShowPanels();
+    // the backstage (File tab) collapses the ribbon, so don't expand it over that
+    if (!GetRibbon()->IsBackstageShown())
+        {
+        GetRibbon()->ShowPanels();
+        }
     event.Skip();
     }
 
@@ -1209,8 +1217,9 @@ bool BaseProjectView::OnCreate(wxDocument* doc, [[maybe_unused]] long flags)
 
     // host all controls in a panel so that tab navigation works
     m_panel = new wxPanel{ m_frame };
+    m_workSpacePanel = new wxPanel{ m_panel };
 
-    m_splitter = new wxSplitterWindow(m_panel, SPLITTER_ID, wxDefaultPosition,
+    m_splitter = new wxSplitterWindow(m_workSpacePanel, SPLITTER_ID, wxDefaultPosition,
                                       m_frame->GetClientSize(), wxSP_LIVE_UPDATE | wxSP_NOBORDER);
 
     // main sidebar (left side of splitter)
@@ -1234,6 +1243,7 @@ bool BaseProjectView::OnCreate(wxDocument* doc, [[maybe_unused]] long flags)
                        {
                            if (GetSearchPanel() != nullptr && !event.GetString().empty())
                                {
+                               GetRibbon()->ShowBackstage(false);
                                GetSearchPanel()->SetFindString(event.GetString());
                                GetSearchPanel()->Activate();
                                const wxCommandEvent cmd{ wxEVT_NULL };
@@ -1259,39 +1269,31 @@ bool BaseProjectView::OnCreate(wxDocument* doc, [[maybe_unused]] long flags)
     m_ribbon = wxGetApp().CreateRibbon(m_panel, doc);
     mainSizer->Add(m_ribbon, wxSizerFlags{}.Expand());
 
-    m_infoBar = new wxInfoBar(m_panel, wxID_ANY, wxINFOBAR_CHECKBOX);
+    // workspace (everything below the ribbon)
+    auto* workSpacePanelSizer = new wxBoxSizer(wxVERTICAL);
+
+    m_infoBar = new wxInfoBar(m_workSpacePanel, wxID_ANY, wxINFOBAR_CHECKBOX);
     GetInfoBar()->Connect(wxID_CLOSE, wxEVT_BUTTON,
                           wxCommandEventHandler(BaseProjectView::OnCloseInfoBar), nullptr, this);
     GetInfoBar()->SetEffectDuration(250);
     GetInfoBar()->SetShowHideEffects(wxSHOW_EFFECT_SLIDE_TO_BOTTOM, wxSHOW_EFFECT_SLIDE_TO_TOP);
-    mainSizer->Add(GetInfoBar(), wxSizerFlags{}.Expand());
+    workSpacePanelSizer->Add(GetInfoBar(), wxSizerFlags{}.Expand());
 
-    // initialize ribbon menus (print menu is the same for both types of projects)
-    wxGetApp().FillPrintMenu(m_frame->m_printMenu,
-                             ReadabilityApp::RibbonType::StandardProjectRibbon);
-    wxGetApp().FillSaveMenu(m_frame->m_saveMenu,
-                            IsKindOf(wxCLASSINFO(ProjectView)) ?
-                                ReadabilityApp::RibbonType::StandardProjectRibbon :
-                                ReadabilityApp::RibbonType::BatchProjectRibbon);
-    wxGetApp().FillExportMenu(m_frame->m_exportMenu,
-                              IsKindOf(wxCLASSINFO(ProjectView)) ?
-                                  ReadabilityApp::RibbonType::StandardProjectRibbon :
-                                  ReadabilityApp::RibbonType::BatchProjectRibbon);
-    m_frame->m_fileOpenMenu.Append(wxID_OPEN, _(L"Open Project...") + L"\tCtrl+O");
-    wxGetApp().GetDocManager()->FileHistoryUseMenu(&m_frame->m_fileOpenMenu);
-    if (m_frame->m_fileOpenMenu.FindItem(wxID_FILE1) == nullptr)
-        {
-        wxGetApp().GetDocManager()->FileHistoryAddFilesToMenu(&m_frame->m_fileOpenMenu);
-        }
     m_workSpaceSizer = new wxBoxSizer(wxHORIZONTAL);
     m_workSpaceSizer->Add(m_splitter, wxSizerFlags{ 1 }.Expand());
-
-    mainSizer->Add(m_workSpaceSizer, wxSizerFlags{ 1 }.Expand());
+    workSpacePanelSizer->Add(m_workSpaceSizer, wxSizerFlags{ 1 }.Expand());
 
     // search bar along the bottom, hidden until the user requests it (Ctrl+F)
-    m_searchCtrl = new Wisteria::UI::SearchPanel(m_panel, wxID_ANY, true);
+    m_searchCtrl = new Wisteria::UI::SearchPanel(m_workSpacePanel, wxID_ANY, true);
     GetSearchPanel()->Hide();
-    mainSizer->Add(GetSearchPanel(), wxSizerFlags{}.Expand().Border(wxLEFT));
+    workSpacePanelSizer->Add(GetSearchPanel(), wxSizerFlags{}.Expand().Border(wxLEFT));
+
+    m_workSpacePanel->SetSizer(workSpacePanelSizer);
+    mainSizer->Add(m_workSpacePanel, wxSizerFlags{ 1 }.Expand());
+
+    // backstage (File tab), which temporarily replaces the workspace
+    mainSizer->Add(wxGetApp().CreateBackstage(m_panel, GetRibbon(), m_workSpacePanel, doc),
+                   wxSizerFlags{ 1 }.Expand());
 
     m_panel->SetSizer(mainSizer);
 
@@ -1452,7 +1454,6 @@ BaseProjectView::~BaseProjectView()
         {
         wxGetApp().GetDocManager()->FileHistoryRemoveMenu(GetMenuBar()->GetMenu(0));
         }
-    wxGetApp().GetDocManager()->FileHistoryRemoveMenu(&m_frame->m_fileOpenMenu);
     /* In case the document failed to load, and we didn't set these to the parent,
        then clean them up ourselves*/
     if (!m_presentedSuccessfully)
@@ -1490,6 +1491,12 @@ void BaseProjectView::OnActivateView(const bool activate, [[maybe_unused]] wxVie
     if (activate && m_presentedSuccessfully && (GetDocFrame() != nullptr))
         {
         GetDocFrame()->Show(true);
+        // the backstage has the focus while it hides the workspace,
+        // so don't move the focus to the (hidden) sidebar
+        if (GetRibbon() != nullptr && GetRibbon()->IsBackstageShown())
+            {
+            return;
+            }
         GetSplitter()->Show(true);
         if (GetSplitter()->GetWindow2() != nullptr)
             {

@@ -480,7 +480,7 @@ Application.RemoveAllCustomTests()
 -- Standard project (improved Cocoa Desserts)
 sp = StandardProject(ScreenshotProjectsFolder .. "Cocoa Desserts (Improved).rsp")
 sp:SelectWindow(SideBarSection.ReadabilityScores)
-Screenshot.SnapScreenshotOfRibbon(ImagePath .. "ribbon-edit-document-options." .. FileExtension, 1)
+Screenshot.SnapScreenshotOfRibbon(ImagePath .. "ribbon-edit-document-options." .. FileExtension, 2)
 sp:SelectReadabilityTest(2)
 Screenshot.SnapScreenshot(ImagePath .. "improvedscores." .. FileExtension)
 sp:Close()
@@ -570,9 +570,9 @@ sp:ExportGraph(GraphType.WordBarChart, ImagePath .. "barchart." .. FileExtension
 sp:ExportGraph(GraphType.SentenceBoxPlox, ImagePath .. "sentences-boxplot." .. FileExtension)
 sp:ExportGraph(GraphType.SentenceHistogram, ImagePath .. "sentences-histogram." .. FileExtension)
 sp:SelectWindow(SideBarSection.SentencesBreakdown, GraphType.SentenceBoxPlox)
-Screenshot.SnapScreenshotOfRibbon(ImagePath .. "ribbon-edit-graphs." .. FileExtension, 0, RibbonButtonBar.Edit)
+Screenshot.SnapScreenshotOfRibbon(ImagePath .. "ribbon-edit-graphs." .. FileExtension, 1, RibbonButtonBar.Edit)
 sp:SelectWindow(SideBarSection.WordsBreakdown, GraphType.WordBarChart)
-Screenshot.SnapScreenshotOfRibbon(ImagePath .. "ribbon-edit-bar-charts." .. FileExtension, 0, RibbonButtonBar.Edit)
+Screenshot.SnapScreenshotOfRibbon(ImagePath .. "ribbon-edit-bar-charts." .. FileExtension, 1, RibbonButtonBar.Edit)
 
 sp:ExportGraph(GraphType.SyllableHistogram, ImagePath .. "syllable-count-histogram." .. FileExtension)
 sp:ExportGraph(GraphType.SyllablePieChart, ImagePath .. "syllables-pie-chart." .. FileExtension)
@@ -698,11 +698,11 @@ sp:Close()
 sp = StandardProject(ScreenshotProjectsFolder .. "Chocolate Eclairs.rsp")
 sp:SelectReadabilityTest(2)
 Screenshot.SnapScreenshot(ImagePath .. "custom-test-example2-score." .. FileExtension)
-Screenshot.SnapScreenshotOfRibbon(ImagePath .. "ribbon-edit-scores." .. FileExtension, 0, RibbonButtonBar.Edit)
+Screenshot.SnapScreenshotOfRibbon(ImagePath .. "ribbon-edit-scores." .. FileExtension, 1, RibbonButtonBar.Edit)
 
 sp:SelectHighlightedWordReport(Application.GetTestId("New Dale-Chall (Baking)"))
 Screenshot.SnapScreenshot(ImagePath .. "custom-test-example2-custom-text." .. FileExtension)
-Screenshot.SnapScreenshotOfRibbon(ImagePath .. "ribbon-edit-text-window." .. FileExtension, 0, RibbonButtonBar.Edit)
+Screenshot.SnapScreenshotOfRibbon(ImagePath .. "ribbon-edit-text-window." .. FileExtension, 1, RibbonButtonBar.Edit)
 
 sp:SelectWindow(SideBarSection.WordsBreakdown, ListType.DaleChallUnfamiliarWords)
 sp:SortList(ListType.DaleChallUnfamiliarWords, 1, SortOrder.SortAscending)
@@ -713,7 +713,7 @@ sp:SortList(Application.GetTestId("New Dale-Chall (Baking)"), 1, SortOrder.SortA
 Screenshot.SnapScreenshot(ImagePath .. "custom-test-example2-custom-word-list." .. FileExtension)
 
 sp:SelectWindow(SideBarSection.Statistics, ReportType.StatisticsSummaryReport)
-Screenshot.SnapScreenshotOfRibbon(ImagePath .. "ribbon-edit-stats." .. FileExtension, 0, RibbonButtonBar.Edit)
+Screenshot.SnapScreenshotOfRibbon(ImagePath .. "ribbon-edit-stats." .. FileExtension, 1, RibbonButtonBar.Edit)
 
 Screenshot2.ShowFilteredTextPreviewDlg()
 Screenshot.SnapScreenshot(ImagePath .. "filter-text-preview." .. FileExtension)
@@ -851,7 +851,7 @@ Screenshot.SnapScreenshotOfTextWindow(ImagePath .. "exclusion-example-citation-e
     "Danielson, Wayne A., and Sam Dunn Bryan.  “Computer Automation of Two Readability Formulas.”  Journalism Quarterly.  40 (1963): 201-206.  Print.")
 
 sp:SelectWindow(SideBarSection.WordsBreakdown, ListType.ThreePlusSyllableWords)
-Screenshot.SnapScreenshotOfRibbon(ImagePath .. "ribbon-edit-list-options-with-exclude-selected." .. FileExtension, 0, RibbonButtonBar.Edit)
+Screenshot.SnapScreenshotOfRibbon(ImagePath .. "ribbon-edit-list-options-with-exclude-selected." .. FileExtension, 1, RibbonButtonBar.Edit)
 
 sp:Close()
 
@@ -1143,7 +1143,7 @@ Screenshot.SnapScreenshotOfRibbon(ImagePath .. "editorclipboardandeditribbon." .
 Screenshot2.CloseEditorTextDlg()
 
 sp:SetTextStorageMethod(TextStorage.LoadFromExternalDocument)
-Screenshot.SnapScreenshotOfRibbon(ImagePath .. "termchecklist-realtime." .. FileExtension, 0, RibbonButtonBar.Project)
+Screenshot.SnapScreenshotOfRibbon(ImagePath .. "termchecklist-realtime." .. FileExtension, 1, RibbonButtonBar.Project)
 
 sp:DelayReloading(true)
 sp:SetDocumentFilePath("/home/LSternin/Termination Checklist.odt") -- use generic filepath

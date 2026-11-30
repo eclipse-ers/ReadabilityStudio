@@ -40,7 +40,7 @@
           name="Save project"
           description="Save changes to the project"
           phrases="Save"/>
-    <item id="ID_SAVE_PROJECT_AS" icon="ribbon/file-save.svg" button="ID_SAVE_PROJECT"
+    <item id="ID_SAVE_PROJECT_AS" icon="ribbon/file-save.svg"
           name="Save project as"
           description="Save the project under a new name"
           phrases="Save a copy"/>
@@ -48,22 +48,26 @@
           name="Export selected window"
           description="Save the selected window to a file"
           phrases="Export;Save window"/>
-    <item id="ID_EXPORT_ALL" icon="ribbon/export-all.svg" button="ID_SAVE_ITEM"
-          name="Export all windows"
-          description="Save every window in the project to files"
-          phrases="Export all;Export everything"/>
-    <item id="ID_EXPORT_FILTERED_DOCUMENT" icon="ribbon/filter.svg" button="ID_SAVE_ITEM"
+    <item id="ID_EXPORT_ALL_SINGLE_REPORT" icon="ribbon/export-all-report.svg"
+          name="Export all windows as a single report"
+          description="Save every window in the project to one HTML report"
+          phrases="Export all;Export everything;HTML report;Single report"/>
+    <item id="ID_EXPORT_ALL_SEPARATE_FILES" icon="ribbon/export-all.svg"
+          name="Export all windows as separate files"
+          description="Save every window in the project to its own file"
+          phrases="Export all;Export everything;Separate files"/>
+    <item id="ID_EXPORT_FILTERED_DOCUMENT" icon="ribbon/filter.svg"
           name="Export filtered document"
           description="Save the document's text without excluded text"
           phrases="Filtered text;Export text"/>
-    <item id="ID_EXPORT_SCORES_AND_STATISTICS" icon="ribbon/report.svg" button="ID_SAVE_ITEM"
+    <item id="ID_EXPORT_SCORES_AND_STATISTICS" icon="ribbon/report.svg"
           name="Export scores and statistics"
           description="Save the scores and statistics of a batch project"
           phrases="Export scores;Export results"/>
-    <item id="ID_EXPORT_STATISTICS" icon="ribbon/report.svg" button="ID_SAVE_ITEM"
+    <item id="ID_EXPORT_STATISTICS" icon="ribbon/report.svg"
           name="Export statistics report"
           description="Save the statistics report of a batch project"/>
-    <item id="ID_BATCH_EXPORT_FILTERED_DOCUMENTS" icon="ribbon/filter.svg" button="ID_SAVE_ITEM"
+    <item id="ID_BATCH_EXPORT_FILTERED_DOCUMENTS" icon="ribbon/filter.svg"
           name="Export filtered documents"
           description="Save each document's text without excluded text"
           phrases="Batch export filtered documents"/>
@@ -71,19 +75,19 @@
           name="Print selected window"
           description="Print the selected window"
           phrases="Print"/>
-    <item id="wxID_PREVIEW" icon="ribbon/preview.svg" button="wxID_PRINT"
+    <item id="wxID_PREVIEW" icon="ribbon/preview.svg"
           name="Preview printing"
           description="See how the selected window will print"
           phrases="Print preview"/>
-    <item id="wxID_PRINT_SETUP" icon="ribbon/print-setup.svg" button="wxID_PRINT"
+    <item id="wxID_PRINT_SETUP" icon="ribbon/print-setup.svg"
           name="Set up page"
           description="Change the paper size and orientation"
           phrases="Page setup;Paper size;Orientation"/>
-    <item id="ID_PRINTER_HEADER_FOOTER" icon="ribbon/print-header-footer.svg" button="wxID_PRINT"
+    <item id="ID_PRINTER_HEADER_FOOTER" icon="ribbon/print-header-footer.svg"
           name="Edit print headers and footers"
           description="Change the text printed above and below pages"
           phrases="Headers;Footers"/>
-    <item id="ID_EDIT_WATERMARK" icon="ribbon/watermark.svg" button="wxID_PRINT"
+    <item id="ID_EDIT_WATERMARK" icon="ribbon/watermark.svg"
           name="Edit watermark"
           description="Change the watermark on printouts"
           phrases="Watermark"/>

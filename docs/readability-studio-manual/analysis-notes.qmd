@@ -22,7 +22,7 @@ These items, by default, are ignored for all newly created projects.
 That is, any word inside an incomplete sentence is not factored into any of the statistics or tests.
 Incomplete sentences are not factored into the overall sentence and paragraph counts, which in turn will prevent them from skewing the readability scores.
 
-To toggle this behavior for an existing project, click the `r keys("Properties")` button the **Home** tab to display the **Project Properties** dialog.
+To toggle this behavior for an existing project, select **Properties** on the **File** tab to display the **Project Properties** dialog.
 Next, click the **Document Indexing** icon.
 Here you can select either **Do not exclude any text**, **Exclude all incomplete sentences**, or **Exclude all incomplete sentences, except headings**, as illustrated below.
 

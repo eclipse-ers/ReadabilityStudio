@@ -81,6 +81,8 @@
 #include <wx/file.h>
 #include <wx/imaglist.h>
 #include <wx/ribbon/art.h>
+#include <wx/ribbon/backstage.h>
+#include <wx/ribbon/backstagecontrols.h>
 #include <wx/ribbon/bar.h>
 #include <wx/ribbon/buttonbar.h>
 #include <wx/ribbon/gallery.h>
@@ -543,7 +545,15 @@ class ReadabilityApp final : public Wisteria::UI::BaseApp
     // ribbon creation
     Wisteria::UI::SideBar* CreateSideBar(wxWindow* frame, const wxWindowID id);
     wxRibbonBar* CreateRibbon(wxWindow* frame, const wxDocument* doc);
-    void LoadRibbonHomePage(wxRibbonBar* ribbon, RibbonType rtype, const wxDocument* doc);
+    /// @brief Creates the backstage view (shown by a project ribbon's File tab).
+    /// @param parent The parent window (the same parent as the ribbon).
+    /// @param ribbon The ribbon to connect the backstage to.
+    /// @param content The window that the backstage temporarily replaces.
+    /// @param doc The project that the backstage acts on.
+    /// @returns The backstage, which the caller must add to the same sizer as the ribbon.
+    wxBackstage* CreateBackstage(wxWindow* parent, wxRibbonBar* ribbon, wxWindow* content,
+                                 wxDocument* doc);
+    wxRibbonPage* LoadRibbonHomePage(wxRibbonBar* ribbon, RibbonType rtype, const wxDocument* doc);
     void LoadRibbonHomePageListSection(wxRibbonPage* homePage);
     void LoadRibbonHomePageExplanationListSection(wxRibbonPage* homePage);
     void LoadRibbonHomePageTextWindowSection(wxRibbonPage* homePage);
@@ -559,9 +569,7 @@ class ReadabilityApp final : public Wisteria::UI::BaseApp
     wxRibbonPage* LoadRibbonHelpPage(wxRibbonBar* ribbon);
 
     // menu creation
-    void FillPrintMenu(wxMenu& printMenu, const RibbonType rtype);
-    void FillSaveMenu(wxMenu& saveMenu, const RibbonType rtype);
-    void FillExportMenu(wxMenu& exportMenu, const RibbonType rtype);
+    void FillPrintMenu(wxMenu& printMenu);
     static void FillGradeScalesMenu(wxMenu& menu);
     static void FillWordListsMenu(wxMenu& wordListMenu);
     static void FillBlankGraphsMenu(wxMenu& blankGraphsMenu);

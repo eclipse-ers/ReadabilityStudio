@@ -82,12 +82,6 @@ ProjectDocChildFrame::ProjectDocChildFrame(wxDocument* doc, wxView* view, wxFram
          XRCID("ID_LINE_ENDS"));
     Bind(wxEVT_RIBBONBUTTONBAR_DROPDOWN_CLICKED, &ProjectDocChildFrame::OnLongSentencesDropdown,
          this, XRCID("ID_SENTENCE_LENGTHS"));
-    Bind(wxEVT_RIBBONBUTTONBAR_DROPDOWN_CLICKED, &ProjectDocChildFrame::OnOpenDropdown, this,
-         wxID_OPEN);
-    Bind(wxEVT_RIBBONBUTTONBAR_DROPDOWN_CLICKED, &ProjectDocChildFrame::OnSaveDropdown, this,
-         XRCID("ID_SAVE_PROJECT"));
-    Bind(wxEVT_RIBBONBUTTONBAR_DROPDOWN_CLICKED, &ProjectDocChildFrame::OnExportDropdown, this,
-         XRCID("ID_SAVE_ITEM"));
     Bind(wxEVT_RIBBONBUTTONBAR_DROPDOWN_CLICKED, &ProjectDocChildFrame::OnZoomButtonDropdown, this,
          wxID_ZOOM_IN);
     Bind(wxEVT_RIBBONBUTTONBAR_DROPDOWN_CLICKED,
@@ -118,8 +112,6 @@ ProjectDocChildFrame::ProjectDocChildFrame(wxDocument* doc, wxView* view, wxFram
          XRCID("ID_REPORT_THEME"));
     Bind(wxEVT_RIBBONBUTTONBAR_DROPDOWN_CLICKED, &ProjectDocChildFrame::OnGraphSortDropdown, this,
          XRCID("ID_GRAPH_SORT"));
-    Bind(wxEVT_RIBBONBUTTONBAR_DROPDOWN_CLICKED, &ProjectDocChildFrame::OnPrintDropdown, this,
-         wxID_PRINT);
     Bind(wxEVT_RIBBONBUTTONBAR_DROPDOWN_CLICKED, &ProjectDocChildFrame::OnCustomTestsDropdown, this,
          XRCID("ID_CUSTOM_TESTS"));
     Bind(wxEVT_RIBBONBUTTONBAR_DROPDOWN_CLICKED, &ProjectDocChildFrame::OnTestBundlesDropdown, this,
@@ -145,8 +137,6 @@ ProjectDocChildFrame::ProjectDocChildFrame(wxDocument* doc, wxView* view, wxFram
     // ribbon buttons
     Bind(wxEVT_RIBBONBUTTONBAR_CLICKED, &ProjectDocChildFrame::OnEditDictionaryButton, this,
          XRCID("ID_EDIT_DICTIONARY"));
-    Bind(wxEVT_RIBBONBUTTONBAR_CLICKED, &ProjectDocChildFrame::OnProjectSettings, this,
-         wxID_PROPERTIES);
     Bind(wxEVT_RIBBONBUTTONBAR_CLICKED, &ProjectDocChildFrame::OnToolsOptions, this,
          wxID_PREFERENCES);
     Bind(wxEVT_RIBBONBUTTONBAR_CLICKED, &ProjectDocChildFrame::OnEditStatsReportButton, this,
@@ -2719,12 +2709,6 @@ void ProjectDocChildFrame::OnCustomTestBundle(wxCommandEvent& event)
     }
 
 //-------------------------------------------------------
-void ProjectDocChildFrame::OnSaveDropdown(wxRibbonButtonBarEvent& evt)
-    {
-    evt.PopupMenu(&m_saveMenu);
-    }
-
-//-------------------------------------------------------
 void ProjectDocChildFrame::OnDictionaryDropdown(wxRibbonButtonBarEvent& evt)
     {
     wxMenu menu;
@@ -2838,6 +2822,8 @@ void ProjectDocChildFrame::OnFindMenu([[maybe_unused]] wxCommandEvent& event)
     auto* view = dynamic_cast<BaseProjectView*>(GetView());
     if (view != nullptr && view->GetSearchPanel() != nullptr)
         {
+        // the search bar is in the workspace, which the backstage hides
+        view->GetRibbon()->ShowBackstage(false);
         view->GetSearchPanel()->Activate();
         }
     }
@@ -2848,6 +2834,7 @@ void ProjectDocChildFrame::OnFindNext([[maybe_unused]] wxCommandEvent& event)
     auto* view = dynamic_cast<BaseProjectView*>(GetView());
     if (view != nullptr && view->GetSearchPanel() != nullptr)
         {
+        view->GetRibbon()->ShowBackstage(false);
         const wxCommandEvent cmd(wxEVT_NULL);
         view->GetSearchPanel()->OnSearch(cmd);
         }

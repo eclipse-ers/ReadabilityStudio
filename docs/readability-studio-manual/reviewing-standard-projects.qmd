@@ -975,10 +975,10 @@ The **Dolch Words** subitem will display the document with the Dolch words highl
 
 Each category (e.g., nouns) will be highlighted by a different color.
 
-To customize category highlighting, click the `r keys("Properties")` button on the **Home** tab to display the **Project Properties** dialog.
+To customize category highlighting, select **Properties** on the **File** tab to display the **Project Properties** dialog.
 Then select the **Highlighted Reports** icon and select the [**Dolch Sight Words**](#sec-options-highlighted-reports) subitem.
 
-`r menu(c('Home', 'Project Properties', 'Highlighted Reports', 'Dolch Sight Words'))`
+`r menu(c('File', 'Properties', 'Highlighted Reports', 'Dolch Sight Words'))`
 
 Here you can choose which categories to highlight and select their respective highlight colors.
 

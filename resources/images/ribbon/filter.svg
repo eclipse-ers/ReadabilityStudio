@@ -18,8 +18,8 @@
    inkscape:export-xdpi="3.1877301"
    inkscape:export-ydpi="3.1877301"
    inkscape:version="0.92.4 (5da689c313, 2019-01-14)"
-   width="7750"
-   height="7750"><sodipodi:namedview
+   width="256"
+   height="256"><sodipodi:namedview
    pagecolor="#ffffff"
    bordercolor="#666666"
    borderopacity="1"
@@ -43,9 +43,9 @@
    id="defs1739"><style
      type="text/css"
      id="style1737">
-    .str1 {stroke:#373435;stroke-width:15.8707;stroke-linecap:round;stroke-linejoin:round}
-    .str2 {stroke:#373435;stroke-width:31.7414;stroke-linecap:round;stroke-linejoin:round}
-    .str0 {stroke:#373435;stroke-width:63.4829;stroke-linecap:round;stroke-linejoin:round}
+    .str1 {stroke:#3b82c4;stroke-width:15.8707;stroke-linecap:round;stroke-linejoin:round}
+    .str2 {stroke:#3b82c4;stroke-width:31.7414;stroke-linecap:round;stroke-linejoin:round}
+    .str0 {stroke:#3b82c4;stroke-width:63.4829;stroke-linecap:round;stroke-linejoin:round}
     .fil2 {fill:none}
     .fil0 {fill:none;fill-rule:nonzero}
     .fil1 {fill:#FEFEFE}
@@ -60,559 +60,559 @@
    d="m 511,2192 c 0,1073 1376,1944 3072,1944 1697,0 3072,-870 3072,-1944 C 6655,1119 5279,248 3583,248 1886,248 511,1118 511,2192 Z"
    id="path1741"
    inkscape:connector-curvature="0"
-   style="fill:none;fill-rule:nonzero;stroke:#373435;stroke-width:63.48289871;stroke-linecap:round;stroke-linejoin:round" />
+   style="fill:none;fill-rule:nonzero;stroke:#3b82c4;stroke-width:63.48289871;stroke-linecap:round;stroke-linejoin:round" />
    <path
    class="fil0 str1"
    d="m 1334,4222 c 408,625 740,1144 1084,1549 466,547 1170,1173 1368,1303 95,62 305,208 543,362"
    id="path1743"
    inkscape:connector-curvature="0"
-   style="fill:none;fill-rule:nonzero;stroke:#373435;stroke-width:15.87069988;stroke-linecap:round;stroke-linejoin:round" />
+   style="fill:none;fill-rule:nonzero;stroke:#3b82c4;stroke-width:15.87069988;stroke-linecap:round;stroke-linejoin:round" />
    <path
    class="fil0 str1"
    d="m 1558,4334 c 363,555 666,1019 980,1388 453,531 1128,1133 1327,1266 108,74 342,240 596,406"
    id="path1745"
    inkscape:connector-curvature="0"
-   style="fill:none;fill-rule:nonzero;stroke:#373435;stroke-width:15.87069988;stroke-linecap:round;stroke-linejoin:round" />
+   style="fill:none;fill-rule:nonzero;stroke:#3b82c4;stroke-width:15.87069988;stroke-linecap:round;stroke-linejoin:round" />
    <path
    class="fil0 str1"
    d="m 1765,4423 c 325,496 604,914 891,1251 439,515 1087,1093 1285,1229 121,86 375,269 640,445"
    id="path1747"
    inkscape:connector-curvature="0"
-   style="fill:none;fill-rule:nonzero;stroke:#373435;stroke-width:15.87069988;stroke-linecap:round;stroke-linejoin:round" />
+   style="fill:none;fill-rule:nonzero;stroke:#3b82c4;stroke-width:15.87069988;stroke-linecap:round;stroke-linejoin:round" />
    <path
    class="fil0 str1"
    d="m 1960,4495 c 293,445 550,824 814,1132 426,499 1046,1054 1245,1193 134,99 403,297 674,478"
    id="path1749"
    inkscape:connector-curvature="0"
-   style="fill:none;fill-rule:nonzero;stroke:#373435;stroke-width:15.87069988;stroke-linecap:round;stroke-linejoin:round" />
+   style="fill:none;fill-rule:nonzero;stroke:#3b82c4;stroke-width:15.87069988;stroke-linecap:round;stroke-linejoin:round" />
    <path
    class="fil0 str1"
    d="m 2145,4554 c 266,400 503,743 745,1027 413,483 1006,1015 1204,1157 147,111 427,322 701,508"
    id="path1751"
    inkscape:connector-curvature="0"
-   style="fill:none;fill-rule:nonzero;stroke:#373435;stroke-width:15.87069988;stroke-linecap:round;stroke-linejoin:round" />
+   style="fill:none;fill-rule:nonzero;stroke:#3b82c4;stroke-width:15.87069988;stroke-linecap:round;stroke-linejoin:round" />
    <path
    class="fil0 str1"
    d="m 2322,4602 c 241,361 460,672 683,932 400,468 966,976 1164,1121 159,123 447,344 721,533"
    id="path1753"
    inkscape:connector-curvature="0"
-   style="fill:none;fill-rule:nonzero;stroke:#373435;stroke-width:15.87069988;stroke-linecap:round;stroke-linejoin:round" />
+   style="fill:none;fill-rule:nonzero;stroke:#3b82c4;stroke-width:15.87069988;stroke-linecap:round;stroke-linejoin:round" />
    <path
    class="fil0 str1"
    d="m 2492,4642 c 220,325 421,608 626,847 387,452 927,938 1125,1086 170,135 464,365 734,555"
    id="path1755"
    inkscape:connector-curvature="0"
-   style="fill:none;fill-rule:nonzero;stroke:#373435;stroke-width:15.87069988;stroke-linecap:round;stroke-linejoin:round" />
+   style="fill:none;fill-rule:nonzero;stroke:#3b82c4;stroke-width:15.87069988;stroke-linecap:round;stroke-linejoin:round" />
    <path
    class="fil0 str1"
    d="m 2656,4674 c 200,294 386,550 574,770 375,437 888,900 1086,1051 180,146 475,381 739,571"
    id="path1757"
    inkscape:connector-curvature="0"
-   style="fill:none;fill-rule:nonzero;stroke:#373435;stroke-width:15.87069988;stroke-linecap:round;stroke-linejoin:round" />
+   style="fill:none;fill-rule:nonzero;stroke:#3b82c4;stroke-width:15.87069988;stroke-linecap:round;stroke-linejoin:round" />
    <path
    class="fil0 str1"
    d="m 2814,4700 c 183,265 354,498 527,699 362,422 849,863 1047,1016 190,156 482,394 738,583"
    id="path1759"
    inkscape:connector-curvature="0"
-   style="fill:none;fill-rule:nonzero;stroke:#373435;stroke-width:15.87069988;stroke-linecap:round;stroke-linejoin:round" />
+   style="fill:none;fill-rule:nonzero;stroke:#3b82c4;stroke-width:15.87069988;stroke-linecap:round;stroke-linejoin:round" />
    <path
    class="fil0 str1"
    d="m 2968,4720 c 167,239 324,450 483,635 350,407 811,826 1009,982 198,165 485,404 731,592"
    id="path1761"
    inkscape:connector-curvature="0"
-   style="fill:none;fill-rule:nonzero;stroke:#373435;stroke-width:15.87069988;stroke-linecap:round;stroke-linejoin:round" />
+   style="fill:none;fill-rule:nonzero;stroke:#3b82c4;stroke-width:15.87069988;stroke-linecap:round;stroke-linejoin:round" />
    <path
    class="fil0 str1"
    d="m 3117,4736 c 152,215 297,407 442,576 337,392 774,790 971,949 204,173 483,409 718,595"
    id="path1763"
    inkscape:connector-curvature="0"
-   style="fill:none;fill-rule:nonzero;stroke:#373435;stroke-width:15.87069988;stroke-linecap:round;stroke-linejoin:round" />
+   style="fill:none;fill-rule:nonzero;stroke:#3b82c4;stroke-width:15.87069988;stroke-linecap:round;stroke-linejoin:round" />
    <path
    class="fil0 str1"
    d="m 3262,4746 c 139,194 272,368 405,522 325,377 736,753 934,915 208,179 475,410 698,592"
    id="path1765"
    inkscape:connector-curvature="0"
-   style="fill:none;fill-rule:nonzero;stroke:#373435;stroke-width:15.87069988;stroke-linecap:round;stroke-linejoin:round" />
+   style="fill:none;fill-rule:nonzero;stroke:#3b82c4;stroke-width:15.87069988;stroke-linecap:round;stroke-linejoin:round" />
    <path
    class="fil0 str1"
    d="m 3403,4753 c 126,174 249,332 371,473 313,363 699,718 897,882 209,182 461,405 672,583"
    id="path1767"
    inkscape:connector-curvature="0"
-   style="fill:none;fill-rule:nonzero;stroke:#373435;stroke-width:15.87069988;stroke-linecap:round;stroke-linejoin:round" />
+   style="fill:none;fill-rule:nonzero;stroke:#3b82c4;stroke-width:15.87069988;stroke-linecap:round;stroke-linejoin:round" />
    <path
    class="fil0 str1"
    d="m 3540,4754 c 116,157 228,300 339,429 301,348 663,682 860,849 210,185 449,401 647,575"
    id="path1769"
    inkscape:connector-curvature="0"
-   style="fill:none;fill-rule:nonzero;stroke:#373435;stroke-width:15.87069988;stroke-linecap:round;stroke-linejoin:round" />
+   style="fill:none;fill-rule:nonzero;stroke:#3b82c4;stroke-width:15.87069988;stroke-linecap:round;stroke-linejoin:round" />
    <path
    class="fil0 str1"
    d="m 3675,4755 c 105,140 207,269 309,386 290,334 627,647 824,817 203,181 421,382 603,548"
    id="path1771"
    inkscape:connector-curvature="0"
-   style="fill:none;fill-rule:nonzero;stroke:#373435;stroke-width:15.87069988;stroke-linecap:round;stroke-linejoin:round" />
+   style="fill:none;fill-rule:nonzero;stroke:#3b82c4;stroke-width:15.87069988;stroke-linecap:round;stroke-linejoin:round" />
    <path
    class="fil0 str1"
    d="m 3806,4751 c 96,126 189,242 282,349 278,320 591,612 788,785 195,175 393,361 560,520"
    id="path1773"
    inkscape:connector-curvature="0"
-   style="fill:none;fill-rule:nonzero;stroke:#373435;stroke-width:15.87069988;stroke-linecap:round;stroke-linejoin:round" />
+   style="fill:none;fill-rule:nonzero;stroke:#3b82c4;stroke-width:15.87069988;stroke-linecap:round;stroke-linejoin:round" />
    <path
    class="fil0 str1"
    d="m 3933,4744 c 87,113 172,217 256,314 266,306 555,578 752,753 188,171 371,346 526,497"
    id="path1775"
    inkscape:connector-curvature="0"
-   style="fill:none;fill-rule:nonzero;stroke:#373435;stroke-width:15.87069988;stroke-linecap:round;stroke-linejoin:round" />
+   style="fill:none;fill-rule:nonzero;stroke:#3b82c4;stroke-width:15.87069988;stroke-linecap:round;stroke-linejoin:round" />
    <path
    class="fil0 str1"
    d="m 4057,4735 c 79,101 157,195 233,283 255,292 520,544 717,721 174,159 338,318 477,457"
    id="path1777"
    inkscape:connector-curvature="0"
-   style="fill:none;fill-rule:nonzero;stroke:#373435;stroke-width:15.87069988;stroke-linecap:round;stroke-linejoin:round" />
+   style="fill:none;fill-rule:nonzero;stroke:#3b82c4;stroke-width:15.87069988;stroke-linecap:round;stroke-linejoin:round" />
    <path
    class="fil0 str1"
    d="m 4179,4723 c 72,90 143,175 212,255 244,279 485,510 682,690 162,149 310,295 436,424"
    id="path1779"
    inkscape:connector-curvature="0"
-   style="fill:none;fill-rule:nonzero;stroke:#373435;stroke-width:15.87069988;stroke-linecap:round;stroke-linejoin:round" />
+   style="fill:none;fill-rule:nonzero;stroke:#3b82c4;stroke-width:15.87069988;stroke-linecap:round;stroke-linejoin:round" />
    <path
    class="fil0 str1"
    d="m 4297,4708 c 305,377 590,656 841,889 149,138 282,270 397,389"
    id="path1781"
    inkscape:connector-curvature="0"
-   style="fill:none;fill-rule:nonzero;stroke:#373435;stroke-width:15.87069988;stroke-linecap:round;stroke-linejoin:round" />
+   style="fill:none;fill-rule:nonzero;stroke:#3b82c4;stroke-width:15.87069988;stroke-linecap:round;stroke-linejoin:round" />
    <path
    class="fil0 str1"
    d="m 4445,4686 c 262,319 507,564 725,774 149,143 281,282 393,407"
    id="path1783"
    inkscape:connector-curvature="0"
-   style="fill:none;fill-rule:nonzero;stroke:#373435;stroke-width:15.87069988;stroke-linecap:round;stroke-linejoin:round" />
+   style="fill:none;fill-rule:nonzero;stroke:#3b82c4;stroke-width:15.87069988;stroke-linecap:round;stroke-linejoin:round" />
    <path
    class="fil0 str1"
    d="m 4608,4656 c 222,266 429,478 616,666 141,142 266,280 372,409"
    id="path1785"
    inkscape:connector-curvature="0"
-   style="fill:none;fill-rule:nonzero;stroke:#373435;stroke-width:15.87069988;stroke-linecap:round;stroke-linejoin:round" />
+   style="fill:none;fill-rule:nonzero;stroke:#3b82c4;stroke-width:15.87069988;stroke-linecap:round;stroke-linejoin:round" />
    <path
    class="fil0 str1"
    d="m 4759,4615 c 185,221 359,404 517,571 133,140 251,279 352,411"
    id="path1787"
    inkscape:connector-curvature="0"
-   style="fill:none;fill-rule:nonzero;stroke:#373435;stroke-width:15.87069988;stroke-linecap:round;stroke-linejoin:round" />
+   style="fill:none;fill-rule:nonzero;stroke:#3b82c4;stroke-width:15.87069988;stroke-linecap:round;stroke-linejoin:round" />
    <path
    class="fil0 str1"
    d="m 4914,4584 c 147,175 286,326 414,468 125,139 236,278 331,414"
    id="path1789"
    inkscape:connector-curvature="0"
-   style="fill:none;fill-rule:nonzero;stroke:#373435;stroke-width:15.87069988;stroke-linecap:round;stroke-linejoin:round" />
+   style="fill:none;fill-rule:nonzero;stroke:#3b82c4;stroke-width:15.87069988;stroke-linecap:round;stroke-linejoin:round" />
    <path
    class="fil0 str1"
    d="m 5057,4543 c 113,136 221,259 322,377 118,139 223,280 312,421"
    id="path1791"
    inkscape:connector-curvature="0"
-   style="fill:none;fill-rule:nonzero;stroke:#373435;stroke-width:15.87069988;stroke-linecap:round;stroke-linejoin:round" />
+   style="fill:none;fill-rule:nonzero;stroke:#3b82c4;stroke-width:15.87069988;stroke-linecap:round;stroke-linejoin:round" />
    <path
    class="fil0 str1"
    d="m 5192,4500 c 83,102 162,197 237,291 109,137 206,279 290,425"
    id="path1793"
    inkscape:connector-curvature="0"
-   style="fill:none;fill-rule:nonzero;stroke:#373435;stroke-width:15.87069988;stroke-linecap:round;stroke-linejoin:round" />
+   style="fill:none;fill-rule:nonzero;stroke:#3b82c4;stroke-width:15.87069988;stroke-linecap:round;stroke-linejoin:round" />
    <path
    class="fil0 str1"
    d="m 5313,4447 c 57,74 112,145 165,217 101,136 191,280 269,433"
    id="path1795"
    inkscape:connector-curvature="0"
-   style="fill:none;fill-rule:nonzero;stroke:#373435;stroke-width:15.87069988;stroke-linecap:round;stroke-linejoin:round" />
+   style="fill:none;fill-rule:nonzero;stroke:#3b82c4;stroke-width:15.87069988;stroke-linecap:round;stroke-linejoin:round" />
    <path
    class="fil0 str1"
    d="m 5436,4409 c 31,43 61,86 90,129 92,136 175,283 248,443"
    id="path1797"
    inkscape:connector-curvature="0"
-   style="fill:none;fill-rule:nonzero;stroke:#373435;stroke-width:15.87069988;stroke-linecap:round;stroke-linejoin:round" />
+   style="fill:none;fill-rule:nonzero;stroke:#3b82c4;stroke-width:15.87069988;stroke-linecap:round;stroke-linejoin:round" />
    <path
    class="fil0 str1"
    d="m 5543,4364 c 11,17 21,33 31,50 83,136 159,287 228,457"
    id="path1799"
    inkscape:connector-curvature="0"
-   style="fill:none;fill-rule:nonzero;stroke:#373435;stroke-width:15.87069988;stroke-linecap:round;stroke-linejoin:round" />
+   style="fill:none;fill-rule:nonzero;stroke:#3b82c4;stroke-width:15.87069988;stroke-linecap:round;stroke-linejoin:round" />
    <path
    class="fil0 str1"
    d="m 5637,4321 c 68,129 131,274 190,442"
    id="path1801"
    inkscape:connector-curvature="0"
-   style="fill:none;fill-rule:nonzero;stroke:#373435;stroke-width:15.87069988;stroke-linecap:round;stroke-linejoin:round" />
+   style="fill:none;fill-rule:nonzero;stroke:#3b82c4;stroke-width:15.87069988;stroke-linecap:round;stroke-linejoin:round" />
    <path
    class="fil0 str1"
    d="m 5716,4280 c 47,111 92,237 135,382"
    id="path1803"
    inkscape:connector-curvature="0"
-   style="fill:none;fill-rule:nonzero;stroke:#373435;stroke-width:15.87069988;stroke-linecap:round;stroke-linejoin:round" />
+   style="fill:none;fill-rule:nonzero;stroke:#3b82c4;stroke-width:15.87069988;stroke-linecap:round;stroke-linejoin:round" />
    <path
    class="fil0 str1"
    d="m 5783,4248 c 30,93 60,198 91,318"
    id="path1805"
    inkscape:connector-curvature="0"
-   style="fill:none;fill-rule:nonzero;stroke:#373435;stroke-width:15.87069988;stroke-linecap:round;stroke-linejoin:round" />
+   style="fill:none;fill-rule:nonzero;stroke:#3b82c4;stroke-width:15.87069988;stroke-linecap:round;stroke-linejoin:round" />
    <path
    class="fil0 str1"
    d="m 2528,4650 c -273,337 -529,592 -755,810 -77,74 -149,146 -216,217"
    id="path1807"
    inkscape:connector-curvature="0"
-   style="fill:none;fill-rule:nonzero;stroke:#373435;stroke-width:15.87069988;stroke-linecap:round;stroke-linejoin:round" />
+   style="fill:none;fill-rule:nonzero;stroke:#3b82c4;stroke-width:15.87069988;stroke-linecap:round;stroke-linejoin:round" />
    <path
    class="fil0 str1"
    d="m 2370,4614 c -234,286 -454,510 -650,707 -70,70 -136,140 -198,208"
    id="path1809"
    inkscape:connector-curvature="0"
-   style="fill:none;fill-rule:nonzero;stroke:#373435;stroke-width:15.87069988;stroke-linecap:round;stroke-linejoin:round" />
+   style="fill:none;fill-rule:nonzero;stroke:#3b82c4;stroke-width:15.87069988;stroke-linecap:round;stroke-linejoin:round" />
    <path
    class="fil0 str1"
    d="m 2219,4575 c -198,240 -383,434 -551,611 -66,70 -129,140 -188,209"
    id="path1811"
    inkscape:connector-curvature="0"
-   style="fill:none;fill-rule:nonzero;stroke:#373435;stroke-width:15.87069988;stroke-linecap:round;stroke-linejoin:round" />
+   style="fill:none;fill-rule:nonzero;stroke:#3b82c4;stroke-width:15.87069988;stroke-linecap:round;stroke-linejoin:round" />
    <path
    class="fil0 str1"
    d="m 2073,4532 c -163,197 -317,364 -457,520 -57,63 -111,127 -162,190"
    id="path1813"
    inkscape:connector-curvature="0"
-   style="fill:none;fill-rule:nonzero;stroke:#373435;stroke-width:15.87069988;stroke-linecap:round;stroke-linejoin:round" />
+   style="fill:none;fill-rule:nonzero;stroke:#3b82c4;stroke-width:15.87069988;stroke-linecap:round;stroke-linejoin:round" />
    <path
    class="fil0 str1"
    d="m 1935,4486 c -131,159 -254,300 -369,434 -51,60 -99,120 -145,181"
    id="path1815"
    inkscape:connector-curvature="0"
-   style="fill:none;fill-rule:nonzero;stroke:#373435;stroke-width:15.87069988;stroke-linecap:round;stroke-linejoin:round" />
+   style="fill:none;fill-rule:nonzero;stroke:#3b82c4;stroke-width:15.87069988;stroke-linecap:round;stroke-linejoin:round" />
    <path
    class="fil0 str1"
    d="m 1803,4438 c -101,125 -197,240 -287,354 -45,56 -88,113 -128,171"
    id="path1817"
    inkscape:connector-curvature="0"
-   style="fill:none;fill-rule:nonzero;stroke:#373435;stroke-width:15.87069988;stroke-linecap:round;stroke-linejoin:round" />
+   style="fill:none;fill-rule:nonzero;stroke:#3b82c4;stroke-width:15.87069988;stroke-linecap:round;stroke-linejoin:round" />
    <path
    class="fil0 str1"
    d="m 1678,4387 c -74,95 -144,186 -211,276 -39,53 -76,106 -112,161"
    id="path1819"
    inkscape:connector-curvature="0"
-   style="fill:none;fill-rule:nonzero;stroke:#373435;stroke-width:15.87069988;stroke-linecap:round;stroke-linejoin:round" />
+   style="fill:none;fill-rule:nonzero;stroke:#3b82c4;stroke-width:15.87069988;stroke-linecap:round;stroke-linejoin:round" />
    <path
    class="fil0 str1"
    d="m 1561,4336 c -49,68 -97,134 -143,202 -33,49 -65,99 -96,151"
    id="path1821"
    inkscape:connector-curvature="0"
-   style="fill:none;fill-rule:nonzero;stroke:#373435;stroke-width:15.87069988;stroke-linecap:round;stroke-linejoin:round" />
+   style="fill:none;fill-rule:nonzero;stroke:#3b82c4;stroke-width:15.87069988;stroke-linecap:round;stroke-linejoin:round" />
    <path
    class="fil0 str1"
    d="m 1453,4284 c -28,43 -56,86 -83,130 -28,45 -54,91 -80,140"
    id="path1823"
    inkscape:connector-curvature="0"
-   style="fill:none;fill-rule:nonzero;stroke:#373435;stroke-width:15.87069988;stroke-linecap:round;stroke-linejoin:round" />
+   style="fill:none;fill-rule:nonzero;stroke:#3b82c4;stroke-width:15.87069988;stroke-linecap:round;stroke-linejoin:round" />
    <path
    class="fil0 str1"
    d="m 1356,4234 c -11,19 -22,39 -33,59 -22,41 -44,83 -65,128"
    id="path1825"
    inkscape:connector-curvature="0"
-   style="fill:none;fill-rule:nonzero;stroke:#373435;stroke-width:15.87069988;stroke-linecap:round;stroke-linejoin:round" />
+   style="fill:none;fill-rule:nonzero;stroke:#3b82c4;stroke-width:15.87069988;stroke-linecap:round;stroke-linejoin:round" />
    <path
    class="fil0 str1"
    d="m 1270,4186 c -15,32 -30,65 -44,100"
    id="path1827"
    inkscape:connector-curvature="0"
-   style="fill:none;fill-rule:nonzero;stroke:#373435;stroke-width:15.87069988;stroke-linecap:round;stroke-linejoin:round" />
+   style="fill:none;fill-rule:nonzero;stroke:#3b82c4;stroke-width:15.87069988;stroke-linecap:round;stroke-linejoin:round" />
    <path
    class="fil0 str1"
    d="m 1197,4143 -3,9"
    id="path1829"
    inkscape:connector-curvature="0"
-   style="fill:none;fill-rule:nonzero;stroke:#373435;stroke-width:15.87069988;stroke-linecap:round;stroke-linejoin:round" />
+   style="fill:none;fill-rule:nonzero;stroke:#3b82c4;stroke-width:15.87069988;stroke-linecap:round;stroke-linejoin:round" />
    <path
    class="fil0 str1"
    d="m 5856,4209 c 16,66 33,139 51,219"
    id="path1831"
    inkscape:connector-curvature="0"
-   style="fill:none;fill-rule:nonzero;stroke:#373435;stroke-width:15.87069988;stroke-linecap:round;stroke-linejoin:round" />
+   style="fill:none;fill-rule:nonzero;stroke:#3b82c4;stroke-width:15.87069988;stroke-linecap:round;stroke-linejoin:round" />
    <path
    class="fil0 str1"
    d="m 1222,4269 c 425,649 761,1187 1113,1602 438,517 1090,1102 1287,1238 102,74 306,219 532,369"
    id="path1833"
    inkscape:connector-curvature="0"
-   style="fill:none;fill-rule:nonzero;stroke:#373435;stroke-width:15.87069988;stroke-linecap:round;stroke-linejoin:round" />
+   style="fill:none;fill-rule:nonzero;stroke:#3b82c4;stroke-width:15.87069988;stroke-linecap:round;stroke-linejoin:round" />
    <path
    class="fil0 str1"
    d="m 1298,4588 c 357,550 653,1011 960,1376 412,489 1017,1036 1212,1178 106,83 299,224 508,366"
    id="path1835"
    inkscape:connector-curvature="0"
-   style="fill:none;fill-rule:nonzero;stroke:#373435;stroke-width:15.87069988;stroke-linecap:round;stroke-linejoin:round" />
+   style="fill:none;fill-rule:nonzero;stroke:#3b82c4;stroke-width:15.87069988;stroke-linecap:round;stroke-linejoin:round" />
    <path
    class="fil0 str1"
    d="m 1369,4884 c 297,458 553,849 819,1166 388,463 949,976 1142,1123 108,88 284,222 474,355"
    id="path1837"
    inkscape:connector-curvature="0"
-   style="fill:none;fill-rule:nonzero;stroke:#373435;stroke-width:15.87069988;stroke-linecap:round;stroke-linejoin:round" />
+   style="fill:none;fill-rule:nonzero;stroke:#3b82c4;stroke-width:15.87069988;stroke-linecap:round;stroke-linejoin:round" />
    <path
    class="fil0 str1"
    d="m 1435,5161 c 243,374 461,698 686,969 366,439 886,919 1078,1071 105,90 262,213 430,334"
    id="path1839"
    inkscape:connector-curvature="0"
-   style="fill:none;fill-rule:nonzero;stroke:#373435;stroke-width:15.87069988;stroke-linecap:round;stroke-linejoin:round" />
+   style="fill:none;fill-rule:nonzero;stroke:#3b82c4;stroke-width:15.87069988;stroke-linecap:round;stroke-linejoin:round" />
    <path
    class="fil0 str1"
    d="m 1480,5394 c 201,308 388,579 579,810 345,416 827,866 1017,1023 99,88 234,197 378,305"
    id="path1841"
    inkscape:connector-curvature="0"
-   style="fill:none;fill-rule:nonzero;stroke:#373435;stroke-width:15.87069988;stroke-linecap:round;stroke-linejoin:round" />
+   style="fill:none;fill-rule:nonzero;stroke:#3b82c4;stroke-width:15.87069988;stroke-linecap:round;stroke-linejoin:round" />
    <path
    class="fil0 str1"
    d="m 1554,5660 c 152,228 298,434 447,615 325,395 771,817 960,977 89,81 200,174 318,267"
    id="path1843"
    inkscape:connector-curvature="0"
-   style="fill:none;fill-rule:nonzero;stroke:#373435;stroke-width:15.87069988;stroke-linecap:round;stroke-linejoin:round" />
+   style="fill:none;fill-rule:nonzero;stroke:#3b82c4;stroke-width:15.87069988;stroke-linecap:round;stroke-linejoin:round" />
    <path
    class="fil0 str1"
    d="m 1607,5883 c 114,167 226,320 339,459 306,375 718,770 907,934 74,69 160,145 251,220"
    id="path1845"
    inkscape:connector-curvature="0"
-   style="fill:none;fill-rule:nonzero;stroke:#373435;stroke-width:15.87069988;stroke-linecap:round;stroke-linejoin:round" />
+   style="fill:none;fill-rule:nonzero;stroke:#3b82c4;stroke-width:15.87069988;stroke-linecap:round;stroke-linejoin:round" />
    <path
    class="fil0 str1"
    d="m 1656,6088 c 79,112 158,218 238,316 289,356 669,725 856,894 55,52 114,106 176,161"
    id="path1847"
    inkscape:connector-curvature="0"
-   style="fill:none;fill-rule:nonzero;stroke:#373435;stroke-width:15.87069988;stroke-linecap:round;stroke-linejoin:round" />
+   style="fill:none;fill-rule:nonzero;stroke:#3b82c4;stroke-width:15.87069988;stroke-linecap:round;stroke-linejoin:round" />
    <path
    class="fil0 str1"
    d="m 1701,6277 c 48,65 96,127 144,187 272,338 622,683 807,855 30,29 61,59 93,88 m 160,143 c 30,26 61,52 91,77"
    id="path1849"
    inkscape:connector-curvature="0"
-   style="fill:none;fill-rule:nonzero;stroke:#373435;stroke-width:15.87069988;stroke-linecap:round;stroke-linejoin:round" />
+   style="fill:none;fill-rule:nonzero;stroke:#3b82c4;stroke-width:15.87069988;stroke-linecap:round;stroke-linejoin:round" />
    <path
    class="fil0 str1"
    d="m 1740,6447 c 19,25 39,50 58,74 256,321 577,643 762,818 l 3,3"
    id="path1851"
    inkscape:connector-curvature="0"
-   style="fill:none;fill-rule:nonzero;stroke:#373435;stroke-width:15.87069988;stroke-linecap:round;stroke-linejoin:round" />
+   style="fill:none;fill-rule:nonzero;stroke:#3b82c4;stroke-width:15.87069988;stroke-linecap:round;stroke-linejoin:round" />
    <path
    class="fil0 str1"
    d="m 1801,6635 c 181,221 383,437 545,600"
    id="path1853"
    inkscape:connector-curvature="0"
-   style="fill:none;fill-rule:nonzero;stroke:#373435;stroke-width:15.87069988;stroke-linecap:round;stroke-linejoin:round" />
+   style="fill:none;fill-rule:nonzero;stroke:#3b82c4;stroke-width:15.87069988;stroke-linecap:round;stroke-linejoin:round" />
    <path
    class="fil0 str1"
    d="m 5508,4379 c -362,555 -666,1021 -981,1391 -466,547 -1170,1173 -1368,1303 -85,56 -263,179 -470,314"
    id="path1855"
    inkscape:connector-curvature="0"
-   style="fill:none;fill-rule:nonzero;stroke:#373435;stroke-width:15.87069988;stroke-linecap:round;stroke-linejoin:round" />
+   style="fill:none;fill-rule:nonzero;stroke:#3b82c4;stroke-width:15.87069988;stroke-linecap:round;stroke-linejoin:round" />
    <path
    class="fil0 str1"
    d="m 5313,4447 c -331,505 -614,932 -906,1275 -453,531 -1128,1133 -1327,1266 -97,66 -294,206 -517,354"
    id="path1857"
    inkscape:connector-curvature="0"
-   style="fill:none;fill-rule:nonzero;stroke:#373435;stroke-width:15.87069988;stroke-linecap:round;stroke-linejoin:round" />
+   style="fill:none;fill-rule:nonzero;stroke:#3b82c4;stroke-width:15.87069988;stroke-linecap:round;stroke-linejoin:round" />
    <path
    class="fil0 str1"
    d="m 5111,4527 c -297,451 -556,835 -824,1148 -439,515 -1087,1093 -1285,1229 -108,77 -319,229 -550,385"
    id="path1859"
    inkscape:connector-curvature="0"
-   style="fill:none;fill-rule:nonzero;stroke:#373435;stroke-width:15.87069988;stroke-linecap:round;stroke-linejoin:round" />
+   style="fill:none;fill-rule:nonzero;stroke:#3b82c4;stroke-width:15.87069988;stroke-linecap:round;stroke-linejoin:round" />
    <path
    class="fil0 str1"
    d="m 4928,4581 c -270,408 -511,758 -757,1047 -426,499 -1046,1054 -1245,1193 -119,87 -342,252 -580,414"
    id="path1861"
    inkscape:connector-curvature="0"
-   style="fill:none;fill-rule:nonzero;stroke:#373435;stroke-width:15.87069988;stroke-linecap:round;stroke-linejoin:round" />
+   style="fill:none;fill-rule:nonzero;stroke:#3b82c4;stroke-width:15.87069988;stroke-linecap:round;stroke-linejoin:round" />
    <path
    class="fil0 str1"
    d="m 4759,4615 c -250,374 -475,697 -704,966 -413,483 -1006,1015 -1204,1157 -128,97 -358,270 -597,436"
    id="path1863"
    inkscape:connector-curvature="0"
-   style="fill:none;fill-rule:nonzero;stroke:#373435;stroke-width:15.87069988;stroke-linecap:round;stroke-linejoin:round" />
+   style="fill:none;fill-rule:nonzero;stroke:#3b82c4;stroke-width:15.87069988;stroke-linecap:round;stroke-linejoin:round" />
    <path
    class="fil0 str1"
    d="m 4583,4661 c -226,336 -433,628 -643,874 -400,468 -966,976 -1164,1121 -137,106 -372,286 -609,455"
    id="path1865"
    inkscape:connector-curvature="0"
-   style="fill:none;fill-rule:nonzero;stroke:#373435;stroke-width:15.87069988;stroke-linecap:round;stroke-linejoin:round" />
+   style="fill:none;fill-rule:nonzero;stroke:#3b82c4;stroke-width:15.87069988;stroke-linecap:round;stroke-linejoin:round" />
    <path
    class="fil0 str1"
    d="m 4420,4690 c -207,306 -399,572 -594,799 -387,452 -927,938 -1125,1086 -145,115 -381,299 -615,469"
    id="path1867"
    inkscape:connector-curvature="0"
-   style="fill:none;fill-rule:nonzero;stroke:#373435;stroke-width:15.87069988;stroke-linecap:round;stroke-linejoin:round" />
+   style="fill:none;fill-rule:nonzero;stroke:#3b82c4;stroke-width:15.87069988;stroke-linecap:round;stroke-linejoin:round" />
    <path
    class="fil0 str1"
    d="m 4262,4713 c -190,278 -368,522 -548,732 -375,437 -888,900 -1086,1051 -152,123 -386,309 -613,479"
    id="path1869"
    inkscape:connector-curvature="0"
-   style="fill:none;fill-rule:nonzero;stroke:#373435;stroke-width:15.87069988;stroke-linecap:round;stroke-linejoin:round" />
+   style="fill:none;fill-rule:nonzero;stroke:#3b82c4;stroke-width:15.87069988;stroke-linecap:round;stroke-linejoin:round" />
    <path
    class="fil0 str1"
    d="m 4109,4730 c -175,253 -340,476 -506,670 -362,422 -849,863 -1047,1016 -158,130 -386,316 -605,483"
    id="path1871"
    inkscape:connector-curvature="0"
-   style="fill:none;fill-rule:nonzero;stroke:#373435;stroke-width:15.87069988;stroke-linecap:round;stroke-linejoin:round" />
+   style="fill:none;fill-rule:nonzero;stroke:#3b82c4;stroke-width:15.87069988;stroke-linecap:round;stroke-linejoin:round" />
    <path
    class="fil0 str1"
    d="m 3961,4743 c -161,230 -314,434 -467,613 -350,407 -811,826 -1009,982 -161,135 -381,318 -591,482"
    id="path1873"
    inkscape:connector-curvature="0"
-   style="fill:none;fill-rule:nonzero;stroke:#373435;stroke-width:15.87069988;stroke-linecap:round;stroke-linejoin:round" />
+   style="fill:none;fill-rule:nonzero;stroke:#3b82c4;stroke-width:15.87069988;stroke-linecap:round;stroke-linejoin:round" />
    <path
    class="fil0 str1"
    d="m 3816,4751 c -148,209 -290,396 -432,561 -337,392 -774,790 -971,949 -162,137 -371,315 -568,475"
    id="path1875"
    inkscape:connector-curvature="0"
-   style="fill:none;fill-rule:nonzero;stroke:#373435;stroke-width:15.87069988;stroke-linecap:round;stroke-linejoin:round" />
+   style="fill:none;fill-rule:nonzero;stroke:#3b82c4;stroke-width:15.87069988;stroke-linecap:round;stroke-linejoin:round" />
    <path
    class="fil0 str1"
    d="m 3676,4755 c -136,190 -268,361 -399,514 -325,377 -736,753 -934,915 -160,138 -355,306 -538,460"
    id="path1877"
    inkscape:connector-curvature="0"
-   style="fill:none;fill-rule:nonzero;stroke:#373435;stroke-width:15.87069988;stroke-linecap:round;stroke-linejoin:round" />
+   style="fill:none;fill-rule:nonzero;stroke:#3b82c4;stroke-width:15.87069988;stroke-linecap:round;stroke-linejoin:round" />
    <path
    class="fil0 str1"
    d="m 3540,4754 c -126,174 -248,331 -369,471 -313,363 -699,718 -897,882 -157,137 -338,296 -508,443"
    id="path1879"
    inkscape:connector-curvature="0"
-   style="fill:none;fill-rule:nonzero;stroke:#373435;stroke-width:15.87069988;stroke-linecap:round;stroke-linejoin:round" />
+   style="fill:none;fill-rule:nonzero;stroke:#3b82c4;stroke-width:15.87069988;stroke-linecap:round;stroke-linejoin:round" />
    <path
    class="fil0 str1"
    d="m 3406,4753 c -116,158 -228,301 -341,431 -301,348 -663,682 -860,849 -149,131 -312,278 -465,414"
    id="path1881"
    inkscape:connector-curvature="0"
-   style="fill:none;fill-rule:nonzero;stroke:#373435;stroke-width:15.87069988;stroke-linecap:round;stroke-linejoin:round" />
+   style="fill:none;fill-rule:nonzero;stroke:#3b82c4;stroke-width:15.87069988;stroke-linecap:round;stroke-linejoin:round" />
    <path
    class="fil0 str1"
    d="m 3276,4747 c -107,144 -211,275 -315,394 -290,334 -627,647 -824,817 -139,124 -285,256 -421,381 m -128,118 -3,3"
    id="path1883"
    inkscape:connector-curvature="0"
-   style="fill:none;fill-rule:nonzero;stroke:#373435;stroke-width:15.87069988;stroke-linecap:round;stroke-linejoin:round" />
+   style="fill:none;fill-rule:nonzero;stroke:#3b82c4;stroke-width:15.87069988;stroke-linecap:round;stroke-linejoin:round" />
    <path
    class="fil0 str1"
    d="m 3149,4738 c -99,131 -196,251 -291,362 -278,320 -591,612 -788,785 -128,115 -258,235 -379,349"
    id="path1885"
    inkscape:connector-curvature="0"
-   style="fill:none;fill-rule:nonzero;stroke:#373435;stroke-width:15.87069988;stroke-linecap:round;stroke-linejoin:round" />
+   style="fill:none;fill-rule:nonzero;stroke:#3b82c4;stroke-width:15.87069988;stroke-linecap:round;stroke-linejoin:round" />
    <path
    class="fil0 str1"
    d="m 3025,4727 c -92,120 -181,230 -270,332 -266,306 -555,578 -752,753 -116,105 -231,213 -338,315"
    id="path1887"
    inkscape:connector-curvature="0"
-   style="fill:none;fill-rule:nonzero;stroke:#373435;stroke-width:15.87069988;stroke-linecap:round;stroke-linejoin:round" />
+   style="fill:none;fill-rule:nonzero;stroke:#3b82c4;stroke-width:15.87069988;stroke-linecap:round;stroke-linejoin:round" />
    <path
    class="fil0 str1"
    d="m 2904,4713 c -85,109 -169,211 -251,305 -255,292 -520,544 -717,721 -104,95 -204,189 -297,280"
    id="path1889"
    inkscape:connector-curvature="0"
-   style="fill:none;fill-rule:nonzero;stroke:#373435;stroke-width:15.87069988;stroke-linecap:round;stroke-linejoin:round" />
+   style="fill:none;fill-rule:nonzero;stroke:#3b82c4;stroke-width:15.87069988;stroke-linecap:round;stroke-linejoin:round" />
    <path
    class="fil0 str1"
    d="m 2787,4696 c -79,100 -157,194 -234,282 -244,279 -485,510 -682,690 -91,83 -177,165 -257,244"
    id="path1891"
    inkscape:connector-curvature="0"
-   style="fill:none;fill-rule:nonzero;stroke:#373435;stroke-width:15.87069988;stroke-linecap:round;stroke-linejoin:round" />
+   style="fill:none;fill-rule:nonzero;stroke:#3b82c4;stroke-width:15.87069988;stroke-linecap:round;stroke-linejoin:round" />
    <path
    class="fil0 str1"
    d="m 2672,4677 c -315,393 -608,681 -866,920 -77,71 -150,141 -218,208"
    id="path1893"
    inkscape:connector-curvature="0"
-   style="fill:none;fill-rule:nonzero;stroke:#373435;stroke-width:15.87069988;stroke-linecap:round;stroke-linejoin:round" />
+   style="fill:none;fill-rule:nonzero;stroke:#3b82c4;stroke-width:15.87069988;stroke-linecap:round;stroke-linejoin:round" />
    <path
    class="fil0 str1"
    d="m 5716,4280 c -421,645 -757,1178 -1106,1591 -438,517 -1090,1102 -1287,1238 -93,67 -271,194 -473,330"
    id="path1895"
    inkscape:connector-curvature="0"
-   style="fill:none;fill-rule:nonzero;stroke:#373435;stroke-width:15.87069988;stroke-linecap:round;stroke-linejoin:round" />
+   style="fill:none;fill-rule:nonzero;stroke:#3b82c4;stroke-width:15.87069988;stroke-linecap:round;stroke-linejoin:round" />
    <path
    class="fil0 str1"
    d="m 5917,4175 c -485,735 -849,1336 -1230,1789 -412,489 -1017,1036 -1212,1178 -99,77 -271,204 -463,336 m -107,72 h -1"
    id="path1897"
    inkscape:connector-curvature="0"
-   style="fill:none;fill-rule:nonzero;stroke:#373435;stroke-width:15.87069988;stroke-linecap:round;stroke-linejoin:round" />
+   style="fill:none;fill-rule:nonzero;stroke:#3b82c4;stroke-width:15.87069988;stroke-linecap:round;stroke-linejoin:round" />
    <path
    class="fil0 str1"
    d="m 5927,4344 c -458,697 -805,1271 -1170,1706 -388,463 -949,976 -1142,1123 -102,84 -265,208 -444,334 m -175,121"
    id="path1899"
    inkscape:connector-curvature="0"
-   style="fill:none;fill-rule:nonzero;stroke:#373435;stroke-width:15.87069988;stroke-linecap:round;stroke-linejoin:round" />
+   style="fill:none;fill-rule:nonzero;stroke:#3b82c4;stroke-width:15.87069988;stroke-linecap:round;stroke-linejoin:round" />
    <path
    class="fil0 str1"
    d="m 5862,4616 c -397,611 -710,1120 -1039,1514 -366,439 -886,919 -1078,1071 -102,88 -253,205 -415,324"
    id="path1901"
    inkscape:connector-curvature="0"
-   style="fill:none;fill-rule:nonzero;stroke:#373435;stroke-width:15.87069988;stroke-linecap:round;stroke-linejoin:round" />
+   style="fill:none;fill-rule:nonzero;stroke:#3b82c4;stroke-width:15.87069988;stroke-linecap:round;stroke-linejoin:round" />
    <path
    class="fil0 str1"
    d="m 5802,4871 c -341,531 -623,979 -917,1334 -345,416 -827,866 -1017,1023 -99,88 -235,198 -380,307"
    id="path1903"
    inkscape:connector-curvature="0"
-   style="fill:none;fill-rule:nonzero;stroke:#373435;stroke-width:15.87069988;stroke-linecap:round;stroke-linejoin:round" />
+   style="fill:none;fill-rule:nonzero;stroke:#3b82c4;stroke-width:15.87069988;stroke-linecap:round;stroke-linejoin:round" />
    <path
    class="fil0 str1"
    d="m 5743,5116 c -290,455 -540,843 -799,1159 -325,395 -771,817 -960,977 -94,86 -212,185 -338,283"
    id="path1905"
    inkscape:connector-curvature="0"
-   style="fill:none;fill-rule:nonzero;stroke:#373435;stroke-width:15.87069988;stroke-linecap:round;stroke-linejoin:round" />
+   style="fill:none;fill-rule:nonzero;stroke:#3b82c4;stroke-width:15.87069988;stroke-linecap:round;stroke-linejoin:round" />
    <path
    class="fil0 str1"
    d="m 5691,5342 c -246,386 -465,721 -693,999 -306,375 -718,770 -907,934 -85,79 -185,166 -290,252"
    id="path1907"
    inkscape:connector-curvature="0"
-   style="fill:none;fill-rule:nonzero;stroke:#373435;stroke-width:15.87069988;stroke-linecap:round;stroke-linejoin:round" />
+   style="fill:none;fill-rule:nonzero;stroke:#3b82c4;stroke-width:15.87069988;stroke-linecap:round;stroke-linejoin:round" />
    <path
    class="fil0 str1"
    d="m 5635,5568 c -203,317 -391,598 -585,837 -289,356 -669,725 -856,894 -72,69 -153,142 -237,213"
    id="path1909"
    inkscape:connector-curvature="0"
-   style="fill:none;fill-rule:nonzero;stroke:#373435;stroke-width:15.87069988;stroke-linecap:round;stroke-linejoin:round" />
+   style="fill:none;fill-rule:nonzero;stroke:#3b82c4;stroke-width:15.87069988;stroke-linecap:round;stroke-linejoin:round" />
    <path
    class="fil0 str1"
    d="m 5585,5776 c -165,256 -323,487 -486,688 -272,338 -622,683 -807,855 -57,55 -117,112 -180,167"
    id="path1911"
    inkscape:connector-curvature="0"
-   style="fill:none;fill-rule:nonzero;stroke:#373435;stroke-width:15.87069988;stroke-linecap:round;stroke-linejoin:round" />
+   style="fill:none;fill-rule:nonzero;stroke:#3b82c4;stroke-width:15.87069988;stroke-linecap:round;stroke-linejoin:round" />
    <path
    class="fil0 str1"
    d="m 5538,5972 c -131,200 -260,384 -392,549 -256,321 -577,643 -762,818 -38,38 -77,75 -117,112"
    id="path1913"
    inkscape:connector-curvature="0"
-   style="fill:none;fill-rule:nonzero;stroke:#373435;stroke-width:15.87069988;stroke-linecap:round;stroke-linejoin:round" />
+   style="fill:none;fill-rule:nonzero;stroke:#3b82c4;stroke-width:15.87069988;stroke-linecap:round;stroke-linejoin:round" />
    <path
    class="fil0 str1"
    d="m 5494,6157 c -101,150 -201,289 -303,418 -241,304 -534,605 -718,783 -16,16 -32,32 -48,47"
    id="path1915"
    inkscape:connector-curvature="0"
-   style="fill:none;fill-rule:nonzero;stroke:#373435;stroke-width:15.87069988;stroke-linecap:round;stroke-linejoin:round" />
+   style="fill:none;fill-rule:nonzero;stroke:#3b82c4;stroke-width:15.87069988;stroke-linecap:round;stroke-linejoin:round" />
    <path
    class="fil0 str1"
    d="m 5467,6308 c -77,112 -155,218 -233,319 -214,272 -463,537 -644,718"
    id="path1917"
    inkscape:connector-curvature="0"
-   style="fill:none;fill-rule:nonzero;stroke:#373435;stroke-width:15.87069988;stroke-linecap:round;stroke-linejoin:round" />
+   style="fill:none;fill-rule:nonzero;stroke:#3b82c4;stroke-width:15.87069988;stroke-linecap:round;stroke-linejoin:round" />
    <path
    class="fil0 str1"
    d="m 5415,6489 c -46,65 -93,127 -140,188 -165,212 -348,417 -506,584"
    id="path1919"
    inkscape:connector-curvature="0"
-   style="fill:none;fill-rule:nonzero;stroke:#373435;stroke-width:15.87069988;stroke-linecap:round;stroke-linejoin:round" />
+   style="fill:none;fill-rule:nonzero;stroke:#3b82c4;stroke-width:15.87069988;stroke-linecap:round;stroke-linejoin:round" />
    <path
    class="fil0 str1"
    d="m 5346,6682 c -10,14 -21,28 -32,41 -110,143 -225,280 -337,406"
    id="path1921"
    inkscape:connector-curvature="0"
-   style="fill:none;fill-rule:nonzero;stroke:#373435;stroke-width:15.87069988;stroke-linecap:round;stroke-linejoin:round" />
+   style="fill:none;fill-rule:nonzero;stroke:#3b82c4;stroke-width:15.87069988;stroke-linecap:round;stroke-linejoin:round" />
    <path
    class="fil0 str0"
    d="m 1782,6619 c 142,613 905,1063 1801,1063 891,0 1652,-446 1799,-1055"
    id="path1923"
    inkscape:connector-curvature="0"
-   style="fill:none;fill-rule:nonzero;stroke:#373435;stroke-width:63.48289871;stroke-linecap:round;stroke-linejoin:round" />
+   style="fill:none;fill-rule:nonzero;stroke:#3b82c4;stroke-width:63.48289871;stroke-linecap:round;stroke-linejoin:round" />
    <path
    class="fil0 str2"
    d="m 1796,6617 c 173,534 920,918 1787,918 861,0 1605,-379 1784,-909"
    id="path1925"
    inkscape:connector-curvature="0"
-   style="fill:none;fill-rule:nonzero;stroke:#373435;stroke-width:31.74139977;stroke-linecap:round;stroke-linejoin:round" />
+   style="fill:none;fill-rule:nonzero;stroke:#3b82c4;stroke-width:31.74139977;stroke-linecap:round;stroke-linejoin:round" />
    <line
    y1="6628"
    x2="5976"
@@ -620,7 +620,7 @@
    y2="4140"
    class="fil0 str0"
    id="line1927"
-   style="fill:none;fill-rule:nonzero;stroke:#373435;stroke-width:63.48289871;stroke-linecap:round;stroke-linejoin:round" />
+   style="fill:none;fill-rule:nonzero;stroke:#3b82c4;stroke-width:63.48289871;stroke-linecap:round;stroke-linejoin:round" />
    <line
    y1="6619"
    x2="1191"
@@ -628,504 +628,504 @@
    y2="4140"
    class="fil0 str0"
    id="line1929"
-   style="fill:none;fill-rule:nonzero;stroke:#373435;stroke-width:63.48289871;stroke-linecap:round;stroke-linejoin:round" />
+   style="fill:none;fill-rule:nonzero;stroke:#3b82c4;stroke-width:63.48289871;stroke-linecap:round;stroke-linejoin:round" />
    <path
    class="fil0 str0"
    d="M 32,2394 C 32,3699 1622,4756 3584,4756 5545,4756 7136,3699 7136,2394 7136,1090 5546,32 3584,32 1623,32 32,1090 32,2394 Z"
    id="path1931"
    inkscape:connector-curvature="0"
-   style="fill:none;fill-rule:nonzero;stroke:#373435;stroke-width:63.48289871;stroke-linecap:round;stroke-linejoin:round" />
+   style="fill:none;fill-rule:nonzero;stroke:#3b82c4;stroke-width:63.48289871;stroke-linecap:round;stroke-linejoin:round" />
    <path
    class="fil0 str0"
    d="m 1462,2081 c 0,757 950,1370 2121,1370 1172,0 2121,-614 2121,-1370 0,-757 -950,-1370 -2121,-1370 -1172,0 -2121,614 -2121,1370 z"
    id="path1933"
    inkscape:connector-curvature="0"
-   style="fill:none;fill-rule:nonzero;stroke:#373435;stroke-width:63.48289871;stroke-linecap:round;stroke-linejoin:round" />
+   style="fill:none;fill-rule:nonzero;stroke:#3b82c4;stroke-width:63.48289871;stroke-linecap:round;stroke-linejoin:round" />
    <path
    class="fil0 str0"
    d="M 5697,2171 C 5606,1460 4687,914 3583,914 2532,914 1639,1412 1484,2083"
    id="path1935"
    inkscape:connector-curvature="0"
-   style="fill:none;fill-rule:nonzero;stroke:#373435;stroke-width:63.48289871;stroke-linecap:round;stroke-linejoin:round" />
+   style="fill:none;fill-rule:nonzero;stroke:#3b82c4;stroke-width:63.48289871;stroke-linecap:round;stroke-linejoin:round" />
    <path
    class="fil0 str0"
    d="m 1468,2182 c 80,709 997,1269 2116,1269 1119,0 2035,-559 2116,-1269"
    id="path1937"
    inkscape:connector-curvature="0"
-   style="fill:none;fill-rule:nonzero;stroke:#373435;stroke-width:63.48289871;stroke-linecap:round;stroke-linejoin:round" />
+   style="fill:none;fill-rule:nonzero;stroke:#3b82c4;stroke-width:63.48289871;stroke-linecap:round;stroke-linejoin:round" />
    <path
    class="fil0 str0"
    d="M 5699,2182 C 5619,1473 4702,913 3583,913 2464,913 1548,1472 1467,2182"
    id="path1939"
    inkscape:connector-curvature="0"
-   style="fill:none;fill-rule:nonzero;stroke:#373435;stroke-width:63.48289871;stroke-linecap:round;stroke-linejoin:round" />
+   style="fill:none;fill-rule:nonzero;stroke:#3b82c4;stroke-width:63.48289871;stroke-linecap:round;stroke-linejoin:round" />
    <path
    class="fil0 str1"
    d="m 4524,1055 c 247,306 478,542 685,746 184,182 342,356 467,507"
    id="path1941"
    inkscape:connector-curvature="0"
-   style="fill:none;fill-rule:nonzero;stroke:#373435;stroke-width:15.87069988;stroke-linecap:round;stroke-linejoin:round" />
+   style="fill:none;fill-rule:nonzero;stroke:#3b82c4;stroke-width:15.87069988;stroke-linecap:round;stroke-linejoin:round" />
    <path
    class="fil0 str1"
    d="m 4795,1159 c 166,193 322,357 466,505 171,177 319,349 436,503"
    id="path1943"
    inkscape:connector-curvature="0"
-   style="fill:none;fill-rule:nonzero;stroke:#373435;stroke-width:15.87069988;stroke-linecap:round;stroke-linejoin:round" />
+   style="fill:none;fill-rule:nonzero;stroke:#3b82c4;stroke-width:15.87069988;stroke-linecap:round;stroke-linejoin:round" />
    <path
    class="fil0 str1"
    d="m 5139,1340 c 59,65 117,128 173,188 127,137 240,273 336,402"
    id="path1945"
    inkscape:connector-curvature="0"
-   style="fill:none;fill-rule:nonzero;stroke:#373435;stroke-width:15.87069988;stroke-linecap:round;stroke-linejoin:round" />
+   style="fill:none;fill-rule:nonzero;stroke:#3b82c4;stroke-width:15.87069988;stroke-linecap:round;stroke-linejoin:round" />
    <path
    class="fil0 str1"
    d="m 5230,1420 c -196,300 -380,565 -568,793 -422,511 -1048,1089 -1247,1234"
    id="path1947"
    inkscape:connector-curvature="0"
-   style="fill:none;fill-rule:nonzero;stroke:#373435;stroke-width:15.87069988;stroke-linecap:round;stroke-linejoin:round" />
+   style="fill:none;fill-rule:nonzero;stroke:#3b82c4;stroke-width:15.87069988;stroke-linecap:round;stroke-linejoin:round" />
    <path
    class="fil0 str1"
    d="m 5315,1492 c -200,309 -387,581 -578,814 -375,457 -914,964 -1138,1145"
    id="path1949"
    inkscape:connector-curvature="0"
-   style="fill:none;fill-rule:nonzero;stroke:#373435;stroke-width:15.87069988;stroke-linecap:round;stroke-linejoin:round" />
+   style="fill:none;fill-rule:nonzero;stroke:#3b82c4;stroke-width:15.87069988;stroke-linecap:round;stroke-linejoin:round" />
    <path
    class="fil0 str1"
    d="m 5389,1564 c -203,315 -390,592 -583,828 -332,407 -794,852 -1029,1053"
    id="path1951"
    inkscape:connector-curvature="0"
-   style="fill:none;fill-rule:nonzero;stroke:#373435;stroke-width:15.87069988;stroke-linecap:round;stroke-linejoin:round" />
+   style="fill:none;fill-rule:nonzero;stroke:#3b82c4;stroke-width:15.87069988;stroke-linecap:round;stroke-linejoin:round" />
    <path
    class="fil0 str1"
    d="m 5454,1637 c -203,318 -391,597 -584,835 -292,359 -684,747 -920,959"
    id="path1953"
    inkscape:connector-curvature="0"
-   style="fill:none;fill-rule:nonzero;stroke:#373435;stroke-width:15.87069988;stroke-linecap:round;stroke-linejoin:round" />
+   style="fill:none;fill-rule:nonzero;stroke:#3b82c4;stroke-width:15.87069988;stroke-linecap:round;stroke-linejoin:round" />
    <path
    class="fil0 str1"
    d="m 5511,1711 c -202,318 -389,598 -580,836 -253,314 -583,648 -809,860"
    id="path1955"
    inkscape:connector-curvature="0"
-   style="fill:none;fill-rule:nonzero;stroke:#373435;stroke-width:15.87069988;stroke-linecap:round;stroke-linejoin:round" />
+   style="fill:none;fill-rule:nonzero;stroke:#3b82c4;stroke-width:15.87069988;stroke-linecap:round;stroke-linejoin:round" />
    <path
    class="fil0 str1"
    d="m 5561,1787 c -200,316 -384,594 -573,831 -216,270 -488,553 -697,756"
    id="path1957"
    inkscape:connector-curvature="0"
-   style="fill:none;fill-rule:nonzero;stroke:#373435;stroke-width:15.87069988;stroke-linecap:round;stroke-linejoin:round" />
+   style="fill:none;fill-rule:nonzero;stroke:#3b82c4;stroke-width:15.87069988;stroke-linecap:round;stroke-linejoin:round" />
    <path
    class="fil0 str1"
    d="m 5603,1864 c -195,311 -376,585 -562,819 -180,226 -398,460 -582,646"
    id="path1959"
    inkscape:connector-curvature="0"
-   style="fill:none;fill-rule:nonzero;stroke:#373435;stroke-width:15.87069988;stroke-linecap:round;stroke-linejoin:round" />
+   style="fill:none;fill-rule:nonzero;stroke:#3b82c4;stroke-width:15.87069988;stroke-linecap:round;stroke-linejoin:round" />
    <path
    class="fil0 str1"
    d="m 5648,1931 c -192,309 -372,582 -557,816 -144,182 -310,367 -463,527"
    id="path1961"
    inkscape:connector-curvature="0"
-   style="fill:none;fill-rule:nonzero;stroke:#373435;stroke-width:15.87069988;stroke-linecap:round;stroke-linejoin:round" />
+   style="fill:none;fill-rule:nonzero;stroke:#3b82c4;stroke-width:15.87069988;stroke-linecap:round;stroke-linejoin:round" />
    <path
    class="fil0 str1"
    d="m 5668,2029 c -181,292 -352,552 -528,777 -106,135 -224,271 -338,397"
    id="path1963"
    inkscape:connector-curvature="0"
-   style="fill:none;fill-rule:nonzero;stroke:#373435;stroke-width:15.87069988;stroke-linecap:round;stroke-linejoin:round" />
+   style="fill:none;fill-rule:nonzero;stroke:#3b82c4;stroke-width:15.87069988;stroke-linecap:round;stroke-linejoin:round" />
    <path
    class="fil0 str1"
    d="m 5690,2119 c -171,278 -335,527 -504,744 -65,84 -134,167 -205,249"
    id="path1965"
    inkscape:connector-curvature="0"
-   style="fill:none;fill-rule:nonzero;stroke:#373435;stroke-width:15.87069988;stroke-linecap:round;stroke-linejoin:round" />
+   style="fill:none;fill-rule:nonzero;stroke:#3b82c4;stroke-width:15.87069988;stroke-linecap:round;stroke-linejoin:round" />
    <path
    class="fil0 str1"
    d="m 5691,2234 c -155,252 -306,480 -462,683 -18,23 -36,47 -55,70"
    id="path1967"
    inkscape:connector-curvature="0"
-   style="fill:none;fill-rule:nonzero;stroke:#373435;stroke-width:15.87069988;stroke-linecap:round;stroke-linejoin:round" />
+   style="fill:none;fill-rule:nonzero;stroke:#3b82c4;stroke-width:15.87069988;stroke-linecap:round;stroke-linejoin:round" />
    <path
    class="fil0 str1"
    d="m 5647,2419 c -84,135 -169,262 -254,383"
    id="path1969"
    inkscape:connector-curvature="0"
-   style="fill:none;fill-rule:nonzero;stroke:#373435;stroke-width:15.87069988;stroke-linecap:round;stroke-linejoin:round" />
+   style="fill:none;fill-rule:nonzero;stroke:#3b82c4;stroke-width:15.87069988;stroke-linecap:round;stroke-linejoin:round" />
    <path
    class="fil0 str1"
    d="m 2096,1307 c 189,286 367,539 549,758 441,531 1099,1133 1292,1266 31,22 72,51 121,86"
    id="path1971"
    inkscape:connector-curvature="0"
-   style="fill:none;fill-rule:nonzero;stroke:#373435;stroke-width:15.87069988;stroke-linecap:round;stroke-linejoin:round" />
+   style="fill:none;fill-rule:nonzero;stroke:#3b82c4;stroke-width:15.87069988;stroke-linecap:round;stroke-linejoin:round" />
    <path
    class="fil0 str1"
    d="m 2201,1244 c 193,292 374,550 559,773 428,515 1059,1093 1252,1229 48,35 116,85 197,144"
    id="path1973"
    inkscape:connector-curvature="0"
-   style="fill:none;fill-rule:nonzero;stroke:#373435;stroke-width:15.87069988;stroke-linecap:round;stroke-linejoin:round" />
+   style="fill:none;fill-rule:nonzero;stroke:#3b82c4;stroke-width:15.87069988;stroke-linecap:round;stroke-linejoin:round" />
    <path
    class="fil0 str1"
    d="m 2300,1175 c 199,302 385,568 574,795 415,499 1019,1054 1212,1193 62,47 155,117 263,197"
    id="path1975"
    inkscape:connector-curvature="0"
-   style="fill:none;fill-rule:nonzero;stroke:#373435;stroke-width:15.87069988;stroke-linecap:round;stroke-linejoin:round" />
+   style="fill:none;fill-rule:nonzero;stroke:#3b82c4;stroke-width:15.87069988;stroke-linecap:round;stroke-linejoin:round" />
    <path
    class="fil0 str1"
    d="m 2419,1138 c 197,298 381,561 568,785 402,483 980,1015 1173,1157 76,59 189,146 319,243"
    id="path1977"
    inkscape:connector-curvature="0"
-   style="fill:none;fill-rule:nonzero;stroke:#373435;stroke-width:15.87069988;stroke-linecap:round;stroke-linejoin:round" />
+   style="fill:none;fill-rule:nonzero;stroke:#3b82c4;stroke-width:15.87069988;stroke-linecap:round;stroke-linejoin:round" />
    <path
    class="fil0 str1"
    d="m 2531,1093 c 197,298 381,560 567,784 390,468 941,976 1134,1121 89,71 220,174 367,286"
    id="path1979"
    inkscape:connector-curvature="0"
-   style="fill:none;fill-rule:nonzero;stroke:#373435;stroke-width:15.87069988;stroke-linecap:round;stroke-linejoin:round" />
+   style="fill:none;fill-rule:nonzero;stroke:#3b82c4;stroke-width:15.87069988;stroke-linecap:round;stroke-linejoin:round" />
    <path
    class="fil0 str1"
    d="m 2646,1054 c 196,296 379,556 564,777 377,452 903,938 1096,1086 102,83 248,201 407,324"
    id="path1981"
    inkscape:connector-curvature="0"
-   style="fill:none;fill-rule:nonzero;stroke:#373435;stroke-width:15.87069988;stroke-linecap:round;stroke-linejoin:round" />
+   style="fill:none;fill-rule:nonzero;stroke:#3b82c4;stroke-width:15.87069988;stroke-linecap:round;stroke-linejoin:round" />
    <path
    class="fil0 str1"
    d="m 2761,1020 c 194,292 375,548 557,766 365,437 865,900 1058,1051 113,94 273,225 442,358"
    id="path1983"
    inkscape:connector-curvature="0"
-   style="fill:none;fill-rule:nonzero;stroke:#373435;stroke-width:15.87069988;stroke-linecap:round;stroke-linejoin:round" />
+   style="fill:none;fill-rule:nonzero;stroke:#3b82c4;stroke-width:15.87069988;stroke-linecap:round;stroke-linejoin:round" />
    <path
    class="fil0 str1"
    d="m 2879,991 c 191,286 368,537 548,751 353,422 827,863 1020,1016 125,105 295,248 470,388"
    id="path1985"
    inkscape:connector-curvature="0"
-   style="fill:none;fill-rule:nonzero;stroke:#373435;stroke-width:15.87069988;stroke-linecap:round;stroke-linejoin:round" />
+   style="fill:none;fill-rule:nonzero;stroke:#3b82c4;stroke-width:15.87069988;stroke-linecap:round;stroke-linejoin:round" />
    <path
    class="fil0 str1"
    d="m 2998,966 c 187,279 360,522 535,731 341,407 790,826 983,982 136,117 315,269 493,415"
    id="path1987"
    inkscape:connector-curvature="0"
-   style="fill:none;fill-rule:nonzero;stroke:#373435;stroke-width:15.87069988;stroke-linecap:round;stroke-linejoin:round" />
+   style="fill:none;fill-rule:nonzero;stroke:#3b82c4;stroke-width:15.87069988;stroke-linecap:round;stroke-linejoin:round" />
    <path
    class="fil0 str1"
    d="m 3101,920 c 188,280 363,525 538,734 329,392 754,790 946,949 146,127 331,289 510,439"
    id="path1989"
    inkscape:connector-curvature="0"
-   style="fill:none;fill-rule:nonzero;stroke:#373435;stroke-width:15.87069988;stroke-linecap:round;stroke-linejoin:round" />
+   style="fill:none;fill-rule:nonzero;stroke:#3b82c4;stroke-width:15.87069988;stroke-linecap:round;stroke-linejoin:round" />
    <path
    class="fil0 str1"
    d="m 3231,915 c 179,265 346,496 513,696 317,377 717,753 910,915 156,137 345,306 523,459"
    id="path1991"
    inkscape:connector-curvature="0"
-   style="fill:none;fill-rule:nonzero;stroke:#373435;stroke-width:15.87069988;stroke-linecap:round;stroke-linejoin:round" />
+   style="fill:none;fill-rule:nonzero;stroke:#3b82c4;stroke-width:15.87069988;stroke-linecap:round;stroke-linejoin:round" />
    <path
    class="fil0 str1"
    d="m 3360,912 c 170,249 329,467 488,656 305,363 681,718 874,882 165,147 356,321 532,476"
    id="path1993"
    inkscape:connector-curvature="0"
-   style="fill:none;fill-rule:nonzero;stroke:#373435;stroke-width:15.87069988;stroke-linecap:round;stroke-linejoin:round" />
+   style="fill:none;fill-rule:nonzero;stroke:#3b82c4;stroke-width:15.87069988;stroke-linecap:round;stroke-linejoin:round" />
    <path
    class="fil0 str1"
    d="m 3490,911 c 160,232 311,437 461,615 294,348 646,682 838,849 172,156 364,333 535,489"
    id="path1995"
    inkscape:connector-curvature="0"
-   style="fill:none;fill-rule:nonzero;stroke:#373435;stroke-width:15.87069988;stroke-linecap:round;stroke-linejoin:round" />
+   style="fill:none;fill-rule:nonzero;stroke:#3b82c4;stroke-width:15.87069988;stroke-linecap:round;stroke-linejoin:round" />
    <path
    class="fil0 str1"
    d="m 3619,911 c 150,215 292,406 434,573 282,334 610,647 803,817 180,164 371,345 538,502"
    id="path1997"
    inkscape:connector-curvature="0"
-   style="fill:none;fill-rule:nonzero;stroke:#373435;stroke-width:15.87069988;stroke-linecap:round;stroke-linejoin:round" />
+   style="fill:none;fill-rule:nonzero;stroke:#3b82c4;stroke-width:15.87069988;stroke-linecap:round;stroke-linejoin:round" />
    <path
    class="fil0 str1"
    d="m 3748,912 c 139,198 273,374 405,530 271,320 575,612 768,785 184,169 370,349 530,504"
    id="path1999"
    inkscape:connector-curvature="0"
-   style="fill:none;fill-rule:nonzero;stroke:#373435;stroke-width:15.87069988;stroke-linecap:round;stroke-linejoin:round" />
+   style="fill:none;fill-rule:nonzero;stroke:#3b82c4;stroke-width:15.87069988;stroke-linecap:round;stroke-linejoin:round" />
    <path
    class="fil0 str1"
    d="m 3878,915 c 129,180 253,341 375,486 260,306 541,578 733,753 187,174 369,353 521,505"
    id="path2001"
    inkscape:connector-curvature="0"
-   style="fill:none;fill-rule:nonzero;stroke:#373435;stroke-width:15.87069988;stroke-linecap:round;stroke-linejoin:round" />
+   style="fill:none;fill-rule:nonzero;stroke:#3b82c4;stroke-width:15.87069988;stroke-linecap:round;stroke-linejoin:round" />
    <path
    class="fil0 str1"
    d="m 4007,920 c 118,162 232,308 344,440 248,292 507,544 699,721 188,176 363,352 507,501"
    id="path2003"
    inkscape:connector-curvature="0"
-   style="fill:none;fill-rule:nonzero;stroke:#373435;stroke-width:15.87069988;stroke-linecap:round;stroke-linejoin:round" />
+   style="fill:none;fill-rule:nonzero;stroke:#3b82c4;stroke-width:15.87069988;stroke-linecap:round;stroke-linejoin:round" />
    <path
    class="fil0 str1"
    d="m 4167,966 c 96,128 190,246 282,354 237,279 473,510 665,690 186,176 353,346 488,491"
    id="path2005"
    inkscape:connector-curvature="0"
-   style="fill:none;fill-rule:nonzero;stroke:#373435;stroke-width:15.87069988;stroke-linecap:round;stroke-linejoin:round" />
+   style="fill:none;fill-rule:nonzero;stroke:#3b82c4;stroke-width:15.87069988;stroke-linecap:round;stroke-linejoin:round" />
    <path
    class="fil0 str1"
    d="m 4317,998 c 313,404 605,698 860,941 183,174 342,339 470,480"
    id="path2007"
    inkscape:connector-curvature="0"
-   style="fill:none;fill-rule:nonzero;stroke:#373435;stroke-width:15.87069988;stroke-linecap:round;stroke-linejoin:round" />
+   style="fill:none;fill-rule:nonzero;stroke:#3b82c4;stroke-width:15.87069988;stroke-linecap:round;stroke-linejoin:round" />
    <path
    class="fil0 str1"
    d="m 5139,1340 c -192,291 -373,549 -558,772 -454,547 -1139,1173 -1333,1303 -7,5 -15,10 -23,16"
    id="path2009"
    inkscape:connector-curvature="0"
-   style="fill:none;fill-rule:nonzero;stroke:#373435;stroke-width:15.87069988;stroke-linecap:round;stroke-linejoin:round" />
+   style="fill:none;fill-rule:nonzero;stroke:#3b82c4;stroke-width:15.87069988;stroke-linecap:round;stroke-linejoin:round" />
    <path
    class="fil0 str1"
    d="m 5030,1281 c -195,296 -378,558 -565,783 -441,531 -1099,1133 -1292,1266 -29,20 -66,47 -111,79"
    id="path2011"
    inkscape:connector-curvature="0"
-   style="fill:none;fill-rule:nonzero;stroke:#373435;stroke-width:15.87069988;stroke-linecap:round;stroke-linejoin:round" />
+   style="fill:none;fill-rule:nonzero;stroke:#3b82c4;stroke-width:15.87069988;stroke-linecap:round;stroke-linejoin:round" />
    <path
    class="fil0 str1"
    d="m 4923,1221 c -199,302 -384,567 -574,796 -428,515 -1059,1093 -1252,1229 -45,33 -109,80 -185,135"
    id="path2013"
    inkscape:connector-curvature="0"
-   style="fill:none;fill-rule:nonzero;stroke:#373435;stroke-width:15.87069988;stroke-linecap:round;stroke-linejoin:round" />
+   style="fill:none;fill-rule:nonzero;stroke:#3b82c4;stroke-width:15.87069988;stroke-linecap:round;stroke-linejoin:round" />
    <path
    class="fil0 str1"
    d="m 4813,1167 c -201,305 -388,573 -579,802 -415,499 -1019,1054 -1212,1193 -60,45 -146,110 -248,185"
    id="path2015"
    inkscape:connector-curvature="0"
-   style="fill:none;fill-rule:nonzero;stroke:#373435;stroke-width:15.87069988;stroke-linecap:round;stroke-linejoin:round" />
+   style="fill:none;fill-rule:nonzero;stroke:#3b82c4;stroke-width:15.87069988;stroke-linecap:round;stroke-linejoin:round" />
    <path
    class="fil0 str1"
    d="m 4702,1119 c -202,306 -389,575 -580,804 -402,483 -980,1015 -1173,1157 -73,56 -179,139 -302,231"
    id="path2017"
    inkscape:connector-curvature="0"
-   style="fill:none;fill-rule:nonzero;stroke:#373435;stroke-width:15.87069988;stroke-linecap:round;stroke-linejoin:round" />
+   style="fill:none;fill-rule:nonzero;stroke:#3b82c4;stroke-width:15.87069988;stroke-linecap:round;stroke-linejoin:round" />
    <path
    class="fil0 str1"
    d="m 4588,1077 c -202,305 -388,572 -578,800 -390,468 -941,976 -1134,1121 -85,68 -209,166 -348,271"
    id="path2019"
    inkscape:connector-curvature="0"
-   style="fill:none;fill-rule:nonzero;stroke:#373435;stroke-width:15.87069988;stroke-linecap:round;stroke-linejoin:round" />
+   style="fill:none;fill-rule:nonzero;stroke:#3b82c4;stroke-width:15.87069988;stroke-linecap:round;stroke-linejoin:round" />
    <path
    class="fil0 str1"
    d="m 4473,1039 c -200,302 -385,567 -573,792 -377,452 -903,938 -1096,1086 -97,79 -236,191 -387,308"
    id="path2021"
    inkscape:connector-curvature="0"
-   style="fill:none;fill-rule:nonzero;stroke:#373435;stroke-width:15.87069988;stroke-linecap:round;stroke-linejoin:round" />
+   style="fill:none;fill-rule:nonzero;stroke:#3b82c4;stroke-width:15.87069988;stroke-linecap:round;stroke-linejoin:round" />
    <path
    class="fil0 str1"
    d="m 4356,1007 c -197,298 -380,557 -566,779 -365,437 -865,900 -1058,1051 -109,90 -260,214 -420,341"
    id="path2023"
    inkscape:connector-curvature="0"
-   style="fill:none;fill-rule:nonzero;stroke:#373435;stroke-width:15.87069988;stroke-linecap:round;stroke-linejoin:round" />
+   style="fill:none;fill-rule:nonzero;stroke:#3b82c4;stroke-width:15.87069988;stroke-linecap:round;stroke-linejoin:round" />
    <path
    class="fil0 str1"
    d="m 4237,980 c -194,291 -373,545 -555,762 -353,422 -827,863 -1020,1016 -119,101 -280,236 -447,370"
    id="path2025"
    inkscape:connector-curvature="0"
-   style="fill:none;fill-rule:nonzero;stroke:#373435;stroke-width:15.87069988;stroke-linecap:round;stroke-linejoin:round" />
+   style="fill:none;fill-rule:nonzero;stroke:#3b82c4;stroke-width:15.87069988;stroke-linecap:round;stroke-linejoin:round" />
    <path
    class="fil0 str1"
    d="m 4117,957 c -189,282 -365,529 -542,741 -341,407 -790,826 -983,982 -130,111 -299,255 -468,395"
    id="path2027"
    inkscape:connector-curvature="0"
-   style="fill:none;fill-rule:nonzero;stroke:#373435;stroke-width:15.87069988;stroke-linecap:round;stroke-linejoin:round" />
+   style="fill:none;fill-rule:nonzero;stroke:#3b82c4;stroke-width:15.87069988;stroke-linecap:round;stroke-linejoin:round" />
    <path
    class="fil0 str1"
    d="m 4007,920 c -188,280 -363,525 -538,734 -329,392 -754,790 -946,949 -139,121 -314,273 -485,417"
    id="path2029"
    inkscape:connector-curvature="0"
-   style="fill:none;fill-rule:nonzero;stroke:#373435;stroke-width:15.87069988;stroke-linecap:round;stroke-linejoin:round" />
+   style="fill:none;fill-rule:nonzero;stroke:#3b82c4;stroke-width:15.87069988;stroke-linecap:round;stroke-linejoin:round" />
    <path
    class="fil0 str1"
    d="m 1993,1377 c 183,276 357,522 534,736 454,547 1139,1173 1333,1303 9,6 19,13 31,21"
    id="path2031"
    inkscape:connector-curvature="0"
-   style="fill:none;fill-rule:nonzero;stroke:#373435;stroke-width:15.87069988;stroke-linecap:round;stroke-linejoin:round" />
+   style="fill:none;fill-rule:nonzero;stroke:#3b82c4;stroke-width:15.87069988;stroke-linecap:round;stroke-linejoin:round" />
    <path
    class="fil0 str1"
    d="m 3878,915 c -179,265 -346,496 -513,696 -317,377 -717,753 -910,915 -148,130 -326,289 -496,436"
    id="path2033"
    inkscape:connector-curvature="0"
-   style="fill:none;fill-rule:nonzero;stroke:#373435;stroke-width:15.87069988;stroke-linecap:round;stroke-linejoin:round" />
+   style="fill:none;fill-rule:nonzero;stroke:#3b82c4;stroke-width:15.87069988;stroke-linecap:round;stroke-linejoin:round" />
    <path
    class="fil0 str1"
    d="m 3748,912 c -170,249 -329,467 -488,656 -305,363 -681,718 -874,882 -156,139 -336,302 -503,451"
    id="path2035"
    inkscape:connector-curvature="0"
-   style="fill:none;fill-rule:nonzero;stroke:#373435;stroke-width:15.87069988;stroke-linecap:round;stroke-linejoin:round" />
+   style="fill:none;fill-rule:nonzero;stroke:#3b82c4;stroke-width:15.87069988;stroke-linecap:round;stroke-linejoin:round" />
    <path
    class="fil0 str1"
    d="m 1886,1432 c 193,295 375,557 561,782 424,514 1055,1095 1250,1236"
    id="path2037"
    inkscape:connector-curvature="0"
-   style="fill:none;fill-rule:nonzero;stroke:#373435;stroke-width:15.87069988;stroke-linecap:round;stroke-linejoin:round" />
+   style="fill:none;fill-rule:nonzero;stroke:#3b82c4;stroke-width:15.87069988;stroke-linecap:round;stroke-linejoin:round" />
    <path
    class="fil0 str1"
    d="m 1809,1515 c 195,300 377,564 563,791 374,456 912,963 1137,1144"
    id="path2039"
    inkscape:connector-curvature="0"
-   style="fill:none;fill-rule:nonzero;stroke:#373435;stroke-width:15.87069988;stroke-linecap:round;stroke-linejoin:round" />
+   style="fill:none;fill-rule:nonzero;stroke:#3b82c4;stroke-width:15.87069988;stroke-linecap:round;stroke-linejoin:round" />
    <path
    class="fil0 str1"
    d="m 1738,1593 c 196,303 378,570 565,799 330,404 787,845 1024,1049"
    id="path2041"
    inkscape:connector-curvature="0"
-   style="fill:none;fill-rule:nonzero;stroke:#373435;stroke-width:15.87069988;stroke-linecap:round;stroke-linejoin:round" />
+   style="fill:none;fill-rule:nonzero;stroke:#3b82c4;stroke-width:15.87069988;stroke-linecap:round;stroke-linejoin:round" />
    <path
    class="fil0 str1"
    d="m 1680,1677 c 193,301 373,567 558,795 288,355 674,737 911,950"
    id="path2043"
    inkscape:connector-curvature="0"
-   style="fill:none;fill-rule:nonzero;stroke:#373435;stroke-width:15.87069988;stroke-linecap:round;stroke-linejoin:round" />
+   style="fill:none;fill-rule:nonzero;stroke:#3b82c4;stroke-width:15.87069988;stroke-linecap:round;stroke-linejoin:round" />
    <path
    class="fil0 str1"
    d="m 1625,1755 c 192,300 370,565 552,792 248,308 570,634 796,847"
    id="path2045"
    inkscape:connector-curvature="0"
-   style="fill:none;fill-rule:nonzero;stroke:#373435;stroke-width:15.87069988;stroke-linecap:round;stroke-linejoin:round" />
+   style="fill:none;fill-rule:nonzero;stroke:#3b82c4;stroke-width:15.87069988;stroke-linecap:round;stroke-linejoin:round" />
    <path
    class="fil0 str1"
    d="m 1578,1835 c 188,296 363,558 543,782 210,262 472,536 678,737"
    id="path2047"
    inkscape:connector-curvature="0"
-   style="fill:none;fill-rule:nonzero;stroke:#373435;stroke-width:15.87069988;stroke-linecap:round;stroke-linejoin:round" />
+   style="fill:none;fill-rule:nonzero;stroke:#3b82c4;stroke-width:15.87069988;stroke-linecap:round;stroke-linejoin:round" />
    <path
    class="fil0 str1"
    d="m 1539,1917 c 183,289 353,546 529,766 172,216 378,438 557,620"
    id="path2049"
    inkscape:connector-curvature="0"
-   style="fill:none;fill-rule:nonzero;stroke:#373435;stroke-width:15.87069988;stroke-linecap:round;stroke-linejoin:round" />
+   style="fill:none;fill-rule:nonzero;stroke:#3b82c4;stroke-width:15.87069988;stroke-linecap:round;stroke-linejoin:round" />
    <path
    class="fil0 str1"
    d="m 1506,2004 c 175,279 341,528 511,743 133,168 286,340 430,491"
    id="path2051"
    inkscape:connector-curvature="0"
-   style="fill:none;fill-rule:nonzero;stroke:#373435;stroke-width:15.87069988;stroke-linecap:round;stroke-linejoin:round" />
+   style="fill:none;fill-rule:nonzero;stroke:#3b82c4;stroke-width:15.87069988;stroke-linecap:round;stroke-linejoin:round" />
    <path
    class="fil0 str1"
    d="m 1475,2085 c 168,270 329,511 494,721 92,117 193,235 293,347"
    id="path2053"
    inkscape:connector-curvature="0"
-   style="fill:none;fill-rule:nonzero;stroke:#373435;stroke-width:15.87069988;stroke-linecap:round;stroke-linejoin:round" />
+   style="fill:none;fill-rule:nonzero;stroke:#3b82c4;stroke-width:15.87069988;stroke-linecap:round;stroke-linejoin:round" />
    <path
    class="fil0 str1"
    d="m 1470,2201 c 153,245 301,467 454,662 46,58 93,117 142,175"
    id="path2055"
    inkscape:connector-curvature="0"
-   style="fill:none;fill-rule:nonzero;stroke:#373435;stroke-width:15.87069988;stroke-linecap:round;stroke-linejoin:round" />
+   style="fill:none;fill-rule:nonzero;stroke:#3b82c4;stroke-width:15.87069988;stroke-linecap:round;stroke-linejoin:round" />
    <path
    class="fil0 str1"
    d="m 1504,2373 c 109,173 218,333 328,481"
    id="path2057"
    inkscape:connector-curvature="0"
-   style="fill:none;fill-rule:nonzero;stroke:#373435;stroke-width:15.87069988;stroke-linecap:round;stroke-linejoin:round" />
+   style="fill:none;fill-rule:nonzero;stroke:#3b82c4;stroke-width:15.87069988;stroke-linecap:round;stroke-linejoin:round" />
    <path
    class="fil0 str1"
    d="m 3619,911 c -160,232 -311,437 -461,615 -294,348 -646,682 -838,849 -162,147 -342,313 -506,462"
    id="path2059"
    inkscape:connector-curvature="0"
-   style="fill:none;fill-rule:nonzero;stroke:#373435;stroke-width:15.87069988;stroke-linecap:round;stroke-linejoin:round" />
+   style="fill:none;fill-rule:nonzero;stroke:#3b82c4;stroke-width:15.87069988;stroke-linecap:round;stroke-linejoin:round" />
    <path
    class="fil0 str1"
    d="m 3490,911 c -150,215 -292,406 -434,573 -282,334 -610,647 -803,817 -168,153 -346,321 -504,470"
    id="path2061"
    inkscape:connector-curvature="0"
-   style="fill:none;fill-rule:nonzero;stroke:#373435;stroke-width:15.87069988;stroke-linecap:round;stroke-linejoin:round" />
+   style="fill:none;fill-rule:nonzero;stroke:#3b82c4;stroke-width:15.87069988;stroke-linecap:round;stroke-linejoin:round" />
    <path
    class="fil0 str1"
    d="m 3371,920 c -127,179 -249,340 -371,483 -282,334 -610,647 -803,817 -170,155 -351,326 -511,476"
    id="path2063"
    inkscape:connector-curvature="0"
-   style="fill:none;fill-rule:nonzero;stroke:#373435;stroke-width:15.87069988;stroke-linecap:round;stroke-linejoin:round" />
+   style="fill:none;fill-rule:nonzero;stroke:#3b82c4;stroke-width:15.87069988;stroke-linecap:round;stroke-linejoin:round" />
    <path
    class="fil0 str1"
    d="m 3231,915 c -129,180 -253,341 -375,486 -260,306 -541,578 -733,753 -173,161 -342,326 -487,471"
    id="path2065"
    inkscape:connector-curvature="0"
-   style="fill:none;fill-rule:nonzero;stroke:#373435;stroke-width:15.87069988;stroke-linecap:round;stroke-linejoin:round" />
+   style="fill:none;fill-rule:nonzero;stroke:#3b82c4;stroke-width:15.87069988;stroke-linecap:round;stroke-linejoin:round" />
    <path
    class="fil0 str1"
    d="m 3101,920 c -118,162 -232,308 -344,440 -248,292 -507,544 -699,721 -173,162 -334,323 -471,464"
    id="path2067"
    inkscape:connector-curvature="0"
-   style="fill:none;fill-rule:nonzero;stroke:#373435;stroke-width:15.87069988;stroke-linecap:round;stroke-linejoin:round" />
+   style="fill:none;fill-rule:nonzero;stroke:#3b82c4;stroke-width:15.87069988;stroke-linecap:round;stroke-linejoin:round" />
    <path
    class="fil0 str1"
    d="m 2931,979 c -93,123 -183,236 -272,341 -237,279 -473,510 -665,690 -169,160 -322,314 -450,451"
    id="path2069"
    inkscape:connector-curvature="0"
-   style="fill:none;fill-rule:nonzero;stroke:#373435;stroke-width:15.87069988;stroke-linecap:round;stroke-linejoin:round" />
+   style="fill:none;fill-rule:nonzero;stroke:#3b82c4;stroke-width:15.87069988;stroke-linecap:round;stroke-linejoin:round" />
    <path
    class="fil0 str1"
    d="m 2778,1016 c -308,395 -595,684 -846,923 -161,154 -304,300 -423,429"
    id="path2071"
    inkscape:connector-curvature="0"
-   style="fill:none;fill-rule:nonzero;stroke:#373435;stroke-width:15.87069988;stroke-linecap:round;stroke-linejoin:round" />
+   style="fill:none;fill-rule:nonzero;stroke:#3b82c4;stroke-width:15.87069988;stroke-linecap:round;stroke-linejoin:round" />
    <path
    class="fil0 str1"
    d="m 2562,1082 c -239,293 -463,521 -663,720 -162,161 -304,315 -421,452"
    id="path2073"
    inkscape:connector-curvature="0"
-   style="fill:none;fill-rule:nonzero;stroke:#373435;stroke-width:15.87069988;stroke-linecap:round;stroke-linejoin:round" />
+   style="fill:none;fill-rule:nonzero;stroke:#3b82c4;stroke-width:15.87069988;stroke-linecap:round;stroke-linejoin:round" />
    <path
    class="fil0 str1"
    d="m 2300,1175 c -161,187 -313,345 -452,489 -142,146 -267,289 -373,421"
    id="path2075"
    inkscape:connector-curvature="0"
-   style="fill:none;fill-rule:nonzero;stroke:#373435;stroke-width:15.87069988;stroke-linecap:round;stroke-linejoin:round" />
+   style="fill:none;fill-rule:nonzero;stroke:#3b82c4;stroke-width:15.87069988;stroke-linecap:round;stroke-linejoin:round" />
    <polygon
    points="3956,935 4024,943 4117,957 4237,980 4356,1007 4209,3390 4096,3411 3988,3426 3836,3441 "
    class="fil1 str0"
    id="polygon2077"
-   style="fill:#fefefe;stroke:#373435;stroke-width:63.48289871;stroke-linecap:round;stroke-linejoin:round" />
+   style="fill:#fefefe;stroke:#3b82c4;stroke-width:63.48289871;stroke-linecap:round;stroke-linejoin:round" />
    <path
    class="fil2 str2"
    d="m 6002,3045 c -44,-1 -81,19 -82,46 -1,27 34,50 78,51 44,1 81,-19 82,-46 1,-27 -34,-50 -78,-51 z"
    id="path2079"
    inkscape:connector-curvature="0"
-   style="fill:none;stroke:#373435;stroke-width:31.74139977;stroke-linecap:round;stroke-linejoin:round" />
+   style="fill:none;stroke:#3b82c4;stroke-width:31.74139977;stroke-linecap:round;stroke-linejoin:round" />
    <path
    class="fil2 str2"
    d="m 775,2493 c -44,-1 -81,19 -82,46 -1,27 34,50 78,51 44,1 81,-19 82,-46 1,-27 -34,-50 -78,-51 z"
    id="path2081"
    inkscape:connector-curvature="0"
-   style="fill:none;stroke:#373435;stroke-width:31.74139977;stroke-linecap:round;stroke-linejoin:round" />
+   style="fill:none;stroke:#3b82c4;stroke-width:31.74139977;stroke-linecap:round;stroke-linejoin:round" />
    <path
    class="fil2 str2"
    d="m 1072,1221 c -36,-1 -66,16 -67,37 -1,22 28,41 64,42 36,1 66,-16 67,-37 1,-22 -28,-41 -64,-42 z"
    id="path2083"
    inkscape:connector-curvature="0"
-   style="fill:none;stroke:#373435;stroke-width:31.74139977;stroke-linecap:round;stroke-linejoin:round" />
+   style="fill:none;stroke:#3b82c4;stroke-width:31.74139977;stroke-linecap:round;stroke-linejoin:round" />
    <path
    class="fil2 str2"
    d="m 6306,1790 c -36,-1 -66,16 -67,37 -1,22 28,41 64,42 36,1 66,-16 67,-37 1,-22 -28,-41 -64,-42 z"
    id="path2085"
    inkscape:connector-curvature="0"
-   style="fill:none;stroke:#373435;stroke-width:31.74139977;stroke-linecap:round;stroke-linejoin:round" />
+   style="fill:none;stroke:#3b82c4;stroke-width:31.74139977;stroke-linecap:round;stroke-linejoin:round" />
    <path
    class="fil2 str2"
    d="m 5388,788 c -36,-1 -66,16 -67,37 -1,22 28,41 64,42 36,1 66,-16 67,-37 1,-22 -28,-41 -64,-42 z"
    id="path2087"
    inkscape:connector-curvature="0"
-   style="fill:none;stroke:#373435;stroke-width:31.74139977;stroke-linecap:round;stroke-linejoin:round" />
+   style="fill:none;stroke:#3b82c4;stroke-width:31.74139977;stroke-linecap:round;stroke-linejoin:round" />
    <path
    class="fil2 str2"
    d="m 4027,349 c -36,-1 -66,16 -67,37 -1,22 28,41 64,42 36,1 66,-16 67,-37 1,-22 -28,-41 -64,-42 z"
    id="path2089"
    inkscape:connector-curvature="0"
-   style="fill:none;stroke:#373435;stroke-width:31.74139977;stroke-linecap:round;stroke-linejoin:round" />
+   style="fill:none;stroke:#3b82c4;stroke-width:31.74139977;stroke-linecap:round;stroke-linejoin:round" />
    <path
    class="fil2 str2"
    d="m 2326,474 c -36,-1 -66,16 -67,37 -1,22 28,41 64,42 36,1 66,-16 67,-37 1,-22 -28,-41 -64,-42 z"
    id="path2091"
    inkscape:connector-curvature="0"
-   style="fill:none;stroke:#373435;stroke-width:31.74139977;stroke-linecap:round;stroke-linejoin:round" />
+   style="fill:none;stroke:#3b82c4;stroke-width:31.74139977;stroke-linecap:round;stroke-linejoin:round" />
    <path
    class="fil2 str2"
    d="m 4313,3872 c -48,-2 -88,21 -89,50 -1,29 37,54 86,56 48,2 88,-21 89,-50 1,-29 -37,-54 -86,-56 z"
    id="path2093"
    inkscape:connector-curvature="0"
-   style="fill:none;stroke:#373435;stroke-width:31.74139977;stroke-linecap:round;stroke-linejoin:round" />
+   style="fill:none;stroke:#3b82c4;stroke-width:31.74139977;stroke-linecap:round;stroke-linejoin:round" />
    <path
    class="fil2 str2"
    d="m 2162,3691 c -48,-2 -88,21 -89,50 -1,29 37,54 86,56 48,2 88,-21 89,-50 1,-29 -37,-54 -86,-56 z"
    id="path2095"
    inkscape:connector-curvature="0"
-   style="fill:none;stroke:#373435;stroke-width:31.74139977;stroke-linecap:round;stroke-linejoin:round" />
+   style="fill:none;stroke:#3b82c4;stroke-width:31.74139977;stroke-linecap:round;stroke-linejoin:round" />
   </g>
  </g>
 <metadata
