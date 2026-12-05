@@ -162,15 +162,15 @@ class DashboardData
             {
             return !result.m_goalPassed.value();
             }
-        if (HasGradeLevel(result.m_testType) && !std::isnan(result.m_gradeLevel))
+        if (HasGradeLevel(result.m_testType) && std::isfinite(result.m_gradeLevel))
             {
             return result.m_gradeLevel >= BAD_GRADE_LEVEL;
             }
-        if (!std::isnan(result.m_clozeScore))
+        if (std::isfinite(result.m_clozeScore))
             {
             return result.m_clozeScore < BAD_CLOZE_SCORE;
             }
-        if (IsFleschScale(result.m_id) && !std::isnan(result.m_indexScore))
+        if (IsFleschScale(result.m_id) && std::isfinite(result.m_indexScore))
             {
             return readability::flesch_score_to_difficulty_level(
                        static_cast<size_t>(std::clamp(result.m_indexScore, 0.0, 100.0))) >=

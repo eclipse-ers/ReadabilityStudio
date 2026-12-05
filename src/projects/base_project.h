@@ -2523,9 +2523,10 @@ class BaseProject : public ProjectRefresh
         m_clozeScore = round_to_integer(clozeScore);
 
         // see if the test has any goal issues
-        ReviewTestGoal(testId, !std::isnan(USGradeLevel.first) ? USGradeLevel.first :
-                               !std::isnan(indexScore)         ? indexScore :
-                               !std::isnan(clozeScore)         ? clozeScore :
+        ReviewTestGoal(testId,
+                       std::isfinite(USGradeLevel.first) ? USGradeLevel.first :
+                       std::isfinite(indexScore)         ? indexScore :
+                       std::isfinite(clozeScore)         ? clozeScore :
                                                          std::numeric_limits<double>::quiet_NaN());
         }
 
