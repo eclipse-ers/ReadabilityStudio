@@ -24,7 +24,8 @@ Numerous formats are available for each type of window:
 - Word, phrase, and sentence [lists](#sec-export-list): HTML, Text, {{< latex >}}, and PDF
 - [Graphs](#sec-image-export): PNG, BMP, TIFF, JPEG, GIF, TARGA, SVG, WebP, and PDF
 
-All windows can also be exported at once by clicking **Export All** (on the same page) and selecting either **Single Report (HTML)...** or **Separate Files...** ([Export All](#sec-export-all-options)).
+All windows can also be exported at once by selecting either **Single Report** or **Separate Files** (on the same page) and clicking its export button ([Export All](#sec-export-all-options)).
+For standard projects, **Interactive Dashboard** is also available ([Interactive dashboard](#sec-export-html-dashboard)).
 
 ## Scores Export Options {#sec-scores-export}
 
@@ -173,7 +174,7 @@ The options here specify the range of columns and rows to export.
 
 ## Export All Options {#sec-export-all-options}
 
-On the **File** tab, select **Export**, click **Export All**\index{exporting!projects}, and select either **Single Report (HTML)...** or **Separate Files...** to display the **Export All Options** dialog.
+On the **File** tab, select **Export**, select either **Single Report**\index{exporting!projects} or **Separate Files**, and click **Export Report** or **Export Files** to display the **Export All Options** dialog.
 
 This dialog provides options for [exporting](#sec-exporting) an entire project into a single report or folder of separate files.
 
@@ -229,6 +230,15 @@ This option only applies to standard projects.
 It is recommended to unselect this option for larger documents.
 This option only applies to standard projects.
 
+## Interactive Dashboard {#sec-export-html-dashboard}
+
+On the **File** tab, select **Export**, select **Interactive Dashboard**\index{exporting!dashboard}, and click **Export Dashboard** to export a standard project into a single, self-contained HTML file.
+
+The dashboard's first page is the project's [**Dashboard**](#sec-reviewing-dashboard), followed by the [**Readability Scores**](#sec-reviewing-test-scores) list and then every graph in the project.
+Pages can be browsed as a slideshow or a gallery, and shown in light or dark mode.
+
+The **HTML Export Options** dialog lets you choose the dashboard's title, theme, logo, page size, and which controls (e.g., saving, printing, and copying) are included.
+
 ## Exporting Filtered Documents {#sec-filtering-export}
 
 Document filtering (or "cleaning") is the removal or conversion of items from a document to assist a textual analysis.
@@ -265,9 +275,12 @@ For example, you might need to process your document through another program whi
 In this situation, you can export a copy of your document with these aforementioned items removed.
 Then you can analyze your document with other software without needing to manually filter it.
 
-To do this, click on the **File** tab of the ribbon, select **Export**, and click **Filtered Document**.
+To do this, click on the **File** tab of the ribbon, select **Export**, select **Filtered Document**, and click **Export Filtered Document**.
 
 `r menu(c('File','Export','Filtered Document'))`
+
+In batch projects, select **Selected Filtered Documents** and click **Export Selected Documents** to export the documents selected in the current list (e.g., the scores).
+To export every document in the batch, select **All Filtered Documents** and click **Export All Documents**.
 
 After excluding incomplete sentences from your document, you will be presented with additional options (see below).
 Once you have specified your filtering options, the **Preview Filtered Document** dialog (shown on the right) will be displayed.

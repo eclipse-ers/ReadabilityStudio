@@ -1372,8 +1372,8 @@ bool BaseProjectView::OnCreate(wxDocument* doc, [[maybe_unused]] long flags)
                 event.Enable(textEntry->CanUndo());
                 return;
                 }
-            const auto* doc = dynamic_cast<const BaseProjectDoc*>(GetDocument());
-            event.Enable(doc != nullptr && doc->CanUndo());
+            const auto* projectDoc = dynamic_cast<const BaseProjectDoc*>(GetDocument());
+            event.Enable(projectDoc != nullptr && projectDoc->CanUndo());
         },
         wxID_UNDO);
     Bind(
@@ -1390,8 +1390,8 @@ bool BaseProjectView::OnCreate(wxDocument* doc, [[maybe_unused]] long flags)
                 event.Enable(textEntry->CanRedo());
                 return;
                 }
-            const auto* doc = dynamic_cast<const BaseProjectDoc*>(GetDocument());
-            event.Enable(doc != nullptr && doc->CanRedo());
+            const auto* projectDoc = dynamic_cast<const BaseProjectDoc*>(GetDocument());
+            event.Enable(projectDoc != nullptr && projectDoc->CanRedo());
         },
         wxID_REDO);
 

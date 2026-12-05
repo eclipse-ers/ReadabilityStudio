@@ -224,9 +224,7 @@ wxString DashboardFormat::FormatGoals(const DashboardContent& content)
         {
         chips += wxString::Format(
             L"<span class='dash-chip %s'>%s</span>", goal.m_passed ? L"dash-good" : L"dash-bad",
-            wxString::Format(
-                // TRANSLATORS: %s is a test or statistic's name
-                goal.m_passed ? _(L"✔ %s") : _(L"⚠ %s"), Encode(goal.m_label)));
+            wxString::Format(goal.m_passed ? _DT(L"✔ %s") : _DT(L"⚠ %s"), Encode(goal.m_label)));
         }
 
     return FormatLinkedCardStart(_(L"Goals"), ToAnchor(NavLink::ReadabilityGoals)) +

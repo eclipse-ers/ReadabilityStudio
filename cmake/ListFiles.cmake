@@ -2,7 +2,7 @@ cmake_minimum_required(VERSION 3.25)
 
 # edit this regex to change which files are being filtered out
 set(SRC_FILES_TO_REMOVE_FILTER "(wxSimpleJSON|demo[.]cpp|main[.]cpp|Wisteria-Dataviz/tests|wxpdfdoc|\
-Wisteria-Dataviz/src/app/|Wisteria-Dataviz/src/ui/dialogs/editors/|\
+Wisteria-Dataviz/src/app/|Wisteria-Dataviz/src/analyses/|Wisteria-Dataviz/src/ui/dialogs/editors/|\
 Wisteria-Dataviz/src/ui/dialogs/projectsettingsdlg[.]cpp|debug_profile[.]cpp|\
 Catch2|OleanderStemmingLibrary/tests|tinyexpr-plusplus/tests|utfcpp/tests|\
 utfcpp/samples|utfcpp/extern|cxxopts|xmltest[.]cpp|html5-printer[.]cpp|htmltablepanel[.]cpp|\

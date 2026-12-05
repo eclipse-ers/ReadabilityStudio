@@ -92,6 +92,7 @@ SET(APP_SRC_FILES
     src/Wisteria-Dataviz/src/base/shapes_stats.cpp
     src/Wisteria-Dataviz/src/base/shapes_vehicles.cpp
     src/Wisteria-Dataviz/src/data/clone.cpp
+    src/Wisteria-Dataviz/src/data/crosstab.cpp
     src/Wisteria-Dataviz/src/data/dataset.cpp
     src/Wisteria-Dataviz/src/data/excelreader.cpp
     src/Wisteria-Dataviz/src/data/odsreader.cpp
@@ -117,6 +118,7 @@ SET(APP_SRC_FILES
     src/Wisteria-Dataviz/src/graphs/lineplot.cpp
     src/Wisteria-Dataviz/src/graphs/lixgauge.cpp
     src/Wisteria-Dataviz/src/graphs/lixgaugegerman.cpp
+    src/Wisteria-Dataviz/src/graphs/matrixheatmap.cpp
     src/Wisteria-Dataviz/src/graphs/piechart.cpp
     src/Wisteria-Dataviz/src/graphs/scalechart.cpp
     src/Wisteria-Dataviz/src/graphs/scatterplot.cpp

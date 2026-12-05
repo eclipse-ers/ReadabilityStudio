@@ -46,6 +46,8 @@ source('../R/appdown.r')
 ### Importing/Exporting Enhancements {-}
 
 - Batch projects can now analyze cells inside of *OpenDocument* Spreadsheet (\*.ods) files, the same way as *Excel* (\*.xlsx) files.
+- Added an [**Interactive Dashboard**](#sec-export-html-dashboard) export to standard projects.
+  This exports the **Dashboard**, readability scores, and graphs into a single, self-contained HTML file.
 
 ## {{< var PROGRAM_NAME >}} 2026 {-}
 ***

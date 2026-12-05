@@ -87,7 +87,9 @@ class BaseProjectView : public wxView
         /// @brief Export everything into a single HTML report.
         SingleReport,
         /// @brief Export each result window into a separate file.
-        SeparateFiles
+        SeparateFiles,
+        /// @brief Export the dashboard, scores, and graphs into an interactive HTML dashboard.
+        HtmlDashboard
         };
 
     void SetLeftPaneSize(const int leftPaneWidth)

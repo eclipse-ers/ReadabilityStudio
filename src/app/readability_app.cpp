@@ -91,6 +91,7 @@
 #include <wx/clipbrd.h>
 #include <wx/dir.h>
 #include <wx/richmsgdlg.h>
+#include <wx/simplebook.h>
 #include <wx/imagjpeg.h>
 #include <wx/imagpng.h>
 #include <wx/imagtiff.h>
@@ -3848,74 +3849,199 @@ wxBackstage* ReadabilityApp::CreateBackstage(wxWindow* parent, wxRibbonBar* ribb
         wxEVT_BUTTON, [sendCommand](wxCommandEvent&) { sendCommand(XRCID("ID_SAVE_ITEM")); },
         XRCID("ID_BACKSTAGE_EXPORT_WINDOW"));
 
-    // the project-level exports (batch projects only), which only need a heading
-    // when a window's export is shown
-    wxBackstageHeading* projectExportHeading{ nullptr };
+    // the project-level exports, which only need a heading when a window's export is shown
+    auto* projectExportHeading = new wxBackstageHeading(exportPage, wxID_ANY, _(L"Project"),
+                                                        wxBackstageHeadingStyle::Section);
+    exportSizer->Add(projectExportHeading, wxSizerFlags{}.Border(wxLEFT | wxTOP, margin));
+
+    // the project's export methods, with a side panel to choose from
+
+    struct ExportAllType
+        {
+        wxWindowID m_commandId{ wxID_ANY };
+        int m_commandValue{ 0 };
+        wxString m_name;
+        wxString m_buttonLabel;
+        wxString m_iconPath;
+        std::vector<wxString> m_bullets;
+        };
+
+    std::vector<ExportAllType> exportAllTypes{
+        { XRCID("ID_EXPORT_ALL"),
+          static_cast<int>(BaseProjectView::ExportAllMethod::SingleReport),
+          _(L"Single Report"),
+          _(L"Export Report"),
+          L"ribbon/export-all-report.svg",
+          { _(L"Exports all of the project's results into a single HTML report."),
+            _(L"Opens in any web browser and is easy to print."),
+            _(L"Choose which sections to include in the export options."),
+            _(L"Choose the graphs' image options in the export options.") } },
+        { XRCID("ID_EXPORT_ALL"),
+          static_cast<int>(BaseProjectView::ExportAllMethod::SeparateFiles),
+          // TRANSLATORS: Different (multiple) files. "Separate" is not a verb here.
+          _(L"Separate Files"),
+          _(L"Export Files"),
+          L"ribbon/export-all.svg",
+          { _(L"Exports each of the project's results to its own file in a folder."),
+            _(L"Choose the file types for graphs, lists, and reports in the export options."),
+            _(L"Choose which sections to include in the export options.") } }
+    };
+    // only standard projects have a dashboard
+    if (!isBatchProject)
+        {
+        exportAllTypes.push_back(
+            { XRCID("ID_EXPORT_ALL"),
+              static_cast<int>(BaseProjectView::ExportAllMethod::HtmlDashboard),
+              _(L"Interactive Dashboard"),
+              _(L"Export Dashboard"),
+              L"ribbon/dashboard.svg",
+              { _(L"Exports the main summary dashboard, readability scores, and graphs to an "
+                  "interactive HTML dashboard."),
+                _(L"Opens in any web browser, with no extra software needed."),
+                _(L"Offers easy portability as a single, self-contained file."),
+                _(L"Choose the theme and color mode in the export options.") } });
+        }
+    // reports that only batch projects have
     if (isBatchProject)
         {
-        projectExportHeading = new wxBackstageHeading(exportPage, wxID_ANY, _(L"Project"),
-                                                      wxBackstageHeadingStyle::Section);
-        exportSizer->Add(projectExportHeading, wxSizerFlags{}.Border(wxLEFT | wxTOP, margin));
-        addCommandButton(exportPage, exportSizer, XRCID("ID_EXPORT_SCORES_AND_STATISTICS"),
-                         _(L"Scores & Statistics"), L"ribbon/report.svg");
-        addCommandButton(exportPage, exportSizer, XRCID("ID_EXPORT_STATISTICS"),
-                         _(L"Statistics Report"), L"ribbon/report.svg");
+        exportAllTypes.push_back(
+            { XRCID("ID_EXPORT_SCORES_AND_STATISTICS"),
+              0,
+              _(L"Scores & Statistics"),
+              _(L"Export Scores & Statistics"),
+              L"ribbon/report.svg",
+              { _(L"Exports each document's scores and statistics to an HTML report."),
+                _(L"Each document's results are shown together on their own card.") } });
+        exportAllTypes.push_back(
+            { XRCID("ID_EXPORT_STATISTICS"),
+              0,
+              _(L"Statistics Report"),
+              _(L"Export Statistics Report"),
+              L"ribbon/report.svg",
+              { _(L"Exports each document's summary statistics to an HTML report."),
+                _(L"Includes a list of the documents, linking to each one's statistics.") } });
         }
-
-    // Export All, in its own section
-    exportSizer->Add(new wxBackstageHeading(exportPage, wxID_ANY, _(L"Export All"),
-                                            wxBackstageHeadingStyle::Section),
-                     wxSizerFlags{}.Border(wxLEFT | wxTOP, margin));
-    auto* exportAllButton = new wxBackstageButton(
-        exportPage, XRCID("ID_BACKSTAGE_EXPORT_ALL"), _(L"Export All"),
-        GetResourceManager().GetSVG(L"ribbon/export-all-report.svg"), wxBackstageButtonStyle::Wide,
-        _(L"Export all of the project's results at once"));
-    exportAllButton->ShowDropDownArrow();
-    exportAllButton->SetMinSize(exportPage->FromDIP(wxSize{ 340, -1 }));
-    exportSizer->Add(exportAllButton, wxSizerFlags{}.Border(wxLEFT | wxTOP, margin / 2));
-
-    // less common exports, at the bottom
-    exportSizer->Add(
-        new wxBackstageHeading(exportPage, wxID_ANY, _(L"Other"), wxBackstageHeadingStyle::Section),
-        wxSizerFlags{}.Border(wxLEFT | wxTOP, margin));
-    addCommandButton(exportPage, exportSizer, XRCID("ID_EXPORT_FILTERED_DOCUMENT"),
-                     _(L"Filtered Document"), L"ribbon/filter.svg");
     if (isBatchProject)
         {
-        addCommandButton(exportPage, exportSizer, XRCID("ID_BATCH_EXPORT_FILTERED_DOCUMENTS"),
-                         _(L"Batch Export Filtered Documents"), L"ribbon/filter.svg");
+        // a batch project exports the documents selected in its active list
+        exportAllTypes.push_back(
+            { XRCID("ID_EXPORT_FILTERED_DOCUMENT"),
+              0,
+              _(L"Selected Filtered Documents"),
+              _(L"Export Selected Documents"),
+              L"ribbon/filter.svg",
+              { _(L"Exports a copy of each document selected in the current list, "
+                  "with items such as headers, footers, and citations removed."),
+                _(L"Select the documents in a list of documents (e.g., the scores) first."),
+                _(L"Can also romanize text that may cause issues with other programs."),
+                _(L"Useful for analyzing the documents with other software.") } });
+        exportAllTypes.push_back(
+            { XRCID("ID_BATCH_EXPORT_FILTERED_DOCUMENTS"),
+              0,
+              _(L"All Filtered Documents"),
+              _(L"Export All Documents"),
+              L"ribbon/filter.svg",
+              { _(L"Exports a copy of each document in the batch with items such as headers, "
+                  "footers, and citations removed."),
+                _(L"Can also romanize text that may cause issues with other programs."),
+                _(L"Useful for analyzing the documents with other software.") } });
         }
+    else
+        {
+        exportAllTypes.push_back(
+            { XRCID("ID_EXPORT_FILTERED_DOCUMENT"),
+              0,
+              _(L"Filtered Document"),
+              _(L"Export Filtered Document"),
+              L"ribbon/filter.svg",
+              { _(L"Exports a copy of the document with items such as headers, footers, "
+                  "and citations removed."),
+                _(L"Can also romanize text that may cause issues with other programs."),
+                _(L"Useful for analyzing the document with other software.") } });
+        }
+
+    auto* exportAllColumns = new wxBoxSizer(wxHORIZONTAL);
+    auto* exportAllTypesSizer = new wxBoxSizer(wxVERTICAL);
+    auto* exportAllBook = new wxSimplebook(exportPage);
+    std::vector<wxBackstageButton*> exportAllNavButtons;
+
+    for (const auto& exportType : exportAllTypes)
+        {
+        auto* navButton = new wxBackstageButton(exportPage, wxID_ANY, exportType.m_name,
+                                                GetResourceManager().GetSVG(exportType.m_iconPath),
+                                                wxBackstageButtonStyle::Wide);
+        navButton->SetMinSize(exportPage->FromDIP(wxSize{ 240, -1 }));
+        exportAllTypesSizer->Add(navButton, wxSizerFlags{}.Border(wxBOTTOM, margin / 4));
+        exportAllNavButtons.push_back(navButton);
+
+        // the export button and a bulleted list describing it
+        auto* detailPanel = new wxPanel(exportAllBook);
+        auto* detailSizer = new wxBoxSizer(wxVERTICAL);
+        auto* exportButton =
+            new wxBackstageButton(detailPanel, wxID_ANY, exportType.m_buttonLabel,
+                                  GetResourceManager().GetSVG(exportType.m_iconPath));
+        exportButton->SetIconSize(wxSize{ 64, 64 });
+        detailSizer->Add(exportButton, wxSizerFlags{}.Border(wxBOTTOM, margin / 2));
+        for (const auto& bullet : exportType.m_bullets)
+            {
+            auto* bulletSizer = new wxBoxSizer(wxHORIZONTAL);
+            bulletSizer->Add(new wxStaticText(detailPanel, wxID_ANY, wxString{ L"•" }),
+                             wxSizerFlags{}.Top().Border(wxRIGHT, margin / 3));
+            auto* bulletText = new wxStaticText(detailPanel, wxID_ANY, bullet);
+            bulletText->Wrap(detailPanel->FromDIP(420));
+            bulletSizer->Add(bulletText, wxSizerFlags{ 1 }.Top());
+            detailSizer->Add(bulletSizer, wxSizerFlags{}.Border(wxBOTTOM, margin / 4));
+            }
+        detailPanel->SetSizer(detailSizer);
+        exportAllBook->AddPage(detailPanel, exportType.m_name);
+
+        // the project window does the exporting (through its regular export handlers)
+        exportButton->Bind(wxEVT_BUTTON, [sendCommand, commandId = exportType.m_commandId,
+                                          commandValue = exportType.m_commandValue](wxCommandEvent&)
+                           { sendCommand(commandId, commandValue); });
+        }
+
+    // shows an export method's details and highlights its side panel button
+    const auto selectExportAllType =
+        [backstage, exportAllBook, exportAllNavButtons](const size_t index)
+    {
+        const wxColour pageColor = backstage->GetPageBackgroundColour();
+        const bool darkPage = (backstage->GetPageForegroundColour().GetLuminance() > 0.5);
+        const wxColour selectedColor = pageColor.ChangeLightness(darkPage ? 130 : 92);
+        exportAllBook->SetSelection(index);
+        for (size_t i = 0; i < exportAllNavButtons.size(); ++i)
+            {
+            exportAllNavButtons[i]->SetCalloutColour((i == index) ? selectedColor : wxColour{});
+            }
+        exportAllBook->GetParent()->Layout();
+    };
+    for (size_t i = 0; i < exportAllNavButtons.size(); ++i)
+        {
+        exportAllNavButtons[i]->Bind(wxEVT_BUTTON, [selectExportAllType, i](wxCommandEvent&)
+                                     { selectExportAllType(i); });
+        }
+
+    exportAllColumns->Add(exportAllTypesSizer, wxSizerFlags{}.Top().Border(wxLEFT | wxTOP, margin));
+    exportAllColumns->Add(exportAllBook, wxSizerFlags{ 1 }.Expand().Border(wxALL, margin));
+    exportSizer->Add(exportAllColumns, wxSizerFlags{ 1 }.Expand());
     exportPage->SetSizer(exportSizer);
-
-    // the export method is chosen from the button's menu
-    backstage->Bind(
-        wxEVT_BUTTON,
-        [this, exportAllButton, sendCommand](wxCommandEvent&)
+    selectExportAllType(0);
+    // recolor the highlight when switching between light and dark mode
+    // (after the backstage has updated its own colors)
+    exportPage->Bind(
+        wxEVT_SYS_COLOUR_CHANGED,
+        [exportPage, exportAllBook, selectExportAllType](wxSysColourChangedEvent& event)
         {
-            wxMenu menu;
-            auto* singleReportItem = new wxMenuItem(&menu, wxID_ANY, _(L"Single Report (HTML)..."));
-            singleReportItem->SetBitmap(
-                GetResourceManager().GetSVG(L"ribbon/export-all-report.svg"));
-            menu.Append(singleReportItem);
-            // TRANSLATORS: Different (multiple) files. "Separate" is not a verb here.
-            auto* separateFilesItem = new wxMenuItem(&menu, wxID_ANY, _(L"Separate Files..."));
-            separateFilesItem->SetBitmap(GetResourceManager().GetSVG(L"ribbon/export-all.svg"));
-            menu.Append(separateFilesItem);
-
-            const int selectedId = exportAllButton->GetPopupMenuSelectionFromUser(
-                menu, wxPoint{ 0, exportAllButton->GetSize().GetHeight() });
-            if (selectedId == singleReportItem->GetId())
+            event.Skip();
+            exportPage->CallAfter(
+                [exportAllBook, selectExportAllType]()
                 {
-                sendCommand(XRCID("ID_EXPORT_ALL"),
-                            static_cast<int>(BaseProjectView::ExportAllMethod::SingleReport));
-                }
-            else if (selectedId == separateFilesItem->GetId())
-                {
-                sendCommand(XRCID("ID_EXPORT_ALL"),
-                            static_cast<int>(BaseProjectView::ExportAllMethod::SeparateFiles));
-                }
-        },
-        XRCID("ID_BACKSTAGE_EXPORT_ALL"));
+                    if (exportAllBook->GetSelection() != wxNOT_FOUND)
+                        {
+                        selectExportAllType(static_cast<size_t>(exportAllBook->GetSelection()));
+                        }
+                });
+        });
 
     // shows the selected window's export (and the project heading below it)
     // only if a window is selected, and names the window on the button
@@ -3953,10 +4079,7 @@ wxBackstage* ReadabilityApp::CreateBackstage(wxWindow* parent, wxRibbonBar* ribb
             windowExportDescription->SetLabel(description);
             }
         exportSizer->Show(windowExportSizer, activeWindow != nullptr, true);
-        if (projectExportHeading != nullptr)
-            {
-            exportSizer->Show(projectExportHeading, activeWindow != nullptr);
-            }
+        exportSizer->Show(projectExportHeading, activeWindow != nullptr);
         exportPage->Layout();
         // Layout() doesn't update a scrolled window's scrollable area
         exportPage->FitInside();

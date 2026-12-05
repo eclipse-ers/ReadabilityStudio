@@ -56,8 +56,10 @@
 #include "../Wisteria-Dataviz/src/graphs/wordcloud.h"
 #include "../Wisteria-Dataviz/src/import/html_encode.h"
 #include "../Wisteria-Dataviz/src/ui/dialogs/gridexportdlg.h"
+#include "../Wisteria-Dataviz/src/ui/dialogs/htmldashboarddlg.h"
 #include "../Wisteria-Dataviz/src/ui/dialogs/radioboxdlg.h"
 #include "../Wisteria-Dataviz/src/util/clipboard_rtf.h"
+#include "../Wisteria-Dataviz/src/util/textstream.h"
 #include "../app/readability_app.h"
 #include "../graphs/schwartzgraph.h"
 #include "../results-format/project_report_format.h"
@@ -70,6 +72,7 @@
 #include "wx/richmsgdlg.h"
 #include <wx/base64.h>
 #include <wx/clipbrd.h>
+#include <wx/dir.h>
 #include <wx/mstream.h>
 #include <wx/webview.h>
 
@@ -387,7 +390,8 @@ void ProjectView::OnExportAll(wxCommandEvent& event)
     // the caller (e.g., the backstage) may have already chosen how to export
     auto exportMethod = static_cast<ExportAllMethod>(event.GetInt());
     if (exportMethod != ExportAllMethod::SingleReport &&
-        exportMethod != ExportAllMethod::SeparateFiles)
+        exportMethod != ExportAllMethod::SeparateFiles &&
+        exportMethod != ExportAllMethod::HtmlDashboard)
         {
         wxArrayString choices, descriptions;
         choices.Add(_(L"Single report"));
@@ -396,6 +400,9 @@ void ProjectView::OnExportAll(wxCommandEvent& event)
         // TRANSLATORS: Different (multiple) files. "Separate" is not a verb here.
         choices.Add(_(L"Separate files"));
         descriptions.Add(_(L"Saves each result window to a separate file."));
+        choices.Add(_(L"Interactive dashboard"));
+        descriptions.Add(_(L"Saves the dashboard, readability scores, and graphs into an "
+                           "interactive <span style='font-weight: bold;'>HTML</span> dashboard."));
         Wisteria::UI::RadioBoxDlg exportTypesDlg(GetDocFrame(), _(L"Select How to Export"),
                                                  wxString{}, _(L"Export methods:"),
                                                  _(L"Export All"), choices, descriptions);
@@ -404,7 +411,13 @@ void ProjectView::OnExportAll(wxCommandEvent& event)
             return;
             }
         exportMethod = (exportTypesDlg.GetSelection() == 0) ? ExportAllMethod::SingleReport :
-                                                              ExportAllMethod::SeparateFiles;
+                       (exportTypesDlg.GetSelection() == 1) ? ExportAllMethod::SeparateFiles :
+                                                              ExportAllMethod::HtmlDashboard;
+        }
+    if (exportMethod == ExportAllMethod::HtmlDashboard)
+        {
+        ExportAllToHtmlDashboardInteractive();
+        return;
         }
     const bool singleReport{ exportMethod == ExportAllMethod::SingleReport };
 
@@ -3517,6 +3530,253 @@ bool ProjectView::ExportAll(const wxString& folder, wxString listExt, wxString t
             }
         }
     return true;
+    }
+
+//-------------------------------------------------------
+Wisteria::HtmlDashboardOptions& ProjectView::GetHtmlDashboardOptions()
+    {
+    // the session's options (the path is set per export)
+    static Wisteria::HtmlDashboardOptions options{ wxString{} };
+    return options;
+    }
+
+//-------------------------------------------------------
+wxString ProjectView::GetHtmlDashboardFolder()
+    {
+    return wxGetApp().FindResourceDirectory(_DT(L"html-dashboard"));
+    }
+
+//-------------------------------------------------------
+std::vector<Wisteria::ReportExportPage> ProjectView::GetHtmlDashboardPages()
+    {
+    std::vector<Wisteria::ReportExportPage> pages;
+
+    // the dashboard, as its full document so that its frame keeps the dashboard's styles
+    for (size_t i = 0; i < GetDashboardView().GetWindowCount(); ++i)
+        {
+        auto* webview = dynamic_cast<wxWebView*>(GetDashboardView().GetWindow(i));
+        if (webview == nullptr)
+            {
+            continue;
+            }
+        wxString pageSource{ webview->GetPageSource() };
+        ProjectReportFormat::StripBackToTopButton(pageSource);
+        // the cards' links only work inside of program
+        std::wstring htmlText{ pageSource.ToStdWstring() };
+        lily_of_the_valley::html_format::strip_hyperlinks(htmlText);
+        auto& page = pages.emplace_back();
+        // the app's logo is the page's thumbnail in the dashboard's gallery
+        page.m_content = Wisteria::ReportHtmlContent{ wxString{ htmlText },
+                                                      wxGetApp().GetResourceManager().GetTextFile(
+                                                          _DT(L"ribbon/app-logo.svg")) };
+        page.m_title = GetDashboardLabel();
+        page.m_guid = wxString::Format(_DT(L"rs-dashboard-%zu"), i);
+        }
+
+    // the readability scores (but not their explanations)
+    if (auto* scoresList = GetReadabilityScoresList();
+        scoresList != nullptr && scoresList->GetResultsListCtrl() != nullptr)
+        {
+        if (const auto* doc = dynamic_cast<const ProjectDoc*>(GetDocument()); doc != nullptr)
+            {
+            doc->UpdateListOptions(scoresList->GetResultsListCtrl());
+            }
+        auto& page = pages.emplace_back();
+        page.m_content = static_cast<const wxListCtrl*>(scoresList->GetResultsListCtrl());
+        page.m_title = GetReadabilityScoresLabel();
+        page.m_guid = _DT(L"rs-readability-scores");
+        }
+
+    // the graphs, in the same order as the sidebar
+    for (WindowContainer* const view :
+         { &GetReadabilityResultsView(), &GetSummaryView(), &GetWordsBreakdownView(),
+           &GetSentencesBreakdownView(), &GetDolchSightWordsView() })
+        {
+        for (size_t i = 0; i < view->GetWindowCount(); ++i)
+            {
+            if (auto* graph = dynamic_cast<Wisteria::Canvas*>(view->GetWindow(i)); graph != nullptr)
+                {
+                pages.emplace_back().m_content = graph;
+                }
+            }
+        }
+
+    return pages;
+    }
+
+//-------------------------------------------------------
+bool ProjectView::ExportAllToHtmlDashboard(const wxString& filePath,
+                                           Wisteria::HtmlDashboardOptions options)
+    {
+    if (filePath.empty())
+        {
+        return false;
+        }
+
+    const auto readTextFile = [](const wxString& path)
+    {
+        wxString content;
+        if (!wxFileName::FileExists(path) ||
+            !Wisteria::TextStream::ReadFile(
+                path, content, wxString{},
+                Wisteria::TextStream::ReadFileInteractivityMode::NoInteractivity))
+            {
+            return wxString{};
+            }
+        return content;
+    };
+
+    const wxString dashboardFolder{ GetHtmlDashboardFolder() };
+    const wxString coreCss{ dashboardFolder.empty() ?
+                                wxString{} :
+                                readTextFile(dashboardFolder + wxFileName::GetPathSeparator() +
+                                             _DT(L"dashboard.css")) };
+    if (coreCss.empty())
+        {
+        wxMessageBox(_(L"Unable to find the dashboard stylesheet (dashboard.css)."),
+                     _(L"Export Error"), wxOK | wxICON_ERROR);
+        return false;
+        }
+    const wxString themeCss{ readTextFile(
+        dashboardFolder + wxFileName::GetPathSeparator() + _DT(L"themes") +
+        wxFileName::GetPathSeparator() +
+        (options.m_theme.empty() ? wxString{ _DT(L"default") } : options.m_theme) + L".css") };
+
+    const BaseProjectProcessingLock processingLock(dynamic_cast<ProjectDoc*>(GetDocument()));
+
+    const std::vector<Wisteria::ReportExportPage> pages{ GetHtmlDashboardPages() };
+    if (pages.empty())
+        {
+        wxMessageBox(_(L"There are no results to export."), _(L"Export Error"),
+                     wxOK | wxICON_ERROR);
+        return false;
+        }
+
+    // graphs are titled by their names (their labels are used for file names);
+    // the other pages use their own titles
+    std::vector<wxString> pageTitles;
+    pageTitles.reserve(pages.size());
+    for (const auto& page : pages)
+        {
+        const auto* const canvasHolder = std::get_if<Wisteria::Canvas*>(&page.m_content);
+        pageTitles.push_back((canvasHolder != nullptr && *canvasHolder != nullptr) ?
+                                 (*canvasHolder)->GetName() :
+                                 wxString{});
+        }
+
+    options.m_filePath = filePath;
+    options.Css(coreCss + L"\n" + themeCss).PageTitles(std::move(pageTitles));
+
+        // now create the dashboard
+        {
+        const wxBusyCursor busyCursor;
+        const wxBusyInfo busyInfo(
+            wxBusyInfoFlags().Text(_(L"Exporting project...")).Parent(GetDocFrame()));
+#ifdef __WXGTK__
+        wxMilliSleep(100);
+        wxGetApp().Yield();
+#endif
+        [[maybe_unused]]
+        const Wisteria::HtmlDashboardPrintout htmlDashboard{ pages, std::move(options) };
+        }
+
+    if (!wxFileName::FileExists(filePath))
+        {
+        wxMessageBox(wxString::Format(_(L"Unable to write to '%s'."), filePath), _(L"Export Error"),
+                     wxOK | wxICON_ERROR);
+        return false;
+        }
+    return true;
+    }
+
+//-------------------------------------------------------
+void ProjectView::ExportAllToHtmlDashboardInteractive()
+    {
+    const auto* doc = dynamic_cast<const ProjectDoc*>(GetDocument());
+    if (doc == nullptr)
+        {
+        return;
+        }
+    const wxString dashboardFolder{ GetHtmlDashboardFolder() };
+    if (dashboardFolder.empty() ||
+        !wxFileName::FileExists(dashboardFolder + wxFileName::GetPathSeparator() +
+                                _DT(L"dashboard.css")))
+        {
+        wxMessageBox(_(L"Unable to find the dashboard stylesheet (dashboard.css)."),
+                     _(L"Export Error"), wxOK | wxICON_ERROR);
+        return;
+        }
+
+    // the themes (default one first)
+    const wxString themesFolder{ dashboardFolder + wxFileName::GetPathSeparator() +
+                                 _DT(L"themes") };
+    wxArrayString themePaths;
+    if (wxDir::Exists(themesFolder))
+        {
+        wxDir::GetAllFiles(themesFolder, &themePaths, _DT(L"*.css"), wxDIR_FILES);
+        }
+    wxArrayString themes;
+    for (const auto& themePath : themePaths)
+        {
+        themes.Add(wxFileName{ themePath }.GetName());
+        }
+    themes.Sort();
+    if (const auto defaultIndex = themes.Index(_DT(L"default")); defaultIndex != wxNOT_FOUND)
+        {
+        themes.RemoveAt(static_cast<size_t>(defaultIndex));
+        themes.Insert(_DT(L"default"), 0);
+        }
+
+    Wisteria::HtmlDashboardOptions& savedOptions = GetHtmlDashboardOptions();
+    // the document information is the project's, not carried over from another export
+    Wisteria::HtmlDashboardOptions dlgOptions{ savedOptions };
+    dlgOptions.Title(wxFileName::StripExtension(doc->GetTitle()))
+        .Subject(wxString{})
+        .Keywords(wxString{});
+    Wisteria::UI::HtmlDashboardDlg optionsDlg(
+        GetDocFrame(), themes, dlgOptions,
+        savedOptions.m_theme.empty() ? wxString{ _DT(L"default") } : savedOptions.m_theme,
+        Wisteria::HtmlDashboardPrintout::GetFilterDefaults(
+            Wisteria::ReportExportPage::ToCanvases(GetHtmlDashboardPages())));
+    optionsDlg.SetHelpTopic(wxGetApp().GetMainFrame()->GetHelpDirectory(),
+                            _DT(L"online/publishing.html"));
+    if (optionsDlg.ShowModal() != wxID_OK)
+        {
+        return;
+        }
+
+    savedOptions.m_author = optionsDlg.GetAuthor();
+    savedOptions.m_theme = optionsDlg.GetTheme();
+    savedOptions.m_logoPath = optionsDlg.GetLogoPath();
+    savedOptions.m_view = optionsDlg.GetInitialView();
+    savedOptions.m_colorMode = optionsDlg.GetInitialColorMode();
+    savedOptions.m_includeColorModeToggle = optionsDlg.IncludeColorModeToggle();
+    savedOptions.m_countUpNumbers = optionsDlg.CountUpNumbers();
+    savedOptions.m_pageSize = optionsDlg.GetPageSize();
+    savedOptions.m_dualOrientations = optionsDlg.DualOrientations();
+    savedOptions.m_includeSave = optionsDlg.IncludeSave();
+    savedOptions.m_includePrint = optionsDlg.IncludePrint();
+    savedOptions.m_includeCopy = optionsDlg.IncludeCopy();
+    savedOptions.m_includeGroupVisibilityToggles = optionsDlg.IncludeGroupVisibilityToggles();
+    savedOptions.m_rememberFilterChoices = optionsDlg.RememberFilterChoices();
+
+    wxFileDialog fileDlg{ GetDocFrame(),
+                          _(L"Export to HTML Dashboard"),
+                          wxString{},
+                          wxFileName::StripExtension(doc->GetTitle()),
+                          _(L"HTML files (*.html)|*.html"),
+                          wxFD_SAVE | wxFD_OVERWRITE_PROMPT };
+    if (fileDlg.ShowModal() != wxID_OK)
+        {
+        return;
+        }
+
+    Wisteria::HtmlDashboardOptions exportOptions{ savedOptions };
+    exportOptions.Title(optionsDlg.GetDashboardTitle())
+        .Subject(optionsDlg.GetSubject())
+        .Keywords(optionsDlg.GetKeywords())
+        .FilterOverrides(optionsDlg.GetFilterOverrides());
+    ExportAllToHtmlDashboard(fileDlg.GetPath(), std::move(exportOptions));
     }
 
 //-------------------------------------------------------
