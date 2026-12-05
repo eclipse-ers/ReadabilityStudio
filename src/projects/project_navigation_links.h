@@ -43,11 +43,14 @@ namespace NavLink
     inline constexpr std::wstring_view SentenceBoxPlot{ L"sentence-box-plot" };
     inline constexpr std::wstring_view SentenceHistogram{ L"sentence-histogram" };
     inline constexpr std::wstring_view SentenceHeatmap{ L"sentence-heatmap" };
+    // a batch's box plot (or histogram) for its first featured test
+    inline constexpr std::wstring_view ScoreDistribution{ L"score-distribution" };
 
     // score and statistics links
     inline constexpr std::wstring_view ReadabilityScores{ L"readability-scores" };
     inline constexpr std::wstring_view ReadabilityGoals{ L"readability-goals" };
     inline constexpr std::wstring_view StatisticsReport{ L"statistics-report" };
+    inline constexpr std::wstring_view Warnings{ L"warnings" };
 
     // word/sentence list links
     inline constexpr std::wstring_view Misspellings{ L"misspellings" };
@@ -113,9 +116,11 @@ namespace NavLink
                                                SentenceBoxPlot,
                                                SentenceHistogram,
                                                SentenceHeatmap,
+                                               ScoreDistribution,
                                                ReadabilityScores,
                                                ReadabilityGoals,
                                                StatisticsReport,
+                                               Warnings,
                                                Misspellings,
                                                RepeatedWords,
                                                MismatchedArticles,
