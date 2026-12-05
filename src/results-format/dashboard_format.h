@@ -152,6 +152,9 @@ class DashboardFormat
                                const DashboardTestResult& result) noexcept;
     [[nodiscard]]
     static wxString FormatStatistics(const DashboardContent& content);
+    /// @returns A tile in a statistics card.
+    [[nodiscard]]
+    static wxString FormatStatistic(const wxString& value, const wxString& label);
     [[nodiscard]]
     static wxString FormatBigStatistic(const wxString& title, const wxString& value,
                                        const wxString& label);
@@ -162,7 +165,7 @@ class DashboardFormat
     [[nodiscard]]
     static wxString FormatLongestSentence(const DashboardContent& content);
     [[nodiscard]]
-    static wxString FormatGrammarIssues(const DashboardContent& content);
+    static wxString FormatGrammarIssues(const std::vector<DashboardIssue>& issues);
     [[nodiscard]]
     static wxString FormatSentenceStrip(const DashboardContent& content);
     [[nodiscard]]

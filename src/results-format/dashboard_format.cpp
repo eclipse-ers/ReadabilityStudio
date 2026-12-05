@@ -65,7 +65,7 @@ wxString DashboardFormat::FormatDashboard(const DashboardContent& content,
 
     html += L"\n<div class='dash-grid'>";
     html += FormatGraph(content.m_statisticalGraph);
-    html += FormatGrammarIssues(content);
+    html += FormatGrammarIssues(content.m_grammarIssues);
     html += L"\n</div>";
 
     if (!content.m_readabilityGraph.m_svg.empty() || !content.m_statisticalGraph.m_svg.empty())
@@ -183,24 +183,25 @@ wxString DashboardFormat::FormatTopScore(const DashboardTestResult& result)
 //------------------------------------------------
 wxString DashboardFormat::FormatStatistics(const DashboardContent& content)
     {
-    const auto formatStat = [](const wxString& value, const wxString& label)
-    {
-        return L"<div class='dash-stat'><span class='dash-stat-value'>" + value +
-               L"</span><span class='dash-stat-label'>" + label + L"</span></div>";
-    };
-
     return FormatLinkedCardStart(_(L"Key Statistics"), ToAnchor(NavLink::StatisticsReport)) +
            L"<div class='dash-stats'>" +
-           formatStat(FormatNumber(content.m_wordCount, 0), _(L"Words")) +
-           formatStat(FormatNumber(content.m_sentenceCount, 0), _(L"Sentences")) +
-           formatStat(wxString::Format(
-                          /* TRANSLATORS: Percentage value (%s) and % symbol (%%).
-                             '%%' can be changed and/or moved elsewhere in the string. */
-                          _(L"%s%%"), FormatNumber(content.m_complexWordPercentage, 0)),
-                      _(L"Complex (3+ syllable) words")) +
-           formatStat(FormatNumber(content.m_difficultSentenceCount, 0),
-                      _(L"Difficult sentences")) +
+           FormatStatistic(FormatNumber(content.m_wordCount, 0), _(L"Words")) +
+           FormatStatistic(FormatNumber(content.m_sentenceCount, 0), _(L"Sentences")) +
+           FormatStatistic(wxString::Format(
+                               /* TRANSLATORS: Percentage value (%s) and % symbol (%%).
+                                  '%%' can be changed and/or moved elsewhere in the string. */
+                               _(L"%s%%"), FormatNumber(content.m_complexWordPercentage, 0)),
+                           _(L"Complex (3+ syllable) words")) +
+           FormatStatistic(FormatNumber(content.m_difficultSentenceCount, 0),
+                           _(L"Difficult sentences")) +
            L"</div></div>";
+    }
+
+//------------------------------------------------
+wxString DashboardFormat::FormatStatistic(const wxString& value, const wxString& label)
+    {
+    return L"<div class='dash-stat'><span class='dash-stat-value'>" + value +
+           L"</span><span class='dash-stat-label'>" + label + L"</span></div>";
     }
 
 //------------------------------------------------
@@ -335,10 +336,10 @@ wxString DashboardFormat::FormatLongestSentence(const DashboardContent& content)
     }
 
 //------------------------------------------------
-wxString DashboardFormat::FormatGrammarIssues(const DashboardContent& content)
+wxString DashboardFormat::FormatGrammarIssues(const std::vector<DashboardIssue>& issues)
     {
     wxString items;
-    for (const auto& issue : content.m_grammarIssues)
+    for (const auto& issue : issues)
         {
         if (issue.m_count == 0)
             {
