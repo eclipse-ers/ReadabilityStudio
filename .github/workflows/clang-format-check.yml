@@ -8,8 +8,8 @@ jobs:
       contents: read
     steps:
       - uses: actions/checkout@v7
-      - name: Install clang-format-19
-        run: sudo apt-get install -y clang-format-19
+      - name: Install clang-format 20
+        run: pipx install clang-format==20.*
       - name: Check formatting
         run: |
           # find all project-owned headers and sources, skipping third-party submodules
@@ -23,4 +23,4 @@ jobs:
             ! -path 'src/Catch2/*')
           echo "$FILES" | wc -l | xargs -I{} echo "Checking {} files..."
           echo "$FILES" | xargs sed -i 's/\r//'
-          echo "$FILES" | xargs clang-format-19 --dry-run --Werror
+          echo "$FILES" | xargs clang-format --dry-run --Werror
