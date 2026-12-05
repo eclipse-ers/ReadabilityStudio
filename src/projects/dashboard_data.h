@@ -71,6 +71,8 @@ struct DashboardRankings
     /// @brief The ranked statistical graph IDs (for all languages).
     ///     Empty to use the default order.
     std::vector<std::wstring> m_statisticalGraphs;
+    /// @brief Whether to show the featured readability graph.
+    bool m_showReadabilityGraph{ true };
 
     /// @returns The ranked test IDs for a project's language.
     /// @param language The project's language.

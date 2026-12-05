@@ -4859,6 +4859,7 @@ void ToolsOptionsDlg::CreateDashboardSection()
         rankingBox->Add(new wxStaticText(rankingBox->GetStaticBox(), wxID_STATIC, note),
                         wxSizerFlags{}.Border(wxLEFT | wxRIGHT | wxBOTTOM));
         optionsSizer->Add(rankingBox, wxSizerFlags{}.Expand().Border(wxRIGHT | wxBOTTOM));
+        return rankingBox;
     };
 
     addRankingBox(_(L"Featured Scores"),
@@ -4866,10 +4867,38 @@ void ToolsOptionsDlg::CreateDashboardSection()
                   [this](const readability::test_language language)
                   { OnSelectDashboardTests(language); });
 
-    addRankingBox(_(L"Featured Readability Graph"),
-                  _(L"The first of these graphs included in the project is shown."),
-                  [this](const readability::test_language language)
-                  { OnSelectDashboardReadabilityGraphs(language); });
+    auto* readabilityGraphBox =
+        addRankingBox(_(L"Featured Readability Graph"),
+                      _(L"The first of these graphs included in the project is shown."),
+                      [this](const readability::test_language language)
+                      { OnSelectDashboardReadabilityGraphs(language); });
+    // the rankings are kept when the graph is hidden, in case it is shown again later
+    auto* showGraphCheckBox = new wxCheckBox{
+        readabilityGraphBox->GetStaticBox(),
+        wxID_ANY,
+        _(L"Show a readability graph"),
+        wxDefaultPosition,
+        wxDefaultSize,
+        0,
+        wxGenericValidator{ &m_dashboardRankings.get_value().m_showReadabilityGraph }
+    };
+    readabilityGraphBox->Insert(0, showGraphCheckBox,
+                                wxSizerFlags{}.Border(wxLEFT | wxRIGHT | wxTOP));
+
+    // the graph's rankings can only be edited while it is shown
+    const auto enableGraphRankings = [readabilityGraphBox, showGraphCheckBox](const bool enable)
+    {
+        for (auto* child : readabilityGraphBox->GetStaticBox()->GetChildren())
+            {
+            if (child != showGraphCheckBox)
+                {
+                child->Enable(enable);
+                }
+            }
+    };
+    enableGraphRankings(m_dashboardRankings.get_value().m_showReadabilityGraph);
+    showGraphCheckBox->Bind(wxEVT_CHECKBOX, [enableGraphRankings](const wxCommandEvent& event)
+                            { enableGraphRankings(event.IsChecked()); });
 
     // statistical graphs aren't language specific, so these have a single ranking
     auto* statGraphBox = new wxStaticBoxSizer(wxVERTICAL, panel, _(L"Featured Statistical Graph"));

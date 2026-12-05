@@ -2895,6 +2895,8 @@ class ReadabilityAppOptions
         "featured-german-readability-graph") };
     inline constexpr static std::string_view XML_DASHBOARD_STATISTICAL_GRAPH{ _DT(
         "featured-statistical-graph") };
+    inline constexpr static std::string_view XML_DASHBOARD_SHOW_READABILITY_GRAPH{ _DT(
+        "show-featured-readability-graph") };
     inline constexpr static std::string_view XML_EXCLUDED_PHRASES_INCLUDE_FIRST_OCCURRENCE{ _DT(
         "excluded-phrases-include-first-occurrence") };
     inline constexpr static std::string_view XML_EXCLUDE_BLOCK_TAGS{ _DT("exclude-block-tags") };

@@ -3613,7 +3613,7 @@ bool ProjectView::ExportAllToHtmlDashboard(const wxString& filePath,
         return false;
         }
 
-    const auto readTextFile = [](const wxString& path)
+    const auto readTextFile = [](wxString path)
     {
         wxString content;
         if (!wxFileName::FileExists(path) ||

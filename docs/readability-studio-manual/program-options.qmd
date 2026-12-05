@@ -560,6 +560,9 @@ Select the readability graphs to feature for each language.
 The first of these graphs included in the project is shown.
 If none are in the project, then no graph is shown.
 
+Uncheck **Show a readability graph** to not show a graph at all.
+When no graph is shown, the featured scores are placed side-by-side to save space.
+
 ### Featured Statistical Graph {-}
 
 Select the statistical graph to feature (e.g., syllable counts, word counts, sentence lengths, etc.).

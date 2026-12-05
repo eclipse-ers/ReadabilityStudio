@@ -1581,6 +1581,10 @@ void BaseProjectDoc::LoadSettingsFile(const wchar_t* settingsFileText, const boo
             readRanking(ReadabilityAppOptions::XML_DASHBOARD_GERMAN_READABILITY_GRAPH);
         rankings.m_statisticalGraphs =
             readRanking(ReadabilityAppOptions::XML_DASHBOARD_STATISTICAL_GRAPH);
+        rankings.m_showReadabilityGraph = XmlFormat::GetBoolean(
+            dashboardSection, dashboardSectionEnd,
+            ReadabilityAppOptions::XML_DASHBOARD_SHOW_READABILITY_GRAPH.data(),
+            wxGetApp().GetAppOptions()->GetDashboardRankings().m_showReadabilityGraph);
         SetDashboardRankings(std::move(rankings));
         }
 
@@ -2852,6 +2856,10 @@ wxString BaseProjectDoc::FormatProjectSettings() const
                   GetDashboardRankings().m_germanReadabilityGraphs);
     formatRanking(ReadabilityAppOptions::XML_DASHBOARD_STATISTICAL_GRAPH,
                   GetDashboardRankings().m_statisticalGraphs);
+    XmlFormat::FormatSection(sectionText,
+                             ReadabilityAppOptions::XML_DASHBOARD_SHOW_READABILITY_GRAPH.data(),
+                             GetDashboardRankings().m_showReadabilityGraph, 2);
+    fileText += sectionText;
     fileText.append(L"\t</").append(ReadabilityAppOptions::XML_DASHBOARD.data()).append(L">\n");
 
     // save the graph settings

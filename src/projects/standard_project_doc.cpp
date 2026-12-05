@@ -4540,15 +4540,18 @@ void ProjectDoc::DisplayDashboard()
         return featuredGraph;
     };
 
-    content.m_readabilityGraph = featureGraph(
-        GetDashboardReadabilityGraphRanking(), readabilityGraphs,
-        [view](const int pageId)
+    if (GetDashboardRankings().m_showReadabilityGraph)
         {
-            return dynamic_cast<Wisteria::Canvas*>(
-                view->GetReadabilityResultsView().FindWindowById(pageId));
-        },
-        BaseProjectView::GetDashboardReadabilityGraphChoices(GetProjectLanguage()),
-        L"readability-graph");
+        content.m_readabilityGraph = featureGraph(
+            GetDashboardReadabilityGraphRanking(), readabilityGraphs,
+            [view](const int pageId)
+            {
+                return dynamic_cast<Wisteria::Canvas*>(
+                    view->GetReadabilityResultsView().FindWindowById(pageId));
+            },
+            BaseProjectView::GetDashboardReadabilityGraphChoices(GetProjectLanguage()),
+            L"readability-graph");
+        }
 
     content.m_statisticalGraph = featureGraph(
         GetDashboardStatisticalGraphRanking(), statisticalGraphs,

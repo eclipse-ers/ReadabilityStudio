@@ -37,11 +37,13 @@ wxString DashboardFormat::FormatDashboard(const DashboardContent& content,
     html += L"\n<div class='dashboard'>";
     html += FormatBanner(content);
 
-    // the featured scores and graph go together, as the graph plots the scores
-    // (graphs are optional, the grids reflow around whichever are available)
-    html += L"\n<div class='dash-grid dash-top'>";
+    // the featured scores share a row with the graph that plots them,
+    // or go side by side if there is no graph
+    const wxString readabilityGraph{ FormatGraph(content.m_readabilityGraph) };
+    html += readabilityGraph.empty() ? L"\n<div class='dash-grid dash-top dash-top-no-graph'>" :
+                                       L"\n<div class='dash-grid dash-top'>";
     html += FormatTopScores(content);
-    html += FormatGraph(content.m_readabilityGraph);
+    html += readabilityGraph;
     html += L"\n</div>";
 
     html += FormatScoreSpread(content);
