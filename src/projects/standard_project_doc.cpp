@@ -4442,6 +4442,18 @@ void ProjectDoc::DisplayDashboard()
                                             DashboardFormat::ToAnchor(NavLink::WordingErrors) });
         }
 
+    // the most frequent key words (only if their list is shown)
+    if (GetWordsBreakdownInfo().IsKeyWordsEnabled() && GetKeyWordsBaseData() &&
+        GetKeyWordsBaseData()->GetItemCount() != GetAllWordsBaseData()->GetItemCount())
+        {
+        content.m_keyWords = DashboardData::SelectTopKeyWords(
+            GetKeyWordsBaseData()->GetItemCount(), [this](const size_t row)
+            { return static_cast<size_t>(GetKeyWordsBaseData()->GetItemValue(row, 1)); },
+            [this](const size_t row)
+            { return GetKeyWordsBaseData()->GetItemText(row, 0).ToStdWstring(); },
+            DashboardData::MAX_KEY_WORDS);
+        }
+
     // sentence lengths throughout the document
     // (already filtered by how invalid sentences are handled)
     const auto lengthColumn =

@@ -287,6 +287,13 @@
 .dash-list li:last-child
   { border-bottom: none; }
 
+/* labels (e.g., key words, document paths) can be long */
+.dash-doc-label
+  {
+  min-width: 0;
+  overflow-wrap: anywhere;
+  }
+
 .dash-count
   {
   font-weight: 700;

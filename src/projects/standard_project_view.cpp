@@ -749,6 +749,11 @@ bool ProjectView::NavigateToHref(const wxString& href)
         {
         GetSideBar()->SelectSubItem(GetSideBar()->FindSubItem(LONG_WORDS_LIST_PAGE_ID));
         }
+    else if (anchor == NavLink::KeyWords)
+        {
+        GetSideBar()->SelectSubItem(GetSideBar()->FindSubItem(SIDEBAR_WORDS_BREAKDOWN_SECTION_ID,
+                                                              ALL_WORDS_CONDENSED_LIST_PAGE_ID));
+        }
     else if (anchor == NavLink::HardWords)
         {
         GetSideBar()->SelectSubItem(GetSideBar()->FindSubItem(HARD_WORDS_LIST_PAGE_ID));

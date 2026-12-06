@@ -307,5 +307,79 @@ TEST_CASE("Dashboard percentage", "[dashboard]")
     CHECK_THAT(DashboardData::Percentage(0, 0), Catch::Matchers::WithinAbs(0.0, 1e-6));
     }
 
+TEST_CASE("Dashboard top key words from a list", "[dashboard]")
+    {
+    const std::vector<std::wstring> words{ L"cat", L"dog", L"fish", L"bird", L"frog" };
+    const std::vector<size_t> frequencies{ 3, 9, 5, 5, 1 };
+    size_t wordsRead{ 0 };
+    const auto topWords = DashboardData::SelectTopKeyWords(
+        words.size(), [&frequencies](const size_t row) { return frequencies[row]; },
+        [&words, &wordsRead](const size_t row)
+        {
+            ++wordsRead;
+            return words[row];
+        },
+        2);
+    REQUIRE(topWords.size() == 3);
+    CHECK(topWords[0].m_word == L"dog");
+    CHECK(topWords[0].m_frequency == 9);
+    CHECK(topWords[1].m_word == L"bird");
+    CHECK(topWords[2].m_word == L"fish");
+    // only the words that make the cut are read
+    CHECK(wordsRead == 3);
+
+    CHECK(DashboardData::SelectTopKeyWords(
+              0, [](const size_t) { return size_t{ 0 }; },
+              [](const size_t) { return std::wstring{}; }, 5)
+              .empty());
+    }
+
+TEST_CASE("Dashboard top key words", "[dashboard]")
+    {
+    SECTION("Most frequent first")
+        {
+        const auto topWords = DashboardData::SelectTopKeyWords(
+            { { L"cat", 3 }, { L"dog", 9 }, { L"bird", 5 }, { L"fish", 1 } }, 3);
+        REQUIRE(topWords.size() == 3);
+        CHECK(topWords[0].m_word == L"dog");
+        CHECK(topWords[1].m_word == L"bird");
+        CHECK(topWords[2].m_word == L"cat");
+        }
+
+    SECTION("Ties are sorted alphabetically")
+        {
+        const auto topWords = DashboardData::SelectTopKeyWords(
+            { { L"dog", 4 }, { L"Cat", 4 }, { L"bird", 2 } }, 2);
+        REQUIRE(topWords.size() == 2);
+        CHECK(topWords[0].m_word == L"Cat");
+        CHECK(topWords[1].m_word == L"dog");
+        }
+
+    SECTION("Words tied for the last place are all included")
+        {
+        const auto topWords = DashboardData::SelectTopKeyWords(
+            { { L"cat", 5 }, { L"dog", 3 }, { L"bird", 3 }, { L"fish", 3 }, { L"frog", 1 } }, 2);
+        REQUIRE(topWords.size() == 4);
+        CHECK(topWords[0].m_word == L"cat");
+        CHECK(topWords[1].m_word == L"bird");
+        CHECK(topWords[2].m_word == L"dog");
+        CHECK(topWords[3].m_word == L"fish");
+        // everything ties
+        CHECK(DashboardData::SelectTopKeyWords(
+                  { { L"cat", 1 }, { L"dog", 1 }, { L"bird", 1 } }, 1).size() == 3);
+        }
+
+    SECTION("Nothing asked for")
+        {
+        CHECK(DashboardData::SelectTopKeyWords({ { L"cat", 1 } }, 0).empty());
+        }
+
+    SECTION("Fewer words than asked for")
+        {
+        CHECK(DashboardData::SelectTopKeyWords({ { L"cat", 1 } }, 5).size() == 1);
+        CHECK(DashboardData::SelectTopKeyWords({}, 5).empty());
+        }
+    }
+
 // NOLINTEND
 // clang-format on

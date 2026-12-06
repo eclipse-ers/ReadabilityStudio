@@ -15,7 +15,9 @@
 #define DASHBOARD_FORMAT_H
 
 #include "../projects/dashboard_data.h"
+#include <string>
 #include <string_view>
+#include <utility>
 #include <vector>
 #include <wx/gdicmn.h>
 #include <wx/string.h>
@@ -92,6 +94,8 @@ struct DashboardContent
 
     /// @brief Egregious grammar errors (e.g., misspellings, repeated words).
     std::vector<DashboardIssue> m_grammarIssues;
+    /// @brief The most frequent key words, in descending order of frequency.
+    std::vector<DashboardKeyWord> m_keyWords;
 
     /// @brief Each sentence's word count, in document order.
     std::vector<double> m_sentenceLengths;
@@ -113,6 +117,9 @@ class DashboardFormat
     /// @param themeCssFile The user-selected report theme CSS file.
     [[nodiscard]]
     static wxString FormatDashboard(const DashboardContent& content, const wxString& themeCssFile);
+
+    /// @brief The most key words listed (when there are ties for the last place).
+    constexpr static size_t MAX_KEY_WORDS_SHOWN{ 10 };
 
     /// @returns A navigation anchor (e.g., a @c NavLink constant) as a string.
     /// @param anchor The anchor to convert.
@@ -166,6 +173,12 @@ class DashboardFormat
     static wxString FormatLongestSentence(const DashboardContent& content);
     [[nodiscard]]
     static wxString FormatGrammarIssues(const std::vector<DashboardIssue>& issues);
+    [[nodiscard]]
+    static wxString FormatKeyWords(const std::vector<DashboardKeyWord>& keyWords);
+    /// @returns The grammar issues, with the key words stacked under them.
+    [[nodiscard]]
+    static wxString FormatWordCards(const std::vector<DashboardIssue>& issues,
+                                    const std::vector<DashboardKeyWord>& keyWords);
     [[nodiscard]]
     static wxString FormatSentenceStrip(const DashboardContent& content);
     [[nodiscard]]

@@ -14,7 +14,9 @@
 #ifndef DASHBOARD_DATA_H
 #define DASHBOARD_DATA_H
 
+#include "../Wisteria-Dataviz/src/math/mathematics.h"
 #include "../Wisteria-Dataviz/src/math/safe_math.h"
+#include "../Wisteria-Dataviz/src/math/statistics.h"
 #include "../Wisteria-Dataviz/src/util/string_util.h"
 #include "../readability/readability.h"
 #include "../readability/readability_test.h"
@@ -26,6 +28,7 @@
 #include <optional>
 #include <string>
 #include <string_view>
+#include <utility>
 #include <vector>
 
 /// @brief A readability test's results, as shown on the dashboard.
@@ -47,6 +50,15 @@ struct DashboardTestResult
     double m_clozeScore{ std::numeric_limits<double>::quiet_NaN() };
     /// @brief Whether the score met its goal, or empty if the test has no goal.
     std::optional<bool> m_goalPassed;
+    };
+
+/// @brief A key word and how often it appears, as shown on the dashboard.
+struct DashboardKeyWord
+    {
+    /// @brief The word.
+    std::wstring m_word;
+    /// @brief The number of times the word (and its variations) appears.
+    size_t m_frequency{ 0 };
     };
 
 /// @brief The user's preferred order of what to feature on the dashboard.
@@ -255,6 +267,81 @@ class DashboardData
     static double Percentage(const double part, const double total)
         {
         return safe_divide(part, total) * 100;
+        }
+
+    /// @brief The number of key words shown on the dashboard.
+    constexpr static size_t MAX_KEY_WORDS{ 5 };
+
+    /// @brief Selects the most frequent key words from a word list.
+    /// @details Only the words that make the cut are read from the list.
+    /// @param wordCount The number of words in the list.
+    /// @param getFrequency Function that returns the frequency (as a @c size_t) of the word at a row.
+    /// @param getWord Function that returns the word (as a @c std::wstring) at a row.
+    /// @param count The most words to select.
+    /// @returns The most frequent words, the same as the other SelectTopKeyWords().
+    template<typename FrequencyT, typename WordT>
+    [[nodiscard]]
+    static std::vector<DashboardKeyWord> SelectTopKeyWords(const size_t wordCount,
+                                                           const FrequencyT& getFrequency,
+                                                           const WordT& getWord, const size_t count)
+        {
+        std::vector<size_t> frequencies(wordCount);
+        for (size_t i = 0; i < wordCount; ++i)
+            {
+            frequencies[i] = getFrequency(i);
+            }
+        const auto cutoff{ top_n_cutoff(frequencies, count) };
+        if (!cutoff.has_value())
+            {
+            return {};
+            }
+        std::vector<DashboardKeyWord> keyWords;
+        for (size_t i = 0; i < wordCount; ++i)
+            {
+            if (frequencies[i] >= cutoff.value())
+                {
+                keyWords.push_back({ getWord(i), frequencies[i] });
+                }
+            }
+        return SelectTopKeyWords(std::move(keyWords), count);
+        }
+
+    /// @brief Selects the most frequent key words.
+    /// @param keyWords The key words and their frequencies.
+    /// @param count The most words to select.
+    /// @returns The most frequent words, in descending order of frequency.
+    ///     Like a race, words tied for the last place are all included,
+    ///     so this can return more than @c count words.
+    ///     Ties are sorted alphabetically.
+    [[nodiscard]]
+    static std::vector<DashboardKeyWord> SelectTopKeyWords(std::vector<DashboardKeyWord> keyWords,
+                                                           const size_t count)
+        {
+        if (count == 0)
+            {
+            return {};
+            }
+        std::ranges::sort(keyWords,
+                          [](const auto& lhs, const auto& rhs)
+                          {
+                              if (lhs.m_frequency != rhs.m_frequency)
+                                  {
+                                  return lhs.m_frequency > rhs.m_frequency;
+                                  }
+                              // ties are alphabetical
+                              const auto caseInsensitiveCompare =
+                                  string_util::stricmp(lhs.m_word.c_str(), rhs.m_word.c_str());
+                              return caseInsensitiveCompare != 0 ? caseInsensitiveCompare < 0 :
+                                                                   lhs.m_word < rhs.m_word;
+                          });
+        if (keyWords.size() > count)
+            {
+            // keep only the words at least as frequent as the last place
+            std::erase_if(keyWords, [lastFrequency = keyWords[count - 1].m_frequency](
+                                        const auto& keyWord) noexcept
+                          { return keyWord.m_frequency < lastFrequency; });
+            }
+        return keyWords;
         }
 
   private:

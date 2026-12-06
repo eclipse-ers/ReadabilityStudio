@@ -17,6 +17,7 @@ Here you can view an "executive summary" of the document, which includes:
 - an overview of the grade-level range and sentence lengths
 - featured graphs
 - grammar errors
+- the five most frequent key words (words tied for fifth place are also included, with up to ten words shown)
 
 Clicking on any card will take you to the respective graph or metric in the project.
 

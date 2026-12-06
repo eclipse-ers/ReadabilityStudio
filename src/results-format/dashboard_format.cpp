@@ -20,6 +20,8 @@
 #include "project_report_format.h"
 #include <algorithm>
 #include <cmath>
+#include <iterator>
+#include <ranges>
 #include <wx/numformatter.h>
 
 //------------------------------------------------
@@ -65,7 +67,7 @@ wxString DashboardFormat::FormatDashboard(const DashboardContent& content,
 
     html += L"\n<div class='dash-grid'>";
     html += FormatGraph(content.m_statisticalGraph);
-    html += FormatGrammarIssues(content.m_grammarIssues);
+    html += FormatWordCards(content.m_grammarIssues, content.m_keyWords);
     html += L"\n</div>";
 
     if (!content.m_readabilityGraph.m_svg.empty() || !content.m_statisticalGraph.m_svg.empty())
@@ -338,6 +340,12 @@ wxString DashboardFormat::FormatLongestSentence(const DashboardContent& content)
 //------------------------------------------------
 wxString DashboardFormat::FormatGrammarIssues(const std::vector<DashboardIssue>& issues)
     {
+    // no grammar checks are enabled, so there is nothing to report
+    if (issues.empty())
+        {
+        return {};
+        }
+
     wxString items;
     for (const auto& issue : issues)
         {
@@ -358,6 +366,56 @@ wxString DashboardFormat::FormatGrammarIssues(const std::vector<DashboardIssue>&
                                 wxString::Format(_(L"%s✔ No grammar errors found.%s"),
                                                  L"<div class='dash-empty'>", L"</div>") :
                                 L"<ul class='dash-list'>" + items + L"</ul>");
+    }
+
+//------------------------------------------------
+wxString DashboardFormat::FormatKeyWords(const std::vector<DashboardKeyWord>& keyWords)
+    {
+    if (keyWords.empty())
+        {
+        return {};
+        }
+
+    // words tied for the last place are all included,
+    // so mark them and explain why there are extra words
+    const bool hasTies{ keyWords.size() > DashboardData::MAX_KEY_WORDS };
+    const size_t tiedFrequency{ hasTies ? keyWords[DashboardData::MAX_KEY_WORDS - 1].m_frequency :
+                                          0 };
+    const wxString tieMark{ L"<sup class='dash-tie-mark'>†</sup>" };
+
+    wxString items;
+    for (const auto& keyWord : keyWords | std::views::take(MAX_KEY_WORDS_SHOWN))
+        {
+        items += wxString::Format(
+            L"<li><span class='dash-doc-label'>%s%s</span></li>", Encode(keyWord.m_word),
+            (hasTies && keyWord.m_frequency == tiedFrequency) ? tieMark : wxString{});
+        }
+    if (keyWords.size() > MAX_KEY_WORDS_SHOWN)
+        {
+        items += L"<li><span class='dash-caption'>…</span></li>";
+        }
+
+    wxString html = FormatLinkedCardStart(_(L"Key Words"), ToAnchor(NavLink::KeyWords)) +
+                    L"<ul class='dash-list'>" + items + L"</ul>";
+    if (hasTies)
+        {
+        // the ordinal is part of the translatable text, as it differs between languages
+        static_assert(DashboardData::MAX_KEY_WORDS == 5,
+                      "Update the ties footnote's place to match the number of key words.");
+        html += L"<div class='dash-footnote'>" + tieMark +
+                // TRANSLATORS: <sup> and </sup> are HTML tags for superscripting
+                // the ordinal suffix of "5th"
+                _(L"Tied for 5<sup>th</sup> place") + L"</div>";
+        }
+    return html + L"</div>";
+    }
+
+//------------------------------------------------
+wxString DashboardFormat::FormatWordCards(const std::vector<DashboardIssue>& issues,
+                                          const std::vector<DashboardKeyWord>& keyWords)
+    {
+    const wxString cards{ FormatGrammarIssues(issues) + FormatKeyWords(keyWords) };
+    return cards.empty() ? wxString{} : L"\n<div class='dash-stack'>" + cards + L"\n</div>";
     }
 
 //------------------------------------------------

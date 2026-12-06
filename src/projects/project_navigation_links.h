@@ -71,6 +71,7 @@ namespace NavLink
     inline constexpr std::wstring_view DifficultSentences{ L"difficult-sentences" };
     inline constexpr std::wstring_view HardWords{ L"hard-words" };
     inline constexpr std::wstring_view LongWords{ L"long-words" };
+    inline constexpr std::wstring_view KeyWords{ L"key-words" };
     inline constexpr std::wstring_view DaleChallWords{ L"dale-chall-words" };
     inline constexpr std::wstring_view HarrisJacobsonWords{ L"harris-jacobson-words" };
     inline constexpr std::wstring_view SpacheWords{ L"spache-words" };
@@ -135,6 +136,7 @@ namespace NavLink
                                                DifficultSentences,
                                                HardWords,
                                                LongWords,
+                                               KeyWords,
                                                DaleChallWords,
                                                HarrisJacobsonWords,
                                                SpacheWords,
