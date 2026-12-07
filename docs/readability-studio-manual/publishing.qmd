@@ -183,8 +183,7 @@ This dialog provides options for [exporting](#sec-exporting) an entire project i
 
 ### Sections to export {-}
 
-**Dashboard**: Select this option to export the project's [**Dashboard**](#sec-reviewing-dashboard).
-This option only applies to standard projects.
+**Dashboard**: Select this option to export the project's dashboard (see [standard projects](#sec-reviewing-dashboard) and [batch projects](#sec-reviewing-batch-dashboard)).
 
 **Test scores**: Select this option to export all the windows from the [**Readability Scores**](#sec-reviewing-test-scores) section.
 

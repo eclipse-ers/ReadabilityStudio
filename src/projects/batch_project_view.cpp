@@ -1888,7 +1888,7 @@ wxWindow* BatchProjectView::FindWindowById(const int Id)
 
 //-------------------------------------------------------
 bool BatchProjectView::ExportAll(const wxString& folder, wxString listExt, wxString graphExt,
-                                 const bool includeHardWordLists,
+                                 const bool includeDashboard, const bool includeHardWordLists,
                                  const bool includeSentencesBreakdown, const bool includeGraphs,
                                  const bool includeTestScores, const bool includeGrammarIssues,
                                  const bool includeSightWords, const bool includeWarnings,
@@ -1928,6 +1928,7 @@ bool BatchProjectView::ExportAll(const wxString& folder, wxString listExt, wxStr
     wxProgressDialog progressDlg(
         wxFileName::StripExtension(doc->GetTitle()), _(L"Exporting project..."),
         static_cast<int>(
+            (includeDashboard ? GetDashboardView().GetWindowCount() : 0) +
             (includeTestScores ? GetScoresView().GetWindowCount() : 0) +
             (includeGraphs ? GetBoxPlotView().GetWindowCount() : 0) +
             (includeGraphs ? GetHistogramsView().GetWindowCount() : 0) +
@@ -1941,6 +1942,53 @@ bool BatchProjectView::ExportAll(const wxString& folder, wxString listExt, wxStr
     progressDlg.Centre();
     int counter{ 1 };
 
+    // dashboard
+    if (includeDashboard && (GetDashboardView().GetWindowCount() != 0U))
+        {
+        if (!wxFileName::Mkdir(folder + wxFileName::GetPathSeparator() +
+                                   BaseProjectView::GetDashboardLabel(),
+                               wxS_DIR_DEFAULT, wxPATH_MKDIR_FULL))
+            {
+            wxMessageBox(wxString::Format(_(L"Unable to create \"%s\" folder."),
+                                          BaseProjectView::GetDashboardLabel()),
+                         wxGetApp().GetAppName(), wxOK | wxICON_EXCLAMATION);
+            }
+        else
+            {
+            for (size_t i = 0; i < GetDashboardView().GetWindowCount(); ++i)
+                {
+                auto* webview = dynamic_cast<wxWebView*>(GetDashboardView().GetWindow(i));
+                if (webview != nullptr)
+                    {
+                    webview->SetLabel(
+                        wxString::Format(L"%s [%s]", webview->GetName(),
+                                         wxFileName::StripExtension(doc->GetTitle())));
+                    const wxString savePath = folder + wxFileName::GetPathSeparator() +
+                                              BaseProjectView::GetDashboardLabel() +
+                                              wxFileName::GetPathSeparator() + webview->GetLabel() +
+                                              L".htm";
+                    wxString htmlText = webview->GetPageSource();
+                    ProjectReportFormat::StripBackToTopButton(htmlText);
+                    lily_of_the_valley::html_format::strip_hyperlinks(htmlText);
+                    if (!htmlText.starts_with(L"<!DOCTYPE"))
+                        {
+                        htmlText.insert(0, L"<!DOCTYPE html>\n");
+                        }
+                    wxFileName{ savePath }.SetPermissions(wxS_DEFAULT);
+                    wxFile file{ savePath, wxFile::write };
+                    if (!file.Write(htmlText))
+                        {
+                        wxLogError(L"Failed to save report: (%s).", savePath);
+                        }
+                    }
+                wxGetApp().Yield(true);
+                if (!progressDlg.Update(counter++))
+                    {
+                    return false;
+                    }
+                }
+            }
+        }
     // the results window
     if (includeTestScores && (GetScoresView().GetWindowCount() != 0U))
         {
@@ -2255,11 +2303,14 @@ bool BatchProjectView::ExportAll(const wxString& folder, wxString listExt, wxStr
     }
 
 //-------------------------------------------------------
-bool BatchProjectView::ExportAllToHtml(
-    const wxFileName& filePath, wxString graphExt, const bool includeHardWordLists,
-    const bool includeSentencesBreakdown, const bool includeGraphs, const bool includeTestScores,
-    const bool includeGrammarIssues, const bool includeSightWords, const bool includeWarnings,
-    const bool includeSummaryStats, const Wisteria::UI::ImageExportOptions& graphOptions)
+bool BatchProjectView::ExportAllToHtml(const wxFileName& filePath, wxString graphExt,
+                                       const bool includeDashboard, const bool includeHardWordLists,
+                                       const bool includeSentencesBreakdown,
+                                       const bool includeGraphs, const bool includeTestScores,
+                                       const bool includeGrammarIssues,
+                                       const bool includeSightWords, const bool includeWarnings,
+                                       const bool includeSummaryStats,
+                                       const Wisteria::UI::ImageExportOptions& graphOptions)
     {
     const auto* doc = dynamic_cast<const BatchProjectDoc*>(GetDocument());
 
@@ -2291,15 +2342,16 @@ bool BatchProjectView::ExportAllToHtml(
 #endif
 
     lily_of_the_valley::html_encode_text htmlEncode;
-    wxString outputText;
+    wxString outputText, dashboardStyleSection;
+    // the closing </head> is added once any embedded styles are known
     const wxString headSection =
         L"<head>" +
         wxString::Format(
             L"\n    <meta name='generator' content='%s %s' />"
             "\n    <title>%s</title>"
             "\n    <meta http-equiv='content-type' content='text/html; charset=utf-8' />"
-            "\n    <link rel='stylesheet' href='style.css'>"
-            "\n</head>",
+            "\n    <meta name='color-scheme' content='light dark' />"
+            "\n    <link rel='stylesheet' href='style.css'>",
             wxGetApp().GetAppDisplayName(), wxGetApp().GetAppVersion(), doc->GetTitle());
 
     size_t sectionCounter = 0;
@@ -2359,6 +2411,37 @@ bool BatchProjectView::ExportAllToHtml(
 
     bool hasSections{ false };
 
+    // dashboard
+    if (includeDashboard && (GetDashboardView().GetWindowCount() != 0U))
+        {
+        bool includeLeadingPageBreak{ false };
+        ++sectionCounter;
+        figureCounter = tableCounter = 1;
+        outputText += wxString::Format(
+            L"\n\n<div class=\"report-section\"><a name=\"dashboard\"></a>%s</div>\n",
+            htmlEncode({ GetDashboardLabel().wc_str(), GetDashboardLabel().length() }, true));
+        hasSections = true;
+        for (size_t i = 0; i < GetDashboardView().GetWindowCount(); ++i)
+            {
+            const auto* webview = dynamic_cast<wxWebView*>(GetDashboardView().GetWindow(i));
+            if (webview == nullptr)
+                {
+                continue;
+                }
+            wxString pageSource = webview->GetPageSource();
+            ProjectReportFormat::StripBackToTopButton(pageSource);
+            std::wstring htmlText = pageSource.ToStdWstring();
+            lily_of_the_valley::html_format::strip_hyperlinks(htmlText);
+            outputText += (includeLeadingPageBreak ? pageBreak : wxString{}) +
+                          lily_of_the_valley::html_extract_text::get_body(htmlText);
+            includeLeadingPageBreak = true;
+            }
+        // the dashboard's layout styles are in its head, which is not copied into the report;
+        // its masthead shows here (this report isn't an export plan), so it needs styling too
+        dashboardStyleSection =
+            L"\n    <style>\n" + ProjectReportFormat::GetThemeCss(_DT(L"masthead.css")) + L"\n" +
+            ProjectReportFormat::GetThemeCss(_DT(L"dashboard.css")) + L"\n    </style>";
+        }
     // the results window
     if (includeTestScores && (GetScoresView().GetWindowCount() != 0U))
         {
@@ -2553,6 +2636,10 @@ bool BatchProjectView::ExportAllToHtml(
         _(L"Project Title"), doc->GetTitle(), _(L"Status"), doc->GetStatus(), _(L"Reviewer"),
         doc->GetReviewer(), _(L"Date"), wxDateTime::Now().FormatDate());
 
+    if (includeDashboard && (GetDashboardView().GetWindowCount() != 0U))
+        {
+        toc += L"<a href=\"#dashboard\">" + GetDashboardLabel() + L"</a><br />\r\n";
+        }
     if (includeTestScores && (GetScoresView().GetWindowCount() != 0U))
         {
         toc += L"<a href=\"#scores\">" + GetReadabilityScoresLabel() + L"</a><br />\r\n";
@@ -2590,7 +2677,7 @@ bool BatchProjectView::ExportAllToHtml(
         {
         toc += L"<a href=\"#warnings\">" + GetWarningLabel() + L"</a><br />\r\n";
         }
-    outputText.insert(0, L"<!DOCTYPE html>\n<html>\n" + headSection + L"\r\n    </style>" +
+    outputText.insert(0, L"<!DOCTYPE html>\n<html>\n" + headSection + dashboardStyleSection +
                              L"\r\n</head>\r\n<body>\r\n" + infoTable +
                              L"\r\n<div class=\"toc-section no-print\">" + toc + L"</div>");
     outputText += L"\r\n</body>\r\n</html>";
@@ -2908,7 +2995,7 @@ void BatchProjectView::OnMenuCommand(wxCommandEvent& event)
             }
         if (singleReport)
             {
-            ExportAllToHtml(dlg.GetFilePath(), dlg.GetExportGraphExt(),
+            ExportAllToHtml(dlg.GetFilePath(), dlg.GetExportGraphExt(), dlg.IsExportingDashboard(),
                             dlg.IsExportingHardWordLists(), dlg.IsExportingSentencesBreakdown(),
                             dlg.IsExportingGraphs(), dlg.IsExportingTestResults(),
                             dlg.IsExportingGrammar(), dlg.IsExportingSightWords(),
@@ -2918,16 +3005,17 @@ void BatchProjectView::OnMenuCommand(wxCommandEvent& event)
         else
             {
             ExportAll(dlg.GetFolderPath(), dlg.GetExportListExt(), dlg.GetExportGraphExt(),
-                      dlg.IsExportingHardWordLists(), dlg.IsExportingSentencesBreakdown(),
-                      dlg.IsExportingGraphs(), dlg.IsExportingTestResults(),
-                      dlg.IsExportingGrammar(), dlg.IsExportingSightWords(),
-                      dlg.IsExportingWarnings(), dlg.IsExportingStatistics(),
-                      dlg.GetImageExportOptions());
+                      dlg.IsExportingDashboard(), dlg.IsExportingHardWordLists(),
+                      dlg.IsExportingSentencesBreakdown(), dlg.IsExportingGraphs(),
+                      dlg.IsExportingTestResults(), dlg.IsExportingGrammar(),
+                      dlg.IsExportingSightWords(), dlg.IsExportingWarnings(),
+                      dlg.IsExportingStatistics(), dlg.GetImageExportOptions());
             }
         doc->SetExportFile(dlg.GetFilePath());
         doc->SetExportFolder(dlg.GetFolderPath());
         BatchProjectDoc::SetExportListExt(dlg.GetExportListExt());
         BatchProjectDoc::SetExportGraphExt(dlg.GetExportGraphExt());
+        BatchProjectDoc::ExportDashboard(dlg.IsExportingDashboard());
         BatchProjectDoc::ExportHardWordLists(dlg.IsExportingHardWordLists());
         BatchProjectDoc::ExportSentencesBreakdown(dlg.IsExportingSentencesBreakdown());
         BatchProjectDoc::ExportGraphs(dlg.IsExportingGraphs());

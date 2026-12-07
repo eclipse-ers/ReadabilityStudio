@@ -403,12 +403,13 @@ class BatchProjectView final : public BaseProjectView
     void OnEditGraphOptions([[maybe_unused]] wxCommandEvent& event);
 
     bool ExportAll(const wxString& folder, wxString listExt, wxString graphExt,
-                   const bool includeHardWordLists, const bool includeSentencesBreakdown,
-                   const bool includeGraphs, const bool includeTestScores,
-                   const bool includeGrammarIssues, const bool includeSightWords,
-                   const bool includeWarnings, const bool includeSummaryStats,
+                   const bool includeDashboard, const bool includeHardWordLists,
+                   const bool includeSentencesBreakdown, const bool includeGraphs,
+                   const bool includeTestScores, const bool includeGrammarIssues,
+                   const bool includeSightWords, const bool includeWarnings,
+                   const bool includeSummaryStats,
                    const Wisteria::UI::ImageExportOptions& graphOptions);
-    bool ExportAllToHtml(const wxFileName& filePath, wxString graphExt,
+    bool ExportAllToHtml(const wxFileName& filePath, wxString graphExt, const bool includeDashboard,
                          const bool includeHardWordLists, const bool includeSentencesBreakdown,
                          const bool includeGraphs, const bool includeTestScores,
                          const bool includeGrammarIssues, const bool includeSightWords,
