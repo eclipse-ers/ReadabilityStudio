@@ -53,6 +53,8 @@
 #include "../Wisteria-Dataviz/src/data/dataset.h"
 #include "base_project_doc.h"
 #include "base_project_view.h"
+#include "dashboard_data.h"
+#include <map>
 #include <vector>
 #include <wx/wx.h>
 
@@ -101,6 +103,25 @@ class BatchProjectDoc final : public BaseProjectDoc
     std::vector<BaseProject*>& GetDocuments() noexcept
         {
         return m_docs;
+        }
+
+    /// @brief A page in the sidebar.
+    struct SideBarPage
+        {
+        /// @brief The sidebar section's ID.
+        int m_sectionId{ wxID_NONE };
+        /// @brief The page's ID (which may be shared with other pages).
+        int m_pageId{ wxID_NONE };
+        /// @brief The page's label (which tells apart pages with the same ID).
+        wxString m_label;
+        };
+
+    /// @returns The sidebar page of the graph shown in the dashboard's
+    ///     score distribution card (@c wxID_NONE for its IDs if there is no graph).
+    [[nodiscard]]
+    const SideBarPage& GetDashboardDistributionPage() const noexcept
+        {
+        return m_dashboardDistributionPage;
         }
 
     /// @returns The unique list of labels connected to the documents.
@@ -309,6 +330,9 @@ class BatchProjectDoc final : public BaseProjectDoc
     void DisplayBoxPlots();
     void DisplayScores();
     void DisplayWarnings();
+    /// @brief Builds (or refreshes) the dashboard.
+    /// @details Reads the results of the other sections, so call this after them.
+    void DisplayDashboard();
     void DisplayGrammar();
     void DisplaySentencesBreakdown();
     void DisplayHardWords();
@@ -395,6 +419,9 @@ class BatchProjectDoc final : public BaseProjectDoc
     Wisteria::Icons::Schemes::StandardShapes m_iconScheme;
 
     std::vector<BaseProject*> m_docs;
+    // each document's test results, for the dashboard
+    std::map<const BaseProject*, std::vector<DashboardTestResult>> m_dashboardTestResults;
+    SideBarPage m_dashboardDistributionPage;
     std::map<traits::case_insensitive_wstring_ex, Wisteria::Data::GroupIdType> m_docLabels;
     Wisteria::Data::ColumnWithStringTable::StringTableType m_groupStringTable;
     // score list data

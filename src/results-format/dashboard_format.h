@@ -108,6 +108,60 @@ struct DashboardContent
     DashboardGraph m_statisticalGraph;
     };
 
+/// @brief A document in a batch, as shown on the dashboard.
+struct BatchDashboardDocument
+    {
+    /// @brief The document's file name.
+    wxString m_label;
+    /// @brief Every test's results for the document.
+    std::vector<DashboardTestResult> m_testResults;
+    /// @brief Whether the document misses any of its test or statistics goals.
+    bool m_missedGoal{ false };
+    };
+
+/// @brief How many documents in a batch miss a goal.
+struct BatchDashboardGoal
+    {
+    /// @brief The test or statistic's display name.
+    wxString m_label;
+    /// @brief The number of documents that miss the goal.
+    size_t m_missedCount{ 0 };
+    };
+
+/// @brief Everything shown on a batch project's dashboard.
+struct BatchDashboardContent
+    {
+    /// @brief The project's title (shown in the banner).
+    wxString m_title;
+
+    /// @brief The documents that were loaded successfully.
+    std::vector<BatchDashboardDocument> m_documents;
+    /// @brief The IDs of the featured tests, in ranked order.
+    std::vector<std::wstring> m_featuredTests;
+
+    /// @brief The goals set for the batch.
+    std::vector<BatchDashboardGoal> m_goals;
+
+    /// @brief The total number of words.
+    double m_wordCount{ 0 };
+    /// @brief The total number of sentences.
+    double m_sentenceCount{ 0 };
+    /// @brief The total number of syllables.
+    double m_syllableCount{ 0 };
+    /// @brief The total number of words that have three or more syllables.
+    double m_complexWordCount{ 0 };
+
+    /// @brief Egregious grammar errors (e.g., misspellings, repeated words).
+    std::vector<DashboardIssue> m_grammarIssues;
+    /// @brief The most frequent key words, in descending order of frequency.
+    std::vector<DashboardKeyWord> m_keyWords;
+
+    /// @brief The featured readability graph.
+    DashboardGraph m_readabilityGraph;
+    /// @brief The distribution of the first featured test's scores (e.g., a box plot).
+    DashboardGraph m_distributionGraph;
+    };
+
 /// @brief Formats a project's results into the dashboard's HTML.
 class DashboardFormat
     {
@@ -118,6 +172,15 @@ class DashboardFormat
     [[nodiscard]]
     static wxString FormatDashboard(const DashboardContent& content, const wxString& themeCssFile);
 
+    /// @returns A batch project's dashboard formatted as a full HTML page.
+    /// @param content The dashboard's content.
+    /// @param themeCssFile The user-selected report theme CSS file.
+    [[nodiscard]]
+    static wxString FormatBatchDashboard(const BatchDashboardContent& content,
+                                         const wxString& themeCssFile);
+
+    /// @brief The number of documents listed as the hardest in a batch.
+    constexpr static size_t MAX_HARDEST_DOCUMENTS{ 5 };
     /// @brief The most key words listed (when there are ties for the last place).
     constexpr static size_t MAX_KEY_WORDS_SHOWN{ 10 };
 
@@ -183,6 +246,23 @@ class DashboardFormat
     static wxString FormatSentenceStrip(const DashboardContent& content);
     [[nodiscard]]
     static wxString FormatGraph(const DashboardGraph& graph);
+
+    // batch cards
+    /// @returns The documents' results for a test, along with the documents' indices.
+    [[nodiscard]]
+    static std::pair<std::vector<DashboardTestResult>, std::vector<size_t>>
+    GetBatchTestResults(const BatchDashboardContent& content, const std::wstring& testId);
+    [[nodiscard]]
+    static wxString FormatBatchTopScores(const BatchDashboardContent& content);
+    [[nodiscard]]
+    static wxString FormatBatchTopScore(const BatchDashboardContent& content,
+                                        const std::wstring& testId);
+    [[nodiscard]]
+    static wxString FormatBatchStatistics(const BatchDashboardContent& content);
+    [[nodiscard]]
+    static wxString FormatBatchGoals(const BatchDashboardContent& content);
+    [[nodiscard]]
+    static wxString FormatHardestDocuments(const BatchDashboardContent& content);
 
     /// @returns The score to feature for a test result (grade level, then cloze, then index).
     [[nodiscard]]

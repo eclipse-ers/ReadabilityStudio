@@ -88,6 +88,296 @@ wxString DashboardFormat::FormatDashboard(const DashboardContent& content,
     }
 
 //------------------------------------------------
+wxString DashboardFormat::FormatBatchDashboard(const BatchDashboardContent& content,
+                                               const wxString& themeCssFile)
+    {
+    // the dashboard layout goes on top of the theme, so that it can use the theme's colors
+    wxString html = ProjectReportFormat::FormatHtmlReportStart(
+        wxString::Format( // TRANSLATORS: %s is the project name
+            _(L"Dashboard [%s]"), Encode(content.m_title)),
+        themeCssFile,
+        ProjectReportFormat::GetThemeCss(_DT(L"masthead.css")) + L"\n" +
+            ProjectReportFormat::GetThemeCss(_DT(L"dashboard.css")));
+
+    html += L"\n<div class='dashboard'>";
+    // the stylesheet picks whether the masthead or the simpler banner is shown
+    html += L"\n" + ProjectReportFormat::FormatMasthead(content.m_title) +
+            L"\n<div class='dash-hero'>\n<h1>" + Encode(content.m_title) + L"</h1>\n</div>";
+
+    // the featured scores share a row with the readability graph,
+    // or go side by side if there is no graph
+    const wxString readabilityGraph{ FormatGraph(content.m_readabilityGraph) };
+    html += readabilityGraph.empty() ? L"\n<div class='dash-grid dash-top dash-top-no-graph'>" :
+                                       L"\n<div class='dash-grid dash-top'>";
+    html += FormatBatchTopScores(content);
+    html += readabilityGraph;
+    html += L"\n</div>";
+
+    html += L"\n<div class='dash-grid dash-stats-row'>";
+    html += FormatBigStatistic(_(L"Documents"),
+                               FormatNumber(static_cast<double>(content.m_documents.size()), 0),
+                               _(L"analyzed"));
+    html += FormatBigStatistic(
+        _(L"Average Sentence Length"),
+        FormatNumber(safe_divide(content.m_wordCount, content.m_sentenceCount), 1),
+        _(L"words per sentence"));
+    html += FormatBatchStatistics(content);
+    html += L"\n</div>";
+
+    html += FormatBatchGoals(content);
+
+    html += L"\n<div class='dash-grid'>";
+    html += FormatHardestDocuments(content);
+    html += FormatGraph(content.m_distributionGraph);
+    html += L"\n</div>";
+
+    // the grammar issues and key words go side by side
+    const wxString wordCards{ FormatGrammarIssues(content.m_grammarIssues) +
+                              FormatKeyWords(content.m_keyWords) };
+    if (!wordCards.empty())
+        {
+        html += L"\n<div class='dash-grid'>" + wordCards + L"\n</div>";
+        }
+
+    if (!content.m_readabilityGraph.m_svg.empty() || !content.m_distributionGraph.m_svg.empty())
+        {
+        // tags black or white text drawn on colored shapes,
+        // so that the stylesheet leaves them as painted in dark mode
+        html += L"\n<script>" + Wisteria::HtmlDashboardPrintout::GetDashboardScriptInk() +
+                L"\n  document.querySelectorAll('svg.dash-graph').forEach(function(svg) {"
+                "\n    try { tagInk({ svg: svg }); } catch (e) {}"
+                "\n  });"
+                "\n</script>";
+        }
+
+    html += L"\n</div>";
+    html += ProjectReportFormat::FormatHtmlReportEnd();
+
+    return NavLink::AnchorsToExplanationScheme(html);
+    }
+
+//------------------------------------------------
+std::pair<std::vector<DashboardTestResult>, std::vector<size_t>>
+DashboardFormat::GetBatchTestResults(const BatchDashboardContent& content,
+                                     const std::wstring& testId)
+    {
+    std::vector<DashboardTestResult> results;
+    std::vector<size_t> documentIndices;
+    for (size_t i = 0; i < content.m_documents.size(); ++i)
+        {
+        const auto& testResults = content.m_documents[i].m_testResults;
+        const auto resultPos = std::ranges::find(testResults, testId, &DashboardTestResult::m_id);
+        if (resultPos != testResults.cend())
+            {
+            results.push_back(*resultPos);
+            documentIndices.push_back(i);
+            }
+        }
+    return { std::move(results), std::move(documentIndices) };
+    }
+
+//------------------------------------------------
+wxString DashboardFormat::FormatBatchTopScores(const BatchDashboardContent& content)
+    {
+    wxString scoreCards;
+    for (const auto& testId : content.m_featuredTests)
+        {
+        scoreCards += FormatBatchTopScore(content, testId);
+        }
+    if (scoreCards.empty())
+        {
+        return L"\n<div class='dash-card'><h2 class='dash-card-title'>" + _(L"Readability Score") +
+               L"</h2><div class='dash-caption'>" + _(L"No test results are in the batch.") +
+               L"</div></div>";
+        }
+    return L"\n<div class='dash-stack'>" + scoreCards + L"\n</div>";
+    }
+
+//------------------------------------------------
+wxString DashboardFormat::FormatBatchTopScore(const BatchDashboardContent& content,
+                                              const std::wstring& testId)
+    {
+    const auto results = GetBatchTestResults(content, testId).first;
+    if (results.empty())
+        {
+        return {};
+        }
+
+    // the same kind of score is used for every document, so that (e.g.) a document missing
+    // its grade level doesn't have its index score mixed in with the others' grade levels
+    std::vector<double> scores;
+    std::ranges::transform(results, std::back_inserter(scores), &DashboardData::GetScore);
+    const auto summary = DashboardData::SummarizeScores(scores);
+
+    const bool isGrade{ DashboardData::HasGradeLevel(results.front().m_testType) };
+    const bool isCloze{ DashboardData::IsClozeTest(results.front().m_testType) };
+    const auto formatScore = [isCloze](const double score)
+    {
+        if (!std::isfinite(score))
+            {
+            return wxString{ L"&mdash;" };
+            }
+        return isCloze ?
+                   /* TRANSLATORS: Percentage value (%s) and % symbol (%%).
+                      '%%' can be changed and/or moved elsewhere in the string. */
+                   wxString::Format(_(L"%s%%"), FormatNumber(score, 0)) :
+                   FormatNumber(score, 1);
+    };
+
+    const wxString scoreTypeLabel = isGrade ? _(L"Mean grade level") :
+                                    isCloze ? _(L"Mean predicted cloze score") :
+                                              _(L"Mean index score");
+
+    // the mean isn't colored, as goals are reviewed per document (not against the mean);
+    // instead, how many documents are difficult is shown (if they can be reviewed)
+    wxString difficultText;
+    if (std::ranges::any_of(results, [](const auto& result)
+                            { return DashboardData::ReviewScore(result).has_value(); }))
+        {
+        const size_t difficultCount = DashboardData::CountDifficult(results);
+        difficultText =
+            (difficultCount == 0) ?
+                // TRANSLATORS: the %s are opening and closing HTML tags
+                wxString::Format(_(L"%s✔ No documents are difficult%s"),
+                                 L"<span class='dash-goal-status dash-good'>", L"</span>") :
+                L"<span class='dash-goal-status dash-bad'>" +
+                    wxString::Format(
+                        // TRANSLATORS: %s are the number of difficult documents
+                        // and the number of documents
+                        _(L"⚠ Difficult documents: %s of %s"),
+                        FormatNumber(static_cast<double>(difficultCount), 0),
+                        FormatNumber(static_cast<double>(results.size()), 0)) +
+                    L"</span>";
+        }
+
+    return FormatLinkedCardStart(_(L"Readability Score"), ToAnchor(NavLink::ReadabilityScores)) +
+           wxString::Format(L"<div class='dash-big-number'>%s</div>"
+                            "<div class='dash-big-label'>%s</div>"
+                            "<div class='dash-caption'>%s</div>"
+                            "<div class='dash-caption'>%s</div>%s</div>",
+                            formatScore(summary.m_mean), Encode(results.front().m_name),
+                            scoreTypeLabel,
+                            wxString::Format(
+                                // TRANSLATORS: %s are the median, lowest, and highest scores
+                                _(L"Median %s, ranging from %s to %s"),
+                                formatScore(summary.m_median), formatScore(summary.m_min),
+                                formatScore(summary.m_max)),
+                            difficultText);
+    }
+
+//------------------------------------------------
+wxString DashboardFormat::FormatBatchStatistics(const BatchDashboardContent& content)
+    {
+    return FormatLinkedCardStart(_(L"Key Statistics"), ToAnchor(NavLink::StatisticsReport)) +
+           L"<div class='dash-stats'>" +
+           FormatStatistic(FormatNumber(content.m_wordCount, 0), _(L"Words")) +
+           FormatStatistic(
+               FormatNumber(safe_divide(content.m_wordCount,
+                                        static_cast<double>(content.m_documents.size())),
+                            0),
+               _(L"Words per document")) +
+           FormatStatistic(
+               FormatNumber(safe_divide(content.m_syllableCount, content.m_wordCount), 1),
+               _(L"Syllables per word")) +
+           FormatStatistic(
+               wxString::Format(
+                   /* TRANSLATORS: Percentage value (%s) and % symbol (%%).
+                      '%%' can be changed and/or moved elsewhere in the string. */
+                   _(L"%s%%"), FormatNumber(DashboardData::Percentage(content.m_complexWordCount,
+                                                                      content.m_wordCount),
+                                            0)),
+               _(L"Complex (3+ syllable) words")) +
+           L"</div></div>";
+    }
+
+//------------------------------------------------
+wxString DashboardFormat::FormatBatchGoals(const BatchDashboardContent& content)
+    {
+    if (content.m_goals.empty())
+        {
+        return {};
+        }
+
+    wxString chips;
+    for (const auto& goal : content.m_goals)
+        {
+        chips += (goal.m_missedCount == 0) ?
+                     L"<span class='dash-chip dash-good'>" +
+                         wxString::Format(_DT(L"✔ %s"), Encode(goal.m_label)) + L"</span>" :
+                     L"<span class='dash-chip dash-bad'>" +
+                         wxString::Format(
+                             // TRANSLATORS: first %s is the goal's name,
+                             // second is the number of documents
+                             wxPLURAL(L"⚠ %s (missed by %s document)",
+                                      L"⚠ %s (missed by %s documents)", goal.m_missedCount),
+                             Encode(goal.m_label),
+                             FormatNumber(static_cast<double>(goal.m_missedCount), 0)) +
+                         L"</span>";
+        }
+
+    const auto missedCount = static_cast<size_t>(
+        std::ranges::count_if(content.m_documents, &BatchDashboardDocument::m_missedGoal));
+    const wxString summary =
+        (missedCount == 0) ? _(L"All documents meet their goals.") :
+                             wxString::Format(
+                                 // TRANSLATORS: %s are the number of documents missing a goal
+                                 // and the number of documents
+                                 _(L"Documents missing a goal: %s of %s"),
+                                 FormatNumber(static_cast<double>(missedCount), 0),
+                                 FormatNumber(static_cast<double>(content.m_documents.size()), 0));
+
+    return FormatLinkedCardStart(_(L"Goals"), ToAnchor(NavLink::ReadabilityGoals)) +
+           L"<div class='dash-caption'>" + summary + L"</div><div class='dash-goals'>" + chips +
+           L"</div></div>";
+    }
+
+//------------------------------------------------
+wxString DashboardFormat::FormatHardestDocuments(const BatchDashboardContent& content)
+    {
+    if (content.m_featuredTests.empty())
+        {
+        return {};
+        }
+    const auto [results, documentIndices] =
+        GetBatchTestResults(content, content.m_featuredTests.front());
+    const auto hardest = DashboardData::SelectHardest(results, MAX_HARDEST_DOCUMENTS);
+    if (hardest.empty())
+        {
+        return {};
+        }
+
+    // the same kind of score that the documents were ranked by
+    const bool isCloze{ DashboardData::IsClozeTest(results.front().m_testType) };
+    wxString items;
+    for (const auto resultIndex : hardest)
+        {
+        const auto& result = results[resultIndex];
+        const auto& document = content.m_documents[documentIndices[resultIndex]];
+        const wxString scoreText =
+            isCloze ?
+                /* TRANSLATORS: Percentage value (%s) and % symbol (%%).
+                   '%%' can be changed and/or moved elsewhere in the string. */
+                wxString::Format(_(L"%s%%"), FormatNumber(DashboardData::GetScore(result), 0)) :
+                FormatNumber(DashboardData::GetScore(result), 1);
+        items += wxString::Format(
+            L"<li><span class='dash-doc-label'>%s%s</span>"
+            "<span class='dash-count%s'>%s</span></li>",
+            Encode(document.m_label),
+            document.m_missedGoal ? L" <span class='dash-goal-status dash-bad' title='" +
+                                        Encode(_(L"Misses a goal")) + L"'>⚠</span>" :
+                                    wxString{},
+            DashboardData::IsScoreBad(result) ? L" dash-bad" : L"", scoreText);
+        }
+
+    return FormatLinkedCardStart(_(L"Hardest Documents"), ToAnchor(NavLink::ReadabilityScores)) +
+           L"<ul class='dash-list'>" + items + L"</ul><div class='dash-caption'>" +
+           wxString::Format(
+               // TRANSLATORS: %s is a test's name
+               _(L"Ranked by %s."), Encode(results.front().m_name)) +
+           L"</div></div>";
+    }
+
+//------------------------------------------------
 wxString DashboardFormat::FormatLinkedCardStart(const wxString& title, const wxString& anchor)
     {
     // the href must come first in the tag, as that is what hyperlink stripping looks for
@@ -144,18 +434,19 @@ bool DashboardFormat::IsFeaturedTest(const DashboardContent& content,
 wxString DashboardFormat::FormatTopScore(const DashboardTestResult& result)
     {
     const double score = GetFeaturedScore(result);
-    const bool isGrade = !std::isnan(result.m_gradeLevel);
-    const bool isCloze = !isGrade && !std::isnan(result.m_clozeScore);
+    const bool isGrade = std::isfinite(result.m_gradeLevel);
+    const bool isCloze = !isGrade && std::isfinite(result.m_clozeScore);
 
     const wxString scoreTypeLabel = isGrade ? _(L"Grade level") :
                                     isCloze ? _(L"Predicted cloze score") :
                                               _(L"Index score");
-    const wxString scoreText = std::isnan(score) ?
-                                   wxString{ L"&mdash;" } :
-                                      /* TRANSLATORS: Percentage value (%s) and % symbol (%%).
-                                         '%%' can be changed and/or moved elsewhere in the string. */
-                                   isCloze ? wxString::Format(_(L"%s%%"), FormatNumber(score, 0)) :
-                                             FormatNumber(score, 1);
+    const wxString scoreText =
+        !std::isfinite(score) ? wxString{ L"&mdash;" } :
+        isCloze ?
+            /* TRANSLATORS: Percentage value (%s) and % symbol (%%).
+               '%%' can be changed and/or moved elsewhere in the string. */
+            wxString::Format(_(L"%s%%"), FormatNumber(score, 0)) :
+            FormatNumber(score, 1);
 
     wxString goalText;
     if (result.m_goalPassed.has_value())
@@ -243,7 +534,7 @@ wxString DashboardFormat::FormatScoreSpread(const DashboardContent& content)
     std::vector<const DashboardTestResult*> gradeResults;
     for (const auto& result : content.m_testResults)
         {
-        if (!std::isnan(result.m_gradeLevel))
+        if (std::isfinite(result.m_gradeLevel))
             {
             gradeResults.push_back(&result);
             }
@@ -507,9 +798,9 @@ wxString DashboardFormat::FormatGraph(const DashboardGraph& graph)
 //------------------------------------------------
 double DashboardFormat::GetFeaturedScore(const DashboardTestResult& result) noexcept
     {
-    return !std::isnan(result.m_gradeLevel) ? result.m_gradeLevel :
-           !std::isnan(result.m_clozeScore) ? result.m_clozeScore :
-                                              result.m_indexScore;
+    return std::isfinite(result.m_gradeLevel) ? result.m_gradeLevel :
+           std::isfinite(result.m_clozeScore) ? result.m_clozeScore :
+                                                result.m_indexScore;
     }
 
 //------------------------------------------------

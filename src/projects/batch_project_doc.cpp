@@ -54,16 +54,21 @@
 #include "../Wisteria-Dataviz/src/graphs/lixgauge.h"
 #include "../Wisteria-Dataviz/src/graphs/lixgaugegerman.h"
 #include "../Wisteria-Dataviz/src/graphs/wordcloud.h"
+#include "../Wisteria-Dataviz/src/reporting/htmldashboardprintout.h"
+#include "../Wisteria-Dataviz/src/reporting/svgreportprintout.h"
 #include "../app/readability_app.h"
 #include "../graphs/schwartzgraph.h"
 #include "../indexing/character_traits.h"
+#include "../results-format/dashboard_format.h"
 #include "../results-format/project_report_format.h"
 #include "../ui/dialogs/project_wizard_dlg.h"
 #include "batch_project_view.h"
+#include "project_navigation_links.h"
 #include <algorithm>
 #include <limits>
 #include <wx/dir.h>
 #include <wx/scopeguard.h>
+#include <wx/webview.h>
 #include <wx/wfstream.h>
 
 wxDECLARE_APP(ReadabilityApp);
@@ -384,6 +389,7 @@ bool BatchProjectDoc::OnNewDocument()
         return false;
         }
     DisplayWarnings();
+    DisplayDashboard();
 
     auto* view = dynamic_cast<BatchProjectView*>(GetFirstView());
     view->UpdateSideBarIcons();
@@ -391,8 +397,18 @@ bool BatchProjectDoc::OnNewDocument()
     view->Present();
     UpdateAllViews();
 
-    view->GetSideBar()->SelectSubItem(
-        view->GetSideBar()->FindSubItem(BaseProjectView::ID_SCORE_LIST_PAGE_ID));
+    // show the dashboard first (or the scores if there isn't one)
+    if (const auto dashboardIndex =
+            view->GetSideBar()->FindFolder(BaseProjectView::SIDEBAR_DASHBOARD_SECTION_ID);
+        dashboardIndex.has_value())
+        {
+        view->GetSideBar()->SelectFolder(dashboardIndex.value(), true);
+        }
+    else
+        {
+        view->GetSideBar()->SelectSubItem(
+            view->GetSideBar()->FindSubItem(BaseProjectView::ID_SCORE_LIST_PAGE_ID));
+        }
 
     auto* scoresWindow = dynamic_cast<Wisteria::UI::ListCtrlEx*>(
         view->GetScoresView().FindWindowById(BaseProjectView::ID_SCORE_LIST_PAGE_ID));
@@ -667,6 +683,8 @@ void BatchProjectDoc::RefreshGraphs()
     DisplayReadabilityGraphs();
     DisplayBoxPlots();
     DisplayHistograms();
+    // the dashboard shows some of the graphs
+    DisplayDashboard();
 
     Modify(true);
     GetDocumentWindow()->Refresh();
@@ -778,6 +796,7 @@ void BatchProjectDoc::RefreshProject()
 
     progressDlg.Update(counter++);
     DisplayWarnings();
+    DisplayDashboard();
 
     const auto selectedItem = view->GetSideBar()->GetSelectedSubItemId();
     const auto selectedFolder = view->GetSideBar()->GetSelectedFolderId();
@@ -3360,6 +3379,28 @@ void BatchProjectDoc::LoadScoresSection()
     m_scoreRawData->SetSize(m_docs.size(), GetStandardTestCount() + GetCustomTestCount() +
                                                GetMultiResultTestCount() + 2);
 
+    // records a document's score for the dashboard (call after the test's goal is reviewed)
+    m_dashboardTestResults.clear();
+    const auto addDashboardResult =
+        [this](const BaseProject* doc, const wxString& testId, const wxString& testName,
+               const readability::readability_test_type testType, const double gradeLevel,
+               const double indexScore, const double clozeScore)
+    {
+        DashboardTestResult result{ testId.ToStdWstring(),
+                                    testName.ToStdWstring(),
+                                    testType,
+                                    gradeLevel,
+                                    indexScore,
+                                    clozeScore };
+        const auto goalPos = doc->GetTestGoals().find(TestGoal{ testId.wc_str() });
+        if (goalPos != doc->GetTestGoals().cend() && goalPos->HasGoals())
+            {
+            result.m_goalPassed = goalPos->GetPassFailFlags().all();
+            }
+        m_dashboardTestResults[doc].push_back(std::move(result));
+    };
+    constexpr double NO_SCORE{ std::numeric_limits<double>::quiet_NaN() };
+
     size_t i = 0;
     for (auto& doc : m_docs)
         {
@@ -3420,6 +3461,11 @@ void BatchProjectDoc::LoadScoresSection()
                             fryGraph->GetScores().at(i).GetScore());
                         doc->ReviewTestGoal(ReadabilityMessages::FRY(),
                                             fryGraph->GetScores().at(i).GetScore());
+                        addDashboardResult(doc, rTests.get_test().get_id().c_str(),
+                                           rTests.get_test().get_long_name().c_str(),
+                                           rTests.get_test().get_test_type(),
+                                           fryGraph->GetScores().at(i).GetScore(), NO_SCORE,
+                                           NO_SCORE);
                         }
                     else if (fryGraph->GetScores().at(i).IsScoreInvalid())
                         {
@@ -3483,6 +3529,11 @@ void BatchProjectDoc::LoadScoresSection()
                             fryGraph->GetScores().at(i).GetScore());
                         doc->ReviewTestGoal(ReadabilityMessages::GPM_FRY(),
                                             fryGraph->GetScores().at(i).GetScore());
+                        addDashboardResult(doc, rTests.get_test().get_id().c_str(),
+                                           rTests.get_test().get_long_name().c_str(),
+                                           rTests.get_test().get_test_type(),
+                                           fryGraph->GetScores().at(i).GetScore(), NO_SCORE,
+                                           NO_SCORE);
                         }
                     else if (fryGraph->GetScores().at(i).IsScoreInvalid())
                         {
@@ -3547,6 +3598,11 @@ void BatchProjectDoc::LoadScoresSection()
                             schwartzGraph->GetScores().at(i).GetScoreAverage());
                         doc->ReviewTestGoal(ReadabilityMessages::SCHWARTZ(),
                                             schwartzGraph->GetScores().at(i).GetScoreAverage());
+                        addDashboardResult(doc, rTests.get_test().get_id().c_str(),
+                                           rTests.get_test().get_long_name().c_str(),
+                                           rTests.get_test().get_test_type(),
+                                           schwartzGraph->GetScores().at(i).GetScoreAverage(),
+                                           NO_SCORE, NO_SCORE);
                         }
                     else if (schwartzGraph->GetScores().at(i).IsScoreInvalid())
                         {
@@ -3611,6 +3667,11 @@ void BatchProjectDoc::LoadScoresSection()
                             raygorGraph->GetScores().at(i).GetScore());
                         doc->ReviewTestGoal(ReadabilityMessages::RAYGOR(),
                                             raygorGraph->GetScores().at(i).GetScore());
+                        addDashboardResult(doc, rTests.get_test().get_id().c_str(),
+                                           rTests.get_test().get_long_name().c_str(),
+                                           rTests.get_test().get_test_type(),
+                                           raygorGraph->GetScores().at(i).GetScore(), NO_SCORE,
+                                           NO_SCORE);
                         }
                     else if (raygorGraph->GetScores().at(i).IsScoreInvalid())
                         {
@@ -3664,6 +3725,10 @@ void BatchProjectDoc::LoadScoresSection()
                             Wisteria::NumberFormatInfo::NumberFormatType::CustomFormatting, 1),
                         std::numeric_limits<double>::quiet_NaN());
                     doc->GetAggregatedGradeScores().push_back(value);
+                    addDashboardResult(doc, rTests.get_test().get_id().c_str(),
+                                       rTests.get_test().get_long_name().c_str(),
+                                       rTests.get_test().get_test_type(), value, NO_SCORE,
+                                       NO_SCORE);
                     }
                 else
                     {
@@ -3700,6 +3765,10 @@ void BatchProjectDoc::LoadScoresSection()
                             std::numeric_limits<double>::quiet_NaN());
                         doc->ReviewTestGoal(ReadabilityMessages::FRASE(),
                                             fraseGraph->GetScores().at(i).GetScore());
+                        addDashboardResult(doc, rTests.get_test().get_id().c_str(),
+                                           rTests.get_test().get_long_name().c_str(),
+                                           rTests.get_test().get_test_type(), NO_SCORE,
+                                           fraseGraph->GetScores().at(i).GetScore(), NO_SCORE);
                         }
                     else if (fraseGraph->GetScores().at(i).IsScoreInvalid())
                         {
@@ -3734,6 +3803,10 @@ void BatchProjectDoc::LoadScoresSection()
                         i, currentColumn++, doc->GetLastIndexScore(),
                         Wisteria::NumberFormatInfo(
                             Wisteria::NumberFormatInfo::NumberFormatType::StandardFormatting, 1));
+                    addDashboardResult(doc, rTests.get_test().get_id().c_str(),
+                                       rTests.get_test().get_long_name().c_str(),
+                                       rTests.get_test().get_test_type(), NO_SCORE,
+                                       doc->GetLastIndexScore(), NO_SCORE);
                     }
                 else
                     {
@@ -3759,6 +3832,10 @@ void BatchProjectDoc::LoadScoresSection()
                             .Id(wxFileName(doc->GetOriginalDocumentFilePath()).GetFullName()));
                     m_scoreRawData->SetItemValue(i, currentColumn++, doc->GetLastClozeScore());
                     doc->GetAggregatedClozeScores().push_back(doc->GetLastClozeScore());
+                    addDashboardResult(doc, rTests.get_test().get_id().c_str(),
+                                       rTests.get_test().get_long_name().c_str(),
+                                       rTests.get_test().get_test_type(), NO_SCORE, NO_SCORE,
+                                       doc->GetLastClozeScore());
                     }
                 else
                     {
@@ -3776,6 +3853,14 @@ void BatchProjectDoc::LoadScoresSection()
                 {
                 if (doc->AddStandardReadabilityTest(rTests.get_test().get_id().c_str()))
                     {
+                    addDashboardResult(
+                        doc, rTests.get_test().get_id().c_str(),
+                        rTests.get_test().get_long_name().c_str(),
+                        rTests.get_test().get_test_type(),
+                        ReadabilityMessages::GetScoreValue(doc->GetLastGradeLevel(), value) ?
+                            value :
+                            NO_SCORE,
+                        doc->GetLastIndexScore(), NO_SCORE);
                     if (!std::isnan(doc->GetLastIndexScore()))
                         {
                         rTests.get_index_point_collection()->AddRow(
@@ -3841,6 +3926,14 @@ void BatchProjectDoc::LoadScoresSection()
                 {
                 if (doc->AddStandardReadabilityTest(rTests.get_test().get_id().c_str()))
                     {
+                    addDashboardResult(
+                        doc, rTests.get_test().get_id().c_str(),
+                        rTests.get_test().get_long_name().c_str(),
+                        rTests.get_test().get_test_type(),
+                        ReadabilityMessages::GetScoreValue(doc->GetLastGradeLevel(), value) ?
+                            value :
+                            NO_SCORE,
+                        NO_SCORE, doc->GetLastClozeScore());
                     if (ReadabilityMessages::GetScoreValue(doc->GetLastGradeLevel(), value))
                         {
                         rTests.get_grade_point_collection()->AddRow(
@@ -3918,6 +4011,9 @@ void BatchProjectDoc::LoadScoresSection()
                             Wisteria::NumberFormatInfo::NumberFormatType::CustomFormatting, 1),
                         std::numeric_limits<double>::quiet_NaN());
                     doc->GetAggregatedGradeScores().push_back(value);
+                    addDashboardResult(doc, testPos->GetTestName(), testPos->GetTestName(),
+                                       testPos->GetIterator()->get_test_type(), value, NO_SCORE,
+                                       NO_SCORE);
                     }
                 else if (testPos->GetIterator()->get_test_type() ==
                              readability::readability_test_type::index_value &&
@@ -3932,6 +4028,9 @@ void BatchProjectDoc::LoadScoresSection()
                         i, currentColumn++, doc->GetLastIndexScore(),
                         Wisteria::NumberFormatInfo(
                             Wisteria::NumberFormatInfo::NumberFormatType::StandardFormatting, 1));
+                    addDashboardResult(doc, testPos->GetTestName(), testPos->GetTestName(),
+                                       testPos->GetIterator()->get_test_type(), NO_SCORE,
+                                       doc->GetLastIndexScore(), NO_SCORE);
                     }
                 else if (testPos->GetIterator()->get_test_type() ==
                              readability::readability_test_type::predicted_cloze_score &&
@@ -3944,6 +4043,9 @@ void BatchProjectDoc::LoadScoresSection()
                             .Id(wxFileName(doc->GetOriginalDocumentFilePath()).GetFullName()));
                     m_scoreRawData->SetItemValue(i, currentColumn++, doc->GetLastClozeScore());
                     doc->GetAggregatedClozeScores().push_back(doc->GetLastClozeScore());
+                    addDashboardResult(doc, testPos->GetTestName(), testPos->GetTestName(),
+                                       testPos->GetIterator()->get_test_type(), NO_SCORE, NO_SCORE,
+                                       doc->GetLastClozeScore());
                     }
                 else
                     {
@@ -7179,6 +7281,7 @@ bool BatchProjectDoc::OnOpenDocument(const wxString& filename)
         return false;
         }
     DisplayWarnings();
+    DisplayDashboard();
 
     auto* view = dynamic_cast<BatchProjectView*>(GetFirstView());
     view->UpdateSideBarIcons();
@@ -7186,8 +7289,18 @@ bool BatchProjectDoc::OnOpenDocument(const wxString& filename)
     view->Present();
     UpdateAllViews();
 
-    view->GetSideBar()->SelectSubItem(
-        view->GetSideBar()->FindSubItem(BatchProjectView::ID_SCORE_LIST_PAGE_ID));
+    // show the dashboard first (or the scores if there isn't one)
+    if (const auto dashboardIndex =
+            view->GetSideBar()->FindFolder(BaseProjectView::SIDEBAR_DASHBOARD_SECTION_ID);
+        dashboardIndex.has_value())
+        {
+        view->GetSideBar()->SelectFolder(dashboardIndex.value(), true);
+        }
+    else
+        {
+        view->GetSideBar()->SelectSubItem(
+            view->GetSideBar()->FindSubItem(BatchProjectView::ID_SCORE_LIST_PAGE_ID));
+        }
     auto* scoresWindow = dynamic_cast<Wisteria::UI::ListCtrlEx*>(
         view->GetScoresView().FindWindowById(BaseProjectView::ID_SCORE_LIST_PAGE_ID));
     if (scoresWindow != nullptr && scoresWindow->GetItemCount() > 0)
@@ -7231,6 +7344,328 @@ void BatchProjectDoc::LoadProjectFile(const char* projectFileText, const size_t 
                 cat.ReadTextFile(wxString::Format(_DT(L"Content%zu.txt"), pos - m_docs.begin())));
             }
         }
+    }
+
+//-------------------------------------------------------
+void BatchProjectDoc::DisplayDashboard()
+    {
+    auto* view = dynamic_cast<BatchProjectView*>(GetFirstView());
+    wxASSERT_MSG(view, L"Batch view is null in DisplayDashboard()!");
+    if (view == nullptr)
+        {
+        return;
+        }
+
+    BatchDashboardContent content;
+    content.m_title = GetTitle();
+
+    // documents, along with every test that any of them have results for
+    std::vector<DashboardTestResult> batchTests;
+    for (const auto* doc : m_docs)
+        {
+        if (!doc->LoadingOriginalTextSucceeded())
+            {
+            continue;
+            }
+        BatchDashboardDocument document;
+        document.m_label = wxFileName{ doc->GetOriginalDocumentFilePath() }.GetFullName();
+        const auto resultsPos = m_dashboardTestResults.find(doc);
+        if (resultsPos != m_dashboardTestResults.cend())
+            {
+            document.m_testResults = resultsPos->second;
+            }
+        for (const auto& result : document.m_testResults)
+            {
+            if (std::ranges::find(batchTests, result.m_id, &DashboardTestResult::m_id) ==
+                batchTests.cend())
+                {
+                batchTests.push_back(result);
+                }
+            }
+        const auto missedGoal = [](const auto& goal)
+        { return goal.HasGoals() && !goal.GetPassFailFlags().all(); };
+        document.m_missedGoal = std::ranges::any_of(doc->GetTestGoals(), missedGoal) ||
+                                std::ranges::any_of(doc->GetStatGoals(), missedGoal);
+        content.m_documents.push_back(std::move(document));
+
+        content.m_wordCount += doc->GetTotalWords();
+        content.m_sentenceCount += doc->GetTotalSentences();
+        content.m_syllableCount += doc->GetTotalSyllables();
+        content.m_complexWordCount += doc->GetTotal3PlusSyllabicWords();
+        }
+
+    // featured tests (by default, every test is ranked, with the language's preferred tests first)
+    auto testRanking = GetDashboardRankings().GetTests(GetProjectLanguage());
+    if (testRanking.empty())
+        {
+        testRanking = BaseProjectView::GetDefaultDashboardTestRanking(GetProjectLanguage());
+        for (const auto& result : batchTests)
+            {
+            if (std::ranges::find(testRanking, result.m_id) == testRanking.cend())
+                {
+                testRanking.push_back(result.m_id);
+                }
+            }
+        }
+    for (const auto testIndex : DashboardData::SelectFeaturedTests(testRanking, batchTests))
+        {
+        content.m_featuredTests.push_back(batchTests[testIndex].m_id);
+        }
+
+    // how many documents miss each of the batch's goals
+    const auto countMissed = [this](const auto& goal, const auto& getDocGoals)
+    {
+        return static_cast<size_t>(std::ranges::count_if(
+            m_docs,
+            [&goal, &getDocGoals](const BaseProject* doc)
+            {
+                if (!doc->LoadingOriginalTextSucceeded())
+                    {
+                    return false;
+                    }
+                const auto& docGoals = getDocGoals(doc);
+                const auto docGoalPos =
+                    std::ranges::find_if(docGoals, [&goal](const auto& docGoal)
+                                         { return docGoal.GetName() == goal.GetName(); });
+                return docGoalPos != docGoals.cend() && docGoalPos->HasGoals() &&
+                       !docGoalPos->GetPassFailFlags().all();
+            }));
+    };
+    for (const auto& goal : GetTestGoals())
+        {
+        if (!goal.HasGoals())
+            {
+            continue;
+            }
+        const auto [sTest, found] = GetReadabilityTests().find_test(goal.GetName().c_str());
+        content.m_goals.push_back({ found ? wxString{ sTest->get_test().get_long_name().c_str() } :
+                                            wxString{ goal.GetName().c_str() },
+                                    countMissed(goal, [](const BaseProject* doc) -> const auto&
+                                                { return doc->GetTestGoals(); }) });
+        }
+    for (const auto& goal : GetStatGoals())
+        {
+        if (!goal.HasGoals())
+            {
+            continue;
+            }
+        const auto statGoalLabel = GetStatGoalLabels().find({ goal.GetName(), goal.GetName() });
+        content.m_goals.push_back({ (statGoalLabel != GetStatGoalLabels().cend()) ?
+                                        wxString{ statGoalLabel->first.second.c_str() } :
+                                        wxString{ goal.GetName().c_str() },
+                                    countMissed(goal, [](const BaseProject* doc) -> const auto&
+                                                { return doc->GetStatGoals(); }) });
+        }
+
+    // egregious grammar errors, totaled across the documents
+    const auto totalIssues = [this](const auto& getCount)
+    {
+        size_t total{ 0 };
+        for (const auto* doc : m_docs)
+            {
+            if (doc->LoadingOriginalTextSucceeded())
+                {
+                total += getCount(doc);
+                }
+            }
+        return total;
+    };
+    if (GetGrammarInfo().IsMisspellingsEnabled())
+        {
+        content.m_grammarIssues.push_back(
+            { _(L"Misspellings"),
+              totalIssues([](const BaseProject* doc) { return doc->GetMisspelledWordCount(); }),
+              DashboardFormat::ToAnchor(NavLink::Misspellings) });
+        }
+    if (GetGrammarInfo().IsRepeatedWordsEnabled())
+        {
+        content.m_grammarIssues.push_back(
+            { BaseProjectView::GetRepeatedWordsLabel(),
+              totalIssues([](const BaseProject* doc) { return doc->GetDuplicateWordCount(); }),
+              DashboardFormat::ToAnchor(NavLink::RepeatedWords) });
+        }
+    if (GetGrammarInfo().IsArticleMismatchesEnabled())
+        {
+        content.m_grammarIssues.push_back(
+            { _(L"Article mismatches"),
+              totalIssues([](const BaseProject* doc) { return doc->GetMismatchedArticleCount(); }),
+              DashboardFormat::ToAnchor(NavLink::MismatchedArticles) });
+        }
+    if (GetGrammarInfo().IsWordingErrorsEnabled())
+        {
+        content.m_grammarIssues.push_back(
+            { BaseProjectView::GetPhrasingErrorsTabLabel(),
+              totalIssues([](const BaseProject* doc) { return doc->GetWordingErrorCount(); }),
+              DashboardFormat::ToAnchor(NavLink::WordingErrors) });
+        }
+
+    // the most frequent key words (only if their list is shown)
+    if (GetKeyWordsBatchData()->GetItemCount() != 0U &&
+        GetKeyWordsBatchData()->GetItemCount() != GetAllWordsBatchData()->GetItemCount())
+        {
+        content.m_keyWords = DashboardData::SelectTopKeyWords(
+            GetKeyWordsBatchData()->GetItemCount(), [this](const size_t row)
+            { return static_cast<size_t>(GetKeyWordsBatchData()->GetItemValue(row, 1)); },
+            [this](const size_t row)
+            { return GetKeyWordsBatchData()->GetItemText(row, 0).ToStdWstring(); },
+            DashboardData::MAX_KEY_WORDS);
+        }
+
+    // graphs, inlined as SVG so that the dashboard's stylesheet can adapt them to dark mode
+    const auto renderGraph = [](Wisteria::Canvas* canvas, const wxString& label,
+                                const std::wstring_view anchor, const wxString& scope)
+    {
+        DashboardGraph graph;
+        graph.m_label = label;
+        graph.m_anchor = DashboardFormat::ToAnchor(anchor);
+        // render at the canvas's natural size, keeping the graph's aspect ratio
+        graph.m_size = wxSize{ (canvas->GetCanvasMinWidthDIPs() > 0) ?
+                                   canvas->GetCanvasMinWidthDIPs() :
+                                   Wisteria::Canvas::GetDefaultCanvasWidthDIPs(),
+                               (canvas->GetCanvasMinHeightDIPs() > 0) ?
+                                   canvas->GetCanvasMinHeightDIPs() :
+                                   Wisteria::Canvas::GetDefaultCanvasHeightDIPs() };
+        // lay the canvas out at exactly the render size (used by the SVG's viewBox)
+        const bool wasFittingToPage{ canvas->IsFittingToPageWhenPrinting() };
+        canvas->FitToPageWhenPrinting(true);
+        // element IDs are scoped, since each graph numbers them from zero
+        graph.m_svg = Wisteria::HtmlDashboardPrintout::ScopeSvgIds(
+            Wisteria::HtmlDashboardPrintout::AddSvgFontFallbacks(
+                Wisteria::SVGReportPrintout::RenderCanvasToSvg(canvas, graph.m_size)),
+            scope);
+        canvas->FitToPageWhenPrinting(wasFittingToPage);
+        return graph;
+    };
+
+    if (GetDashboardRankings().m_showReadabilityGraph)
+        {
+        // the readability graphs available in the batch, keyed by their navigation anchors
+        const std::array<std::pair<std::wstring_view, int>, 11> readabilityGraphs{
+            { { NavLink::FryGraph, BaseProjectView::FRY_PAGE_ID },
+              { NavLink::RaygorGraph, BaseProjectView::RAYGOR_PAGE_ID },
+              { NavLink::FleschChart, BaseProjectView::FLESCH_CHART_PAGE_ID },
+              { NavLink::FraseGraph, BaseProjectView::FRASE_PAGE_ID },
+              { NavLink::GilliamPenaMountainGraph, BaseProjectView::GPM_FRY_PAGE_ID },
+              { NavLink::Inflesz, BaseProjectView::INFLESZ_GRAPH_PAGE_ID },
+              { NavLink::CrawfordGraph, BaseProjectView::CRAWFORD_GRAPH_PAGE_ID },
+              { NavLink::Schwartz, BaseProjectView::SCHWARTZ_PAGE_ID },
+              { NavLink::GermanLixGauge, BaseProjectView::LIX_GAUGE_GERMAN_PAGE_ID },
+              { NavLink::LixGauge, BaseProjectView::LIX_GAUGE_PAGE_ID },
+              { NavLink::DanielsonBryan2, BaseProjectView::DB2_PAGE_ID } }
+        };
+        std::vector<std::wstring> availableGraphs;
+        for (const auto& [anchor, pageId] : readabilityGraphs)
+            {
+            if (dynamic_cast<Wisteria::Canvas*>(view->GetScoresView().FindWindowById(pageId)) !=
+                nullptr)
+                {
+                availableGraphs.emplace_back(anchor);
+                }
+            }
+        auto graphRanking = GetDashboardRankings().GetReadabilityGraphs(GetProjectLanguage());
+        if (graphRanking.empty())
+            {
+            graphRanking =
+                BaseProjectView::GetDefaultDashboardReadabilityGraphRanking(GetProjectLanguage());
+            }
+        const auto selectedGraph =
+            DashboardData::SelectFavoriteGraph(graphRanking, availableGraphs);
+        if (selectedGraph.has_value())
+            {
+            const auto graphPos =
+                std::ranges::find_if(readabilityGraphs, [&selectedGraph](const auto& graph)
+                                     { return graph.first == selectedGraph.value(); });
+            auto* graphCanvas = dynamic_cast<Wisteria::Canvas*>(
+                view->GetScoresView().FindWindowById(graphPos->second));
+            const auto choices =
+                BaseProjectView::GetDashboardReadabilityGraphChoices(GetProjectLanguage());
+            const auto choicePos =
+                std::ranges::find_if(choices, [&selectedGraph](const auto& choice)
+                                     { return choice.first == selectedGraph.value(); });
+            content.m_readabilityGraph = renderGraph(
+                graphCanvas,
+                (choicePos != choices.cend()) ? choicePos->second : graphCanvas->GetName(),
+                graphPos->first, L"readability-graph");
+            }
+        }
+
+    // the first featured test's box plot (or its histogram, if no box plot)
+    m_dashboardDistributionPage = SideBarPage{};
+    if (!content.m_featuredTests.empty())
+        {
+        const auto& testId = content.m_featuredTests.front();
+        // a test's graphs share its ID, so the label tells them apart
+        // (e.g., a test's grade-level and index-value box plots)
+        std::optional<std::pair<int, wxString>> graphPage;
+        if (const auto [sTest, found] = GetReadabilityTests().find_test(testId.c_str()); found)
+            {
+            const auto testType{ sTest->get_test().get_test_type() };
+            const wxString shortName{ sTest->get_test().get_short_name().c_str() };
+            // tests with two kinds of scores feature their grade levels on the dashboard
+            graphPage = std::pair<int, wxString>{
+                sTest->get_test().get_interface_id(),
+                (testType == readability::readability_test_type::grade_level ||
+                 testType == readability::readability_test_type::index_value ||
+                 testType == readability::readability_test_type::predicted_cloze_score) ?
+                    shortName :
+                    BatchProjectView::FormatGradeLevelsLabel(shortName)
+            };
+            }
+        else if (const auto customTestPos =
+                     std::ranges::find_if(GetCustTestsInUse(), [&testId](const auto& customTest)
+                                          { return customTest.GetTestName() == testId; });
+                 customTestPos != GetCustTestsInUse().cend())
+            {
+            graphPage = std::pair<int, wxString>{ customTestPos->GetIterator()->get_interface_id(),
+                                                  customTestPos->GetTestName() };
+            }
+        if (graphPage.has_value())
+            {
+            const auto& [pageId, pageLabel] = graphPage.value();
+            int sectionId{ BaseProjectView::SIDEBAR_BOXPLOTS_SECTION_ID };
+            auto* distributionCanvas = dynamic_cast<Wisteria::Canvas*>(
+                view->GetBoxPlotView().FindWindowByIdAndLabel(pageId, pageLabel));
+            if (distributionCanvas == nullptr)
+                {
+                sectionId = BaseProjectView::SIDEBAR_HISTOGRAMS_SECTION_ID;
+                distributionCanvas = dynamic_cast<Wisteria::Canvas*>(
+                    view->GetHistogramsView().FindWindowByIdAndLabel(pageId, pageLabel));
+                }
+            if (distributionCanvas != nullptr)
+                {
+                m_dashboardDistributionPage = { sectionId, pageId, pageLabel };
+                content.m_distributionGraph =
+                    renderGraph(distributionCanvas, distributionCanvas->GetName(),
+                                NavLink::ScoreDistribution, L"distribution-graph");
+                }
+            }
+        }
+
+    auto* dashboardWindow = dynamic_cast<wxWebView*>(
+        view->GetDashboardView().FindWindowById(BaseProjectView::DASHBOARD_PAGE_ID));
+    if (dashboardWindow == nullptr)
+        {
+        dashboardWindow = wxWebView::New(view->GetSplitter(), BaseProjectView::DASHBOARD_PAGE_ID);
+        if (dashboardWindow == nullptr)
+            {
+            return;
+            }
+        dashboardWindow->Hide();
+        dashboardWindow->SetLabel(BaseProjectView::GetDashboardLabel());
+        dashboardWindow->SetName(BaseProjectView::GetDashboardLabel());
+#ifndef NDEBUG
+        dashboardWindow->EnableContextMenu(true);
+        dashboardWindow->EnableAccessToDevTools();
+#else
+        dashboardWindow->EnableContextMenu(false);
+#endif
+        dashboardWindow->Bind(wxEVT_WEBVIEW_NAVIGATING, &BatchProjectView::OnDashboardNavigating,
+                              view);
+        view->GetDashboardView().InsertWindow(0, dashboardWindow);
+        }
+    dashboardWindow->SetPage(DashboardFormat::FormatBatchDashboard(
+                                 content, wxGetApp().GetAppOptions()->GetReportTheme()),
+                             wxString{});
     }
 
 //-------------------------------------------------------

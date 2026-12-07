@@ -294,6 +294,30 @@
   overflow-wrap: anywhere;
   }
 
+/* marks list items that are tied, matching the card's footnote */
+.dash-tie-mark
+  {
+  margin-left: 2px;
+  font-weight: 700;
+  color: var(--header-accent);
+  }
+
+.dash-footnote
+  {
+  margin-top: 4px;
+  padding-top: 8px;
+  border-top: 1px dashed var(--border-color-light);
+  font-size: 0.85em;
+  font-style: italic;
+  color: var(--dash-neutral);
+  }
+
+.dash-footnote .dash-tie-mark
+  {
+  margin: 0 4px 0 0;
+  font-style: normal;
+  }
+
 .dash-count
   {
   font-weight: 700;

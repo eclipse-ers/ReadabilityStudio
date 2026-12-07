@@ -22,8 +22,9 @@ source('../R/appdown.r')
 - Added the [**Plain Language Guide**](#sec-reviewing-plain-language-guide) to standard projects.
   This report flags technical phrases that aren't explained nearby in your document.
   - A **Programming** phrase list is currently available.
-- Added a [**Dashboard**](#sec-reviewing-dashboard) section to standard projects.
-  Shows key results at a glance (featured readability scores, graphs, statistics, goals, grammar errors, etc.).
+- Added a **Dashboard** section to [standard](#sec-reviewing-dashboard) and [batch](#sec-reviewing-batch-dashboard) projects.
+  Shows key results at a glance (featured readability scores, graphs, statistics, goals, grammar errors, key words, etc.).
+  - Batch projects also show the hardest documents and the distribution of scores.
   - Its cards link to their respective sections in the project.
   - Supports the program's light/dark theme, as well as the selected report theme.
 - Redesigned the **Export All** single-file HTML report for standard projects.

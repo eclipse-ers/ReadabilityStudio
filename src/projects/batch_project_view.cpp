@@ -64,7 +64,9 @@
 #include "../ui/dialogs/filtered_text_preview_dlg.h"
 #include "../ui/dialogs/tools_options_dlg.h"
 #include "batch_project_doc.h"
+#include "project_navigation_links.h"
 #include "standard_project_doc.h"
+#include <wx/clipbrd.h>
 #include <wx/dir.h>
 #include <wx/richmsgdlg.h>
 
@@ -687,6 +689,14 @@ void BatchProjectView::UpdateSideBarIcons()
     };
 
     // Note: refer to ReadabilityApp::InitProjectSidebar() for the icon indices.
+
+    // dashboard (single window, so no subitems)
+    if (GetDashboardView().GetWindowCount() > 0)
+        {
+        GetSideBar()->InsertItem(GetSideBar()->GetFolderCount(), GetDashboardLabel(),
+                                 SIDEBAR_DASHBOARD_SECTION_ID, 33);
+        }
+
     if (GetScoresView().GetWindowCount() > 0)
         {
         GetSideBar()->InsertItem(GetSideBar()->GetFolderCount(), GetReadabilityScoresLabel(),
@@ -1109,6 +1119,8 @@ void BatchProjectView::OnItemSelected(wxCommandEvent& event)
         hideEditPanel(MainFrame::ID_EDIT_RIBBON_LIST_TEST_SCORES_PANEL);
     wxRibbonPanel* editGeneralReadabilityButtonBarWindow =
         hideEditPanel(MainFrame::ID_EDIT_RIBBON_GENERAL_READABILITY_GRAPH_PANEL);
+    wxRibbonPanel* editSummaryReportButtonBarWindow =
+        hideEditPanel(MainFrame::ID_EDIT_RIBBON_SUMMARY_REPORT_PANEL);
     // hide standard project panels that we don't use here
     hideEditPanel(MainFrame::ID_EDIT_RIBBON_STATS_SUMMARY_REPORT_PANEL);
     hideEditPanel(MainFrame::ID_EDIT_RIBBON_PLAIN_LANGUAGE_GUIDE_PANEL);
@@ -1118,7 +1130,6 @@ void BatchProjectView::OnItemSelected(wxCommandEvent& event)
     hideEditPanel(MainFrame::ID_EDIT_RIBBON_BAR_CHART_PANEL);
     hideEditPanel(MainFrame::ID_EDIT_RIBBON_PIE_CHART_PANEL);
     hideEditPanel(MainFrame::ID_EDIT_RIBBON_HISTOGRAM_PANEL);
-    hideEditPanel(MainFrame::ID_EDIT_RIBBON_SUMMARY_REPORT_PANEL);
     hideEditPanel(MainFrame::ID_EDIT_RIBBON_EXPLANATION_LIST_PANEL);
     hideEditPanel(MainFrame::ID_EDIT_RIBBON_REPORT_PANEL);
     hideEditPanel(MainFrame::ID_EDIT_RIBBON_SYLLABLE_HISTOGRAM_PANEL);
@@ -1391,6 +1402,25 @@ void BatchProjectView::OnItemSelected(wxCommandEvent& event)
             if (GetRibbon() != nullptr)
                 {
                 editListButtonBarWindow->Show();
+                }
+            }
+        }
+    else if (event.GetInt() == SIDEBAR_DASHBOARD_SECTION_ID)
+        {
+        m_activeWindow = GetDashboardView().GetWindow(0);
+        resetActiveCanvasResizeDelay();
+        wxASSERT(m_activeWindow != nullptr);
+
+        if (GetActiveProjectWindow() != nullptr)
+            {
+            GetSplitter()->GetWindow2()->Hide();
+            GetSplitter()->ReplaceWindow(GetSplitter()->GetWindow2(), GetActiveProjectWindow());
+            GetActiveProjectWindow()->Show();
+
+            if (GetRibbon() != nullptr &&
+                GetActiveProjectWindow()->IsKindOf(wxCLASSINFO(wxWebView)))
+                {
+                editSummaryReportButtonBarWindow->Show();
                 }
             }
         }
@@ -3214,7 +3244,79 @@ void BatchProjectView::OnMenuCommand(wxCommandEvent& event)
         }
 
     if ((GetActiveProjectWindow() != nullptr) &&
-        GetActiveProjectWindow()->IsKindOf(CLASSINFO(Wisteria::UI::ListCtrlEx)))
+        GetActiveProjectWindow()->IsKindOf(wxCLASSINFO(wxWebView)))
+        {
+        auto* webview = dynamic_cast<wxWebView*>(GetActiveProjectWindow());
+        webview->SetLabel(wxString::Format(L"%s [%s]", webview->GetName(),
+                                           wxFileName::StripExtension(doc->GetTitle())));
+        if (event.GetId() == wxID_SAVE)
+            {
+            wxFileDialog dialog(GetFrame(), _(L"Save As"), wxString{}, webview->GetLabel(),
+                                _DT(L"HTML (*.htm;*.html)|*.htm;*.html|PDF (*.pdf)|*.pdf"),
+                                wxFD_SAVE | wxFD_OVERWRITE_PROMPT);
+            if (dialog.ShowModal() != wxID_OK)
+                {
+                return;
+                }
+            wxFileName filePath = dialog.GetPath();
+            if (dialog.GetFilterIndex() == 1)
+                {
+                // GTK/macOS don't rewrite the filename's extension when the filter
+                // changes, so force it to match the chosen format
+                if (filePath.GetExt().CmpNoCase(L"pdf") != 0)
+                    {
+                    filePath.SetExt(L"pdf");
+                    }
+                webview->PrintToPDF(filePath.GetFullPath());
+                }
+            else
+                {
+                if (filePath.GetExt().CmpNoCase(L"htm") != 0 &&
+                    filePath.GetExt().CmpNoCase(L"html") != 0)
+                    {
+                    filePath.SetExt(L"htm");
+                    }
+                wxString htmlText = webview->GetPageSource();
+                lily_of_the_valley::html_format::strip_hyperlinks(htmlText);
+                if (!htmlText.starts_with(L"<!DOCTYPE"))
+                    {
+                    htmlText.insert(0, L"<!DOCTYPE html>\n");
+                    }
+                filePath.SetPermissions(wxS_DEFAULT);
+                wxFile file{ filePath.GetFullPath(), wxFile::write };
+                if (file.IsOpened())
+                    {
+                    file.Write(htmlText);
+                    }
+                }
+            }
+        else if (event.GetId() == wxID_COPY)
+            {
+            // copy the entire window to preserve formatting
+            if (wxTheClipboard->Open())
+                {
+                const wxString html = webview->GetPageSource();
+                lily_of_the_valley::html_extract_text htmlExtract;
+                const wchar_t* extracted = htmlExtract(html.wc_str(), html.length(), true, true);
+
+                auto* clipboardData = new wxDataObjectComposite();
+                clipboardData->Add(new wxHTMLDataObject(html));
+                clipboardData->Add(new wxTextDataObject((extracted != nullptr) ? extracted : L""));
+                wxTheClipboard->SetData(clipboardData);
+                wxTheClipboard->Close();
+                }
+            }
+        else if (event.GetId() == wxID_SELECTALL)
+            {
+            webview->SelectAll();
+            }
+        else if (event.GetId() == wxID_PRINT || event.GetId() == wxID_PREVIEW)
+            {
+            webview->Print();
+            }
+        }
+    else if ((GetActiveProjectWindow() != nullptr) &&
+             GetActiveProjectWindow()->IsKindOf(CLASSINFO(Wisteria::UI::ListCtrlEx)))
         {
         /* just in case this is a print or preview command, update the window's headers
            and footer to whatever the global options currently are.*/
@@ -3274,6 +3376,95 @@ void BatchProjectView::OnFind(wxFindDialogEvent& event)
         {
         const ParentEventBlocker blocker(GetActiveProjectWindow());
         GetActiveProjectWindow()->ProcessWindowEvent(event);
+        }
+    }
+
+//---------------------------------------------------
+void BatchProjectView::OnDashboardNavigating(wxWebViewEvent& event)
+    {
+    const wxString url = event.GetURL();
+    const wxString scheme{ NavLink::ExplanationScheme.data(), NavLink::ExplanationScheme.length() };
+    // let the initial page load and any non-app navigations proceed
+    if (!url.StartsWith(scheme))
+        {
+        event.Skip();
+        return;
+        }
+    // an in-app link was clicked; handle it ourselves instead of
+    // letting the web view navigate to the (fake) custom-scheme URL
+    event.Veto();
+    wxString anchor = url.substr(scheme.length());
+    // some backends append a trailing slash to a bare authority
+    if (anchor.ends_with(L"/"))
+        {
+        anchor.RemoveLast();
+        }
+    NavigateToAnchor(anchor.ToStdWstring());
+    }
+
+//---------------------------------------------------
+void BatchProjectView::NavigateToAnchor(const std::wstring_view anchor)
+    {
+    // anchors that go to a page in the scores section (lists and readability graphs)
+    const std::array<std::pair<std::wstring_view, int>, 13> scorePages{
+        { { NavLink::ReadabilityScores, ID_SCORE_LIST_PAGE_ID },
+          { NavLink::ReadabilityGoals, READABILITY_GOALS_PAGE_ID },
+          { NavLink::FryGraph, FRY_PAGE_ID },
+          { NavLink::RaygorGraph, RAYGOR_PAGE_ID },
+          { NavLink::FleschChart, FLESCH_CHART_PAGE_ID },
+          { NavLink::FraseGraph, FRASE_PAGE_ID },
+          { NavLink::GilliamPenaMountainGraph, GPM_FRY_PAGE_ID },
+          { NavLink::Inflesz, INFLESZ_GRAPH_PAGE_ID },
+          { NavLink::CrawfordGraph, CRAWFORD_GRAPH_PAGE_ID },
+          { NavLink::Schwartz, SCHWARTZ_PAGE_ID },
+          { NavLink::GermanLixGauge, LIX_GAUGE_GERMAN_PAGE_ID },
+          { NavLink::LixGauge, LIX_GAUGE_PAGE_ID },
+          { NavLink::DanielsonBryan2, DB2_PAGE_ID } }
+    };
+    // anchors that go to a grammar list
+    const std::array<std::pair<std::wstring_view, int>, 4> grammarPages{
+        { { NavLink::Misspellings, MISSPELLED_WORD_LIST_PAGE_ID },
+          { NavLink::RepeatedWords, DUPLICATES_LIST_PAGE_ID },
+          { NavLink::MismatchedArticles, INCORRECT_ARTICLE_PAGE_ID },
+          { NavLink::WordingErrors, WORDING_ERRORS_LIST_PAGE_ID } }
+    };
+
+    if (const auto scorePagePos =
+            std::ranges::find(scorePages, anchor, &std::pair<std::wstring_view, int>::first);
+        scorePagePos != scorePages.cend())
+        {
+        GetSideBar()->SelectSubItem(
+            GetSideBar()->FindSubItem(SIDEBAR_READABILITY_SCORES_SECTION_ID, scorePagePos->second));
+        }
+    else if (const auto grammarPagePos =
+                 std::ranges::find(grammarPages, anchor, &std::pair<std::wstring_view, int>::first);
+             grammarPagePos != grammarPages.cend())
+        {
+        GetSideBar()->SelectSubItem(
+            GetSideBar()->FindSubItem(SIDEBAR_GRAMMAR_SECTION_ID, grammarPagePos->second));
+        }
+    else if (anchor == NavLink::ScoreDistribution)
+        {
+        const auto& graphPage =
+            dynamic_cast<const BatchProjectDoc*>(GetDocument())->GetDashboardDistributionPage();
+        if (graphPage.m_sectionId != wxID_NONE)
+            {
+            GetSideBar()->SelectSubItem(GetSideBar()->FindSubItem(
+                graphPage.m_sectionId, graphPage.m_pageId, graphPage.m_label));
+            }
+        }
+    else if (anchor == NavLink::StatisticsReport)
+        {
+        GetSideBar()->SelectFolder(GetSideBar()->FindFolder(SIDEBAR_STATS_SUMMARY_SECTION_ID));
+        }
+    else if (anchor == NavLink::Warnings)
+        {
+        GetSideBar()->SelectFolder(GetSideBar()->FindFolder(SIDEBAR_WARNINGS_SECTION_ID));
+        }
+    else if (anchor == NavLink::KeyWords)
+        {
+        GetSideBar()->SelectSubItem(GetSideBar()->FindSubItem(SIDEBAR_WORDS_BREAKDOWN_SECTION_ID,
+                                                              ALL_WORDS_CONDENSED_LIST_PAGE_ID));
         }
     }
 

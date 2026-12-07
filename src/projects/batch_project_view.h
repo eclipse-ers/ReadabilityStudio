@@ -92,6 +92,8 @@ class BatchProjectView final : public BaseProjectView
     void OnBatchExportFilteredDocuments([[maybe_unused]] wxCommandEvent& event);
     void OnFind(wxFindDialogEvent& event);
     void OnAddTest(wxCommandEvent& event);
+    /// @brief Handles link clicks in the dashboard (the 'rsexplain://' scheme).
+    void OnDashboardNavigating(wxWebViewEvent& event);
 
     /// @returns @c true if ID is for a list window with filepaths listed in it.
     [[nodiscard]]
@@ -109,6 +111,18 @@ class BatchProjectView final : public BaseProjectView
                 id == ID_WARNING_LIST_PAGE_ID || id == ID_AGGREGATED_DOC_SCORES_LIST_PAGE_ID ||
                 id == ID_AGGREGATED_CLOZE_SCORES_LIST_PAGE_ID ||
                 id == OVERUSED_WORDS_BY_SENTENCE_LIST_PAGE_ID);
+        }
+
+    [[nodiscard]]
+    WindowContainer& GetDashboardView() noexcept
+        {
+        return m_dashboardView;
+        }
+
+    [[nodiscard]]
+    const WindowContainer& GetDashboardView() const noexcept
+        {
+        return m_dashboardView;
         }
 
     [[nodiscard]]
@@ -489,6 +503,8 @@ class BatchProjectView final : public BaseProjectView
         }
 
   private:
+    // routes an in-app navigation anchor (e.g., "fry-graph") to the matching sidebar window
+    void NavigateToAnchor(const std::wstring_view anchor);
     wxWindow* FindWindowById(const int Id);
     void RemoveFromAllListCtrls(const wxString& valueToRemove);
     /// Updates the Stats and Test Explanation panes to reflect the
@@ -497,6 +513,7 @@ class BatchProjectView final : public BaseProjectView
 
     wxString m_currentlySelectedFileName;
 
+    WindowContainer m_dashboardView;
     WindowContainer m_scoresView;
     WindowContainer m_histogramsView;
     WindowContainer m_boxPlotView;

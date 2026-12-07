@@ -18,6 +18,24 @@ Note that when this standard project is created, it will copy all the project se
 To remove any document in the list from the project, select it and press `r keys('Del')` (`r os_logo('windows')`, `r os_logo('linux')`) or `r keys('\\backdel')` (`r os_logo('apple')`) on your keyboard.
 :::
 
+## Dashboard {#sec-reviewing-batch-dashboard}
+
+After opening a project, the dashboard will be displayed.
+Here you can view an "executive summary" of the documents, which includes:
+
+- featured readability scores (the average across the documents, along with the median, range, and how many documents are difficult)
+- key metrics (e.g., the number of documents and their average sentence length)
+- how many documents are missing each goal
+- the hardest documents (up to five, ranked by the first featured score)
+- the featured readability graph
+- the distribution of the first featured score (e.g., a box plot)
+- grammar errors
+- the five most frequent key words (words tied for fifth place are also included, with up to ten words shown)
+
+Clicking on any card will take you to the respective graph or list in the project.
+
+The featured scores and graphs can be selected from the [**Dashboard**](#sec-options-dashboard) page of the **Options** dialog.
+
 ## Test Scores {#sec-reviewing-batch-scores}
 
 After opening a project, click on the **Readability Scores** icon on the project sidebar.

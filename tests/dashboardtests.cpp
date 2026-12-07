@@ -122,6 +122,20 @@ TEST_CASE("Dashboard bad score", "[dashboard]")
         CHECK_FALSE(DashboardData::IsScoreBad(
             MakeCloze(L"a", std::numeric_limits<double>::quiet_NaN())));
         }
+
+    SECTION("Missing grade level is not reviewed by another score")
+        {
+        auto result = MakeGrade(L"flesch-test", std::numeric_limits<double>::quiet_NaN());
+        result.m_testType = readability::readability_test_type::index_value_and_grade_level;
+        // a difficult Flesch score
+        result.m_indexScore = 20;
+        CHECK_FALSE(DashboardData::ReviewScore(result).has_value());
+        result.m_testType =
+            readability::readability_test_type::grade_level_and_predicted_cloze_score;
+        // a difficult cloze score
+        result.m_clozeScore = 10;
+        CHECK_FALSE(DashboardData::ReviewScore(result).has_value());
+        }
     }
 
 TEST_CASE("Dashboard featured tests", "[dashboard]")
@@ -305,6 +319,148 @@ TEST_CASE("Dashboard percentage", "[dashboard]")
     CHECK_THAT(DashboardData::Percentage(0, 200), Catch::Matchers::WithinAbs(0.0, 1e-6));
     // empty document
     CHECK_THAT(DashboardData::Percentage(0, 0), Catch::Matchers::WithinAbs(0.0, 1e-6));
+    }
+
+TEST_CASE("Dashboard score summary", "[dashboard]")
+    {
+    SECTION("Odd count")
+        {
+        const auto summary = DashboardData::SummarizeScores({ 9, 5, 7 });
+        CHECK(summary.m_count == 3);
+        CHECK_THAT(summary.m_mean, Catch::Matchers::WithinRel(7.0, 1e-6));
+        CHECK_THAT(summary.m_median, Catch::Matchers::WithinRel(7.0, 1e-6));
+        CHECK_THAT(summary.m_min, Catch::Matchers::WithinRel(5.0, 1e-6));
+        CHECK_THAT(summary.m_max, Catch::Matchers::WithinRel(9.0, 1e-6));
+        }
+
+    SECTION("Even count")
+        {
+        const auto summary = DashboardData::SummarizeScores({ 4, 10, 6, 12 });
+        CHECK(summary.m_count == 4);
+        CHECK_THAT(summary.m_mean, Catch::Matchers::WithinRel(8.0, 1e-6));
+        CHECK_THAT(summary.m_median, Catch::Matchers::WithinRel(8.0, 1e-6));
+        CHECK_THAT(summary.m_min, Catch::Matchers::WithinRel(4.0, 1e-6));
+        CHECK_THAT(summary.m_max, Catch::Matchers::WithinRel(12.0, 1e-6));
+        }
+
+    SECTION("Invalid scores are skipped")
+        {
+        const auto summary = DashboardData::SummarizeScores(
+            { std::numeric_limits<double>::quiet_NaN(), 3, 5,
+              std::numeric_limits<double>::infinity() });
+        CHECK(summary.m_count == 2);
+        CHECK_THAT(summary.m_mean, Catch::Matchers::WithinRel(4.0, 1e-6));
+        CHECK_THAT(summary.m_min, Catch::Matchers::WithinRel(3.0, 1e-6));
+        CHECK_THAT(summary.m_max, Catch::Matchers::WithinRel(5.0, 1e-6));
+        }
+
+    SECTION("No scores")
+        {
+        for (const auto& summary :
+             { DashboardData::SummarizeScores({}),
+               DashboardData::SummarizeScores({ std::numeric_limits<double>::quiet_NaN() }) })
+            {
+            CHECK(summary.m_count == 0);
+            CHECK_FALSE(std::isfinite(summary.m_mean));
+            CHECK_FALSE(std::isfinite(summary.m_median));
+            CHECK_FALSE(std::isfinite(summary.m_min));
+            CHECK_FALSE(std::isfinite(summary.m_max));
+            }
+        }
+    }
+
+TEST_CASE("Dashboard difficult count", "[dashboard]")
+    {
+    CHECK(DashboardData::CountDifficult({}) == 0);
+    CHECK(DashboardData::CountDifficult({ MakeGrade(L"a", 12), MakeGrade(L"a", 6),
+                                          MakeGrade(L"a", 9),
+                                          MakeGrade(L"a", std::numeric_limits<double>::quiet_NaN()) }) == 2);
+    auto passed = MakeGrade(L"a", 14);
+    passed.m_goalPassed = true;
+    CHECK(DashboardData::CountDifficult({ passed }) == 0);
+    }
+
+TEST_CASE("Dashboard main score", "[dashboard]")
+    {
+    DashboardTestResult result;
+    result.m_gradeLevel = 8;
+    result.m_indexScore = 65;
+    result.m_clozeScore = 40;
+
+    SECTION("Grade level")
+        {
+        result.m_testType = readability::readability_test_type::grade_level;
+        CHECK(DashboardData::GetScore(result) == 8);
+        result.m_testType = readability::readability_test_type::index_value_and_grade_level;
+        CHECK(DashboardData::GetScore(result) == 8);
+        result.m_testType =
+            readability::readability_test_type::grade_level_and_predicted_cloze_score;
+        CHECK(DashboardData::GetScore(result) == 8);
+        }
+
+    SECTION("Cloze score")
+        {
+        result.m_testType = readability::readability_test_type::predicted_cloze_score;
+        CHECK(DashboardData::GetScore(result) == 40);
+        }
+
+    SECTION("Index score")
+        {
+        result.m_testType = readability::readability_test_type::index_value;
+        CHECK(DashboardData::GetScore(result) == 65);
+        }
+
+    SECTION("Missing grade level does not fall back to another score")
+        {
+        result.m_testType = readability::readability_test_type::index_value_and_grade_level;
+        result.m_gradeLevel = std::numeric_limits<double>::quiet_NaN();
+        CHECK_FALSE(std::isfinite(DashboardData::GetScore(result)));
+        result.m_testType =
+            readability::readability_test_type::grade_level_and_predicted_cloze_score;
+        CHECK_FALSE(std::isfinite(DashboardData::GetScore(result)));
+        }
+    }
+
+TEST_CASE("Dashboard hardest documents", "[dashboard]")
+    {
+    SECTION("Higher grades are harder")
+        {
+        const auto hardest = DashboardData::SelectHardest(
+            { MakeGrade(L"a", 6), MakeGrade(L"a", 12), MakeGrade(L"a", 9), MakeGrade(L"a", 3) }, 2);
+        CHECK(hardest == std::vector<size_t>{ 1, 2 });
+        }
+
+    SECTION("Lower cloze scores are harder")
+        {
+        const auto hardest = DashboardData::SelectHardest(
+            { MakeCloze(L"a", 50), MakeCloze(L"a", 20), MakeCloze(L"a", 35) }, 5);
+        CHECK(hardest == std::vector<size_t>{ 1, 2, 0 });
+        }
+
+    SECTION("Lower Flesch scale scores are harder")
+        {
+        const auto hardest = DashboardData::SelectHardest(
+            { MakeIndex(L"flesch-test", 70), MakeIndex(L"flesch-test", 40) }, 5);
+        CHECK(hardest == std::vector<size_t>{ 1, 0 });
+        }
+
+    SECTION("Ties keep document order")
+        {
+        const auto hardest = DashboardData::SelectHardest(
+            { MakeGrade(L"a", 8), MakeGrade(L"a", 10), MakeGrade(L"a", 10) }, 2);
+        CHECK(hardest == std::vector<size_t>{ 1, 2 });
+        }
+
+    SECTION("Unrankable scores are skipped")
+        {
+        // invalid scores, and index scales of unknown direction
+        CHECK(DashboardData::SelectHardest(
+                  { MakeGrade(L"a", std::numeric_limits<double>::quiet_NaN()), MakeGrade(L"a", 7) },
+                  5) == std::vector<size_t>{ 1 });
+        CHECK(DashboardData::SelectHardest({ MakeIndex(L"a", 40), MakeIndex(L"a", 90) }, 5)
+                  .empty());
+        CHECK(DashboardData::SelectHardest({}, 5).empty());
+        }
     }
 
 TEST_CASE("Dashboard top key words from a list", "[dashboard]")
