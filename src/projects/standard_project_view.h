@@ -52,7 +52,6 @@
 
 #include "../Wisteria-Dataviz/src/graphs/inflesz.h"
 #include "../Wisteria-Dataviz/src/math/statistics.h"
-#include "../Wisteria-Dataviz/src/reporting/htmldashboardprintout.h"
 #include "../Wisteria-Dataviz/src/util/windowcontainer.h"
 #include "../graphs/frygraph.h"
 #include "../ui/dialogs/edit_text_dlg.h"
@@ -121,14 +120,6 @@ class ProjectView final : public BaseProjectView
                    const bool includeSightWords, const bool includeLists,
                    const bool includeTextReports,
                    const Wisteria::UI::ImageExportOptions& graphOptions);
-
-    /** @brief Saves the dashboard, the readability scores, and the graphs
-            to an interactive HTML dashboard.
-        @param filePath The path to save the dashboard to.
-        @param options The export options. Its file path and CSS are set here,
-            the CSS from the dashboard stylesheet and the theme named in @c options.
-        @returns @c true if the dashboard was saved.*/
-    bool ExportAllToHtmlDashboard(const wxString& filePath, Wisteria::HtmlDashboardOptions options);
 
     // view classes
     [[nodiscard]]
@@ -273,22 +264,10 @@ class ProjectView final : public BaseProjectView
     void SaveWebViewReport(wxWebView* webview, const wxString& savePathNoExt,
                            const wxString& textExt) const;
 
-    /// @brief Asks for the HTML dashboard's options and file path, then exports it.
-    void ExportAllToHtmlDashboardInteractive();
-
     /// @returns The pages of the HTML dashboard: the dashboard, the readability scores,
     ///     and the graphs.
     [[nodiscard]]
-    std::vector<Wisteria::ReportExportPage> GetHtmlDashboardPages();
-
-    /// @returns The folder of the HTML dashboard's stylesheet and themes,
-    ///     or empty if it can't be found.
-    [[nodiscard]]
-    static wxString GetHtmlDashboardFolder();
-
-    /// @returns The HTML dashboard export options, kept between exports.
-    [[nodiscard]]
-    static Wisteria::HtmlDashboardOptions& GetHtmlDashboardOptions();
+    std::vector<Wisteria::ReportExportPage> GetHtmlDashboardPages() override;
 
     // menu and ribbon commands
     void OnTextWindowColorsChange([[maybe_unused]] wxRibbonButtonBarEvent& event);

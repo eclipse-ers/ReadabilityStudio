@@ -56,7 +56,6 @@
 #include "../Wisteria-Dataviz/src/graphs/wordcloud.h"
 #include "../Wisteria-Dataviz/src/import/html_encode.h"
 #include "../Wisteria-Dataviz/src/ui/dialogs/gridexportdlg.h"
-#include "../Wisteria-Dataviz/src/ui/dialogs/htmldashboarddlg.h"
 #include "../Wisteria-Dataviz/src/ui/dialogs/radioboxdlg.h"
 #include "../Wisteria-Dataviz/src/util/clipboard_rtf.h"
 #include "../Wisteria-Dataviz/src/util/textstream.h"
@@ -72,7 +71,6 @@
 #include "wx/richmsgdlg.h"
 #include <wx/base64.h>
 #include <wx/clipbrd.h>
-#include <wx/dir.h>
 #include <wx/mstream.h>
 #include <wx/webview.h>
 
@@ -3538,20 +3536,6 @@ bool ProjectView::ExportAll(const wxString& folder, wxString listExt, wxString t
     }
 
 //-------------------------------------------------------
-Wisteria::HtmlDashboardOptions& ProjectView::GetHtmlDashboardOptions()
-    {
-    // the session's options (the path is set per export)
-    static Wisteria::HtmlDashboardOptions options{ wxString{} };
-    return options;
-    }
-
-//-------------------------------------------------------
-wxString ProjectView::GetHtmlDashboardFolder()
-    {
-    return wxGetApp().FindResourceDirectory(_DT(L"html-dashboard"));
-    }
-
-//-------------------------------------------------------
 std::vector<Wisteria::ReportExportPage> ProjectView::GetHtmlDashboardPages()
     {
     std::vector<Wisteria::ReportExportPage> pages;
@@ -3607,181 +3591,6 @@ std::vector<Wisteria::ReportExportPage> ProjectView::GetHtmlDashboardPages()
         }
 
     return pages;
-    }
-
-//-------------------------------------------------------
-bool ProjectView::ExportAllToHtmlDashboard(const wxString& filePath,
-                                           Wisteria::HtmlDashboardOptions options)
-    {
-    if (filePath.empty())
-        {
-        return false;
-        }
-
-    const auto readTextFile = [](wxString path)
-    {
-        wxString content;
-        if (!wxFileName::FileExists(path) ||
-            !Wisteria::TextStream::ReadFile(
-                path, content, wxString{},
-                Wisteria::TextStream::ReadFileInteractivityMode::NoInteractivity))
-            {
-            return wxString{};
-            }
-        return content;
-    };
-
-    const wxString dashboardFolder{ GetHtmlDashboardFolder() };
-    const wxString coreCss{ dashboardFolder.empty() ?
-                                wxString{} :
-                                readTextFile(dashboardFolder + wxFileName::GetPathSeparator() +
-                                             _DT(L"dashboard.css")) };
-    if (coreCss.empty())
-        {
-        wxMessageBox(_(L"Unable to find the dashboard stylesheet (dashboard.css)."),
-                     _(L"Export Error"), wxOK | wxICON_ERROR);
-        return false;
-        }
-    const wxString themeCss{ readTextFile(
-        dashboardFolder + wxFileName::GetPathSeparator() + _DT(L"themes") +
-        wxFileName::GetPathSeparator() +
-        (options.m_theme.empty() ? wxString{ _DT(L"default") } : options.m_theme) + L".css") };
-
-    const BaseProjectProcessingLock processingLock(dynamic_cast<ProjectDoc*>(GetDocument()));
-
-    const std::vector<Wisteria::ReportExportPage> pages{ GetHtmlDashboardPages() };
-    if (pages.empty())
-        {
-        wxMessageBox(_(L"There are no results to export."), _(L"Export Error"),
-                     wxOK | wxICON_ERROR);
-        return false;
-        }
-
-    // graphs are titled by their names (their labels are used for file names);
-    // the other pages use their own titles
-    std::vector<wxString> pageTitles;
-    pageTitles.reserve(pages.size());
-    for (const auto& page : pages)
-        {
-        const auto* const canvasHolder = std::get_if<Wisteria::Canvas*>(&page.m_content);
-        pageTitles.push_back((canvasHolder != nullptr && *canvasHolder != nullptr) ?
-                                 (*canvasHolder)->GetName() :
-                                 wxString{});
-        }
-
-    options.m_filePath = filePath;
-    options.Css(coreCss + L"\n" + themeCss).PageTitles(std::move(pageTitles));
-
-        // now create the dashboard
-        {
-        const wxBusyCursor busyCursor;
-        const wxBusyInfo busyInfo(
-            wxBusyInfoFlags().Text(_(L"Exporting project...")).Parent(GetDocFrame()));
-#ifdef __WXGTK__
-        wxMilliSleep(100);
-        wxGetApp().Yield();
-#endif
-        [[maybe_unused]]
-        const Wisteria::HtmlDashboardPrintout htmlDashboard{ pages, std::move(options) };
-        }
-
-    if (!wxFileName::FileExists(filePath))
-        {
-        wxMessageBox(wxString::Format(_(L"Unable to write to '%s'."), filePath), _(L"Export Error"),
-                     wxOK | wxICON_ERROR);
-        return false;
-        }
-    return true;
-    }
-
-//-------------------------------------------------------
-void ProjectView::ExportAllToHtmlDashboardInteractive()
-    {
-    const auto* doc = dynamic_cast<const ProjectDoc*>(GetDocument());
-    if (doc == nullptr)
-        {
-        return;
-        }
-    const wxString dashboardFolder{ GetHtmlDashboardFolder() };
-    if (dashboardFolder.empty() ||
-        !wxFileName::FileExists(dashboardFolder + wxFileName::GetPathSeparator() +
-                                _DT(L"dashboard.css")))
-        {
-        wxMessageBox(_(L"Unable to find the dashboard stylesheet (dashboard.css)."),
-                     _(L"Export Error"), wxOK | wxICON_ERROR);
-        return;
-        }
-
-    // the themes (default one first)
-    const wxString themesFolder{ dashboardFolder + wxFileName::GetPathSeparator() +
-                                 _DT(L"themes") };
-    wxArrayString themePaths;
-    if (wxDir::Exists(themesFolder))
-        {
-        wxDir::GetAllFiles(themesFolder, &themePaths, _DT(L"*.css"), wxDIR_FILES);
-        }
-    wxArrayString themes;
-    for (const auto& themePath : themePaths)
-        {
-        themes.Add(wxFileName{ themePath }.GetName());
-        }
-    themes.Sort();
-    if (const auto defaultIndex = themes.Index(_DT(L"default")); defaultIndex != wxNOT_FOUND)
-        {
-        themes.RemoveAt(static_cast<size_t>(defaultIndex));
-        themes.Insert(_DT(L"default"), 0);
-        }
-
-    Wisteria::HtmlDashboardOptions& savedOptions = GetHtmlDashboardOptions();
-    // the document information is the project's, not carried over from another export
-    Wisteria::HtmlDashboardOptions dlgOptions{ savedOptions };
-    dlgOptions.Title(wxFileName::StripExtension(doc->GetTitle()))
-        .Subject(wxString{})
-        .Keywords(wxString{});
-    Wisteria::UI::HtmlDashboardDlg optionsDlg(
-        GetDocFrame(), themes, dlgOptions,
-        savedOptions.m_theme.empty() ? wxString{ _DT(L"default") } : savedOptions.m_theme,
-        Wisteria::HtmlDashboardPrintout::GetFilterDefaults(
-            Wisteria::ReportExportPage::ToCanvases(GetHtmlDashboardPages())));
-    optionsDlg.SetHelpTopic(wxGetApp().GetMainFrame()->GetHelpDirectory(),
-                            _DT(L"online/publishing.html"));
-    if (optionsDlg.ShowModal() != wxID_OK)
-        {
-        return;
-        }
-
-    savedOptions.m_author = optionsDlg.GetAuthor();
-    savedOptions.m_theme = optionsDlg.GetTheme();
-    savedOptions.m_logoPath = optionsDlg.GetLogoPath();
-    savedOptions.m_view = optionsDlg.GetInitialView();
-    savedOptions.m_colorMode = optionsDlg.GetInitialColorMode();
-    savedOptions.m_includeColorModeToggle = optionsDlg.IncludeColorModeToggle();
-    savedOptions.m_countUpNumbers = optionsDlg.CountUpNumbers();
-    savedOptions.m_pageSize = optionsDlg.GetPageSize();
-    savedOptions.m_dualOrientations = optionsDlg.DualOrientations();
-    savedOptions.m_includeSave = optionsDlg.IncludeSave();
-    savedOptions.m_includePrint = optionsDlg.IncludePrint();
-    savedOptions.m_includeCopy = optionsDlg.IncludeCopy();
-    savedOptions.m_includeGroupVisibilityToggles = optionsDlg.IncludeGroupVisibilityToggles();
-    savedOptions.m_rememberFilterChoices = optionsDlg.RememberFilterChoices();
-
-    wxFileDialog fileDlg{ GetDocFrame(),
-                          _(L"Export to HTML Dashboard"),
-                          wxString{},
-                          wxFileName::StripExtension(doc->GetTitle()),
-                          _(L"HTML files (*.html)|*.html"),
-                          wxFD_SAVE | wxFD_OVERWRITE_PROMPT };
-    if (fileDlg.ShowModal() != wxID_OK)
-        {
-        return;
-        }
-
-    Wisteria::HtmlDashboardOptions exportOptions{ savedOptions };
-    exportOptions.Title(optionsDlg.GetDashboardTitle())
-        .Subject(optionsDlg.GetSubject())
-        .Keywords(optionsDlg.GetKeywords())
-        .FilterOverrides(optionsDlg.GetFilterOverrides());
-    ExportAllToHtmlDashboard(fileDlg.GetPath(), std::move(exportOptions));
     }
 
 //-------------------------------------------------------

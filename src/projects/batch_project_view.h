@@ -95,6 +95,11 @@ class BatchProjectView final : public BaseProjectView
     /// @brief Handles link clicks in the dashboard (the 'rsexplain://' scheme).
     void OnDashboardNavigating(wxWebViewEvent& event);
 
+    /// @returns The pages of the HTML dashboard: the dashboard and the graphs
+    ///     (including the histograms and box plots).
+    [[nodiscard]]
+    std::vector<Wisteria::ReportExportPage> GetHtmlDashboardPages() override;
+
     /// @returns @c true if ID is for a list window with filepaths listed in it.
     [[nodiscard]]
     static bool IsFilenameList(const wxWindowID id) noexcept

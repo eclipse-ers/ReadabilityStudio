@@ -4418,15 +4418,9 @@ void ProjectDoc::DisplayDashboard()
         }
 
     // egregious grammar errors
-    if (GetGrammarInfo().IsMisspellingsEnabled())
-        {
-        content.m_grammarIssues.push_back({ _(L"Misspellings"), GetMisspelledWordCount(),
-                                            DashboardFormat::ToAnchor(NavLink::Misspellings) });
-        }
     if (GetGrammarInfo().IsRepeatedWordsEnabled())
         {
-        content.m_grammarIssues.push_back({ BaseProjectView::GetRepeatedWordsLabel(),
-                                            GetDuplicateWordCount(),
+        content.m_grammarIssues.push_back({ _(L"Repeated words"), GetDuplicateWordCount(),
                                             DashboardFormat::ToAnchor(NavLink::RepeatedWords) });
         }
     if (GetGrammarInfo().IsArticleMismatchesEnabled())
@@ -4437,9 +4431,15 @@ void ProjectDoc::DisplayDashboard()
         }
     if (GetGrammarInfo().IsWordingErrorsEnabled())
         {
-        content.m_grammarIssues.push_back({ BaseProjectView::GetPhrasingErrorsTabLabel(),
-                                            GetWordingErrorCount(),
+        content.m_grammarIssues.push_back({ _(L"Errors & misspellings"), GetWordingErrorCount(),
                                             DashboardFormat::ToAnchor(NavLink::WordingErrors) });
+        }
+    // unlike the errors above, these may not be actual mistakes, so they go last
+    if (GetGrammarInfo().IsMisspellingsEnabled())
+        {
+        content.m_grammarIssues.push_back({ _(L"Possible misspellings"), GetMisspelledWordCount(),
+                                            DashboardFormat::ToAnchor(NavLink::Misspellings),
+                                            true });
         }
 
     // the most frequent key words (only if their list is shown)

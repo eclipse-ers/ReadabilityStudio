@@ -1688,6 +1688,14 @@ void ReadabilityApp::RegisterTellMeFeatures()
                             static_cast<int>(BaseProjectView::ExportAllMethod::SeparateFiles));
         },
         isProjectFrame);
+    registry.RegisterAction(
+        L"ID_EXPORT_ALL_HTML_DASHBOARD",
+        [sendMenuCommand](wxWindow* frame)
+        {
+            sendMenuCommand(frame, XRCID("ID_EXPORT_ALL"),
+                            static_cast<int>(BaseProjectView::ExportAllMethod::HtmlDashboard));
+        },
+        isProjectFrame);
 
     // everything else in the file is a ribbon button or menu command, named by its XRC ID
     registry.SetCommandResolver([](const wxString& name) -> std::optional<wxWindowID>
@@ -3884,23 +3892,22 @@ wxBackstage* ReadabilityApp::CreateBackstage(wxWindow* parent, wxRibbonBar* ribb
           L"ribbon/export-all.svg",
           { _(L"Exports each of the project's results to its own file in a folder."),
             _(L"Choose the file types for graphs, lists, and reports in the export options."),
-            _(L"Choose which sections to include in the export options.") } }
-    };
-    // only standard projects have a dashboard
-    if (!isBatchProject)
-        {
-        exportAllTypes.push_back(
-            { XRCID("ID_EXPORT_ALL"),
-              static_cast<int>(BaseProjectView::ExportAllMethod::HtmlDashboard),
-              _(L"Interactive Dashboard"),
-              _(L"Export Dashboard"),
-              L"ribbon/dashboard.svg",
-              { _(L"Exports the main summary dashboard, readability scores, and graphs to an "
+            _(L"Choose which sections to include in the export options.") } },
+        { XRCID("ID_EXPORT_ALL"),
+          static_cast<int>(BaseProjectView::ExportAllMethod::HtmlDashboard),
+          _(L"Interactive Dashboard"),
+          _(L"Export Dashboard"),
+          L"ribbon/dashboard.svg",
+          // a batch's export doesn't include its raw scores list
+          { isBatchProject ?
+                _(L"Exports the main summary dashboard and graphs to an interactive HTML "
+                  "dashboard.") :
+                _(L"Exports the main summary dashboard, readability scores, and graphs to an "
                   "interactive HTML dashboard."),
-                _(L"Opens in any web browser, with no extra software needed."),
-                _(L"Offers easy portability as a single, self-contained file."),
-                _(L"Choose the theme and color mode in the export options.") } });
-        }
+            _(L"Opens in any web browser, with no extra software needed."),
+            _(L"Offers easy portability as a single, self-contained file."),
+            _(L"Choose the theme and color mode in the export options.") } }
+    };
     // reports that only batch projects have
     if (isBatchProject)
         {

@@ -31,6 +31,9 @@ struct DashboardIssue
     size_t m_count{ 0 };
     /// @brief The in-app navigation anchor (see @c NavLink) to the issue's full list.
     wxString m_anchor;
+    /// @brief @c true if the issues may not be actual mistakes (e.g., possible misspellings),
+    ///     so they are shown as a warning instead of an error.
+    bool m_isWarning{ false };
     };
 
 /// @brief A goal's pass/fail status shown on the dashboard.

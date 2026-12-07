@@ -7470,17 +7470,10 @@ void BatchProjectDoc::DisplayDashboard()
             }
         return total;
     };
-    if (GetGrammarInfo().IsMisspellingsEnabled())
-        {
-        content.m_grammarIssues.push_back(
-            { _(L"Misspellings"),
-              totalIssues([](const BaseProject* doc) { return doc->GetMisspelledWordCount(); }),
-              DashboardFormat::ToAnchor(NavLink::Misspellings) });
-        }
     if (GetGrammarInfo().IsRepeatedWordsEnabled())
         {
         content.m_grammarIssues.push_back(
-            { BaseProjectView::GetRepeatedWordsLabel(),
+            { _(L"Repeated words"),
               totalIssues([](const BaseProject* doc) { return doc->GetDuplicateWordCount(); }),
               DashboardFormat::ToAnchor(NavLink::RepeatedWords) });
         }
@@ -7494,9 +7487,16 @@ void BatchProjectDoc::DisplayDashboard()
     if (GetGrammarInfo().IsWordingErrorsEnabled())
         {
         content.m_grammarIssues.push_back(
-            { BaseProjectView::GetPhrasingErrorsTabLabel(),
+            { _(L"Errors & misspellings"),
               totalIssues([](const BaseProject* doc) { return doc->GetWordingErrorCount(); }),
               DashboardFormat::ToAnchor(NavLink::WordingErrors) });
+        }
+    if (GetGrammarInfo().IsMisspellingsEnabled())
+        {
+        content.m_grammarIssues.push_back(
+            { _(L"Possible misspellings"),
+              totalIssues([](const BaseProject* doc) { return doc->GetMisspelledWordCount(); }),
+              DashboardFormat::ToAnchor(NavLink::Misspellings), true });
         }
 
     // the most frequent key words (only if their list is shown)

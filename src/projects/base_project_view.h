@@ -50,6 +50,7 @@
 #ifndef BASE_PROJECT_VIEW_H
 #define BASE_PROJECT_VIEW_H
 
+#include "../Wisteria-Dataviz/src/reporting/htmldashboardprintout.h"
 #include "../Wisteria-Dataviz/src/ui/controls/listctrlex.h"
 #include "../Wisteria-Dataviz/src/ui/controls/searchpanel.h"
 #include "../Wisteria-Dataviz/src/ui/controls/sidebar.h"
@@ -974,7 +975,36 @@ class BaseProjectView : public wxView
 
     static IdRange& GetCustomTestSidebarIdRange() noexcept { return m_customTestSidebarIdRange; }
 
+    /** @brief Saves the project's results (e.g., the dashboard and graphs)
+            to an interactive HTML dashboard.
+        @param filePath The path to save the dashboard to.
+        @param options The export options. Its file path and CSS are set here,
+            the CSS from the dashboard stylesheet and the theme named in @c options.
+        @returns @c true if the dashboard was saved.*/
+    bool ExportAllToHtmlDashboard(const wxString& filePath, Wisteria::HtmlDashboardOptions options);
+
   protected:
+    /// @brief Asks for the HTML dashboard's options and file path, then exports it.
+    void ExportAllToHtmlDashboardInteractive();
+
+    /// @returns The pages of the HTML dashboard (e.g., the dashboard and graphs).
+    ///     Each project type decides which of its windows to include.
+    [[nodiscard]]
+    virtual std::vector<Wisteria::ReportExportPage> GetHtmlDashboardPages()
+        {
+        return {};
+        }
+
+    /// @returns The folder of the HTML dashboard's stylesheet and themes,
+    ///     or empty if it can't be found.
+    [[nodiscard]]
+    static wxString GetHtmlDashboardFolder();
+
+    /// @returns The HTML dashboard export options, kept between exports
+    ///     (and shared by both project types).
+    [[nodiscard]]
+    static Wisteria::HtmlDashboardOptions& GetHtmlDashboardOptions();
+
     wxWindow* m_activeWindow{ nullptr };
     static IdRange m_customTestSidebarIdRange;
     Wisteria::UI::SearchPanel* m_searchCtrl{ nullptr };

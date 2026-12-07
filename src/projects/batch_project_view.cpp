@@ -2699,6 +2699,77 @@ bool BatchProjectView::ExportAllToHtml(const wxFileName& filePath, wxString grap
     return file.Write(outputText);
     }
 
+//-------------------------------------------------------
+std::vector<Wisteria::ReportExportPage> BatchProjectView::GetHtmlDashboardPages()
+    {
+    std::vector<Wisteria::ReportExportPage> pages;
+
+    // the dashboard, as its full document so that its frame keeps the dashboard's styles
+    for (size_t i = 0; i < GetDashboardView().GetWindowCount(); ++i)
+        {
+        const auto* webview = dynamic_cast<wxWebView*>(GetDashboardView().GetWindow(i));
+        if (webview == nullptr)
+            {
+            continue;
+            }
+        wxString pageSource{ webview->GetPageSource() };
+        ProjectReportFormat::StripBackToTopButton(pageSource);
+        // the cards' links only work inside of program
+        std::wstring htmlText{ pageSource.ToStdWstring() };
+        lily_of_the_valley::html_format::strip_hyperlinks(htmlText);
+        auto& page = pages.emplace_back();
+        // the app's logo is the page's thumbnail in the dashboard's gallery
+        page.m_content = Wisteria::ReportHtmlContent{ wxString{ htmlText },
+                                                      wxGetApp().GetResourceManager().GetTextFile(
+                                                          _DT(L"ribbon/app-logo.svg")) };
+        page.m_title = GetDashboardLabel();
+        page.m_guid = wxString::Format(_DT(L"rs-dashboard-%zu"), i);
+        }
+
+    // the readability graphs, in the same order as the sidebar
+    for (size_t i = 0; i < GetScoresView().GetWindowCount(); ++i)
+        {
+        if (auto* graph = dynamic_cast<Wisteria::Canvas*>(GetScoresView().GetWindow(i));
+            graph != nullptr)
+            {
+            pages.emplace_back().m_content = graph;
+            }
+        }
+    // a test's histogram and box plot share its name, so their titles say which is which
+    for (size_t i = 0; i < GetHistogramsView().GetWindowCount(); ++i)
+        {
+        if (auto* graph = dynamic_cast<Wisteria::Canvas*>(GetHistogramsView().GetWindow(i));
+            graph != nullptr)
+            {
+            auto& page = pages.emplace_back();
+            page.m_content = graph;
+            page.m_title = wxString::Format(_(L"%s Histogram"), graph->GetName());
+            }
+        }
+    for (size_t i = 0; i < GetBoxPlotView().GetWindowCount(); ++i)
+        {
+        if (auto* graph = dynamic_cast<Wisteria::Canvas*>(GetBoxPlotView().GetWindow(i));
+            graph != nullptr)
+            {
+            auto& page = pages.emplace_back();
+            page.m_content = graph;
+            page.m_title = wxString::Format(_(L"%s Box Plot"), graph->GetName());
+            }
+        }
+    for (WindowContainer* const view : { &GetWordsBreakdownView(), &GetDolchSightWordsView() })
+        {
+        for (size_t i = 0; i < view->GetWindowCount(); ++i)
+            {
+            if (auto* graph = dynamic_cast<Wisteria::Canvas*>(view->GetWindow(i)); graph != nullptr)
+                {
+                pages.emplace_back().m_content = graph;
+                }
+            }
+        }
+
+    return pages;
+    }
+
 //---------------------------------------------------
 void BatchProjectView::OnRibbonButtonCommand(wxRibbonButtonBarEvent& event)
     {
@@ -2962,7 +3033,8 @@ void BatchProjectView::OnMenuCommand(wxCommandEvent& event)
         // the caller (e.g., the backstage) may have already chosen how to export
         auto exportMethod = static_cast<ExportAllMethod>(event.GetInt());
         if (exportMethod != ExportAllMethod::SingleReport &&
-            exportMethod != ExportAllMethod::SeparateFiles)
+            exportMethod != ExportAllMethod::SeparateFiles &&
+            exportMethod != ExportAllMethod::HtmlDashboard)
             {
             wxArrayString choices, descriptions;
             choices.Add(_(L"Single report"));
@@ -2970,6 +3042,9 @@ void BatchProjectView::OnMenuCommand(wxCommandEvent& event)
                                "<span style='font-weight: bold;'>HTML</span> report."));
             choices.Add(_(L"Separate files"));
             descriptions.Add(_(L"Saves each result window to a separate file."));
+            choices.Add(_(L"Interactive dashboard"));
+            descriptions.Add(_(L"Saves the dashboard and graphs into an interactive "
+                               "<span style='font-weight: bold;'>HTML</span> dashboard."));
             Wisteria::UI::RadioBoxDlg exportTypesDlg(GetDocFrame(), _(L"Select How to Export"),
                                                      wxString{}, _(L"Export methods:"),
                                                      _(L"Export All"), choices, descriptions);
@@ -2978,7 +3053,13 @@ void BatchProjectView::OnMenuCommand(wxCommandEvent& event)
                 return;
                 }
             exportMethod = (exportTypesDlg.GetSelection() == 0) ? ExportAllMethod::SingleReport :
-                                                                  ExportAllMethod::SeparateFiles;
+                           (exportTypesDlg.GetSelection() == 1) ? ExportAllMethod::SeparateFiles :
+                                                                  ExportAllMethod::HtmlDashboard;
+            }
+        if (exportMethod == ExportAllMethod::HtmlDashboard)
+            {
+            ExportAllToHtmlDashboardInteractive();
+            return;
             }
         const bool singleReport{ exportMethod == ExportAllMethod::SingleReport };
 

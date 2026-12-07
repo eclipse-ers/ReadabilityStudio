@@ -251,18 +251,17 @@ wxString DashboardFormat::FormatBatchTopScore(const BatchDashboardContent& conte
         }
 
     return FormatLinkedCardStart(_(L"Readability Score"), ToAnchor(NavLink::ReadabilityScores)) +
-           wxString::Format(L"<div class='dash-big-number'>%s</div>"
-                            "<div class='dash-big-label'>%s</div>"
-                            "<div class='dash-caption'>%s</div>"
-                            "<div class='dash-caption'>%s</div>%s</div>",
-                            formatScore(summary.m_mean), Encode(results.front().m_name),
-                            scoreTypeLabel,
-                            wxString::Format(
-                                // TRANSLATORS: %s are the median, lowest, and highest scores
-                                _(L"Median %s, ranging from %s to %s"),
-                                formatScore(summary.m_median), formatScore(summary.m_min),
-                                formatScore(summary.m_max)),
-                            difficultText);
+           wxString::Format(
+               L"<div class='dash-big-number'>%s</div>"
+               "<div class='dash-big-label'>%s</div>"
+               "<div class='dash-caption'>%s</div>"
+               "<div class='dash-caption'>%s</div>%s</div>",
+               formatScore(summary.m_mean), Encode(results.front().m_name), scoreTypeLabel,
+               wxString::Format(
+                   // TRANSLATORS: %s are the median, lowest, and highest scores
+                   _(L"Median %s, ranging from %s to %s"), formatScore(summary.m_median),
+                   formatScore(summary.m_min), formatScore(summary.m_max)),
+               difficultText);
     }
 
 //------------------------------------------------
@@ -346,27 +345,15 @@ wxString DashboardFormat::FormatHardestDocuments(const BatchDashboardContent& co
         return {};
         }
 
-    // the same kind of score that the documents were ranked by
-    const bool isCloze{ DashboardData::IsClozeTest(results.front().m_testType) };
     wxString items;
     for (const auto resultIndex : hardest)
         {
-        const auto& result = results[resultIndex];
         const auto& document = content.m_documents[documentIndices[resultIndex]];
-        const wxString scoreText =
-            isCloze ?
-                /* TRANSLATORS: Percentage value (%s) and % symbol (%%).
-                   '%%' can be changed and/or moved elsewhere in the string. */
-                wxString::Format(_(L"%s%%"), FormatNumber(DashboardData::GetScore(result), 0)) :
-                FormatNumber(DashboardData::GetScore(result), 1);
         items += wxString::Format(
-            L"<li><span class='dash-doc-label'>%s%s</span>"
-            "<span class='dash-count%s'>%s</span></li>",
-            Encode(document.m_label),
+            L"<li><span class='dash-doc-label'>%s%s</span></li>", Encode(document.m_label),
             document.m_missedGoal ? L" <span class='dash-goal-status dash-bad' title='" +
                                         Encode(_(L"Misses a goal")) + L"'>⚠</span>" :
-                                    wxString{},
-            DashboardData::IsScoreBad(result) ? L" dash-bad" : L"", scoreText);
+                                    wxString{});
         }
 
     return FormatLinkedCardStart(_(L"Hardest Documents"), ToAnchor(NavLink::ReadabilityScores)) +
@@ -440,13 +427,13 @@ wxString DashboardFormat::FormatTopScore(const DashboardTestResult& result)
     const wxString scoreTypeLabel = isGrade ? _(L"Grade level") :
                                     isCloze ? _(L"Predicted cloze score") :
                                               _(L"Index score");
-    const wxString scoreText =
-        !std::isfinite(score) ? wxString{ L"&mdash;" } :
-        isCloze ?
-            /* TRANSLATORS: Percentage value (%s) and % symbol (%%).
-               '%%' can be changed and/or moved elsewhere in the string. */
-            wxString::Format(_(L"%s%%"), FormatNumber(score, 0)) :
-            FormatNumber(score, 1);
+    const wxString scoreText = !std::isfinite(score) ?
+                                   wxString{ L"&mdash;" } :
+                               isCloze ?
+                                   /* TRANSLATORS: Percentage value (%s) and % symbol (%%).
+                                      '%%' can be changed and/or moved elsewhere in the string. */
+                                   wxString::Format(_(L"%s%%"), FormatNumber(score, 0)) :
+                                   FormatNumber(score, 1);
 
     wxString goalText;
     if (result.m_goalPassed.has_value())
@@ -645,8 +632,8 @@ wxString DashboardFormat::FormatGrammarIssues(const std::vector<DashboardIssue>&
             continue;
             }
         items += wxString::Format(
-            L"<li><a href=\"#%s\">%s</a><span class='dash-count dash-bad'>%s</span></li>",
-            issue.m_anchor, Encode(issue.m_label),
+            L"<li><a href=\"#%s\">%s</a><span class='dash-count %s'>%s</span></li>", issue.m_anchor,
+            Encode(issue.m_label), issue.m_isWarning ? L"dash-warning" : L"dash-bad",
             FormatNumber(static_cast<double>(issue.m_count), 0));
         }
 

@@ -56,6 +56,10 @@
           name="Export all windows as separate files"
           description="Save every window in the project to its own file"
           phrases="Export all;Export everything;Separate files"/>
+    <item id="ID_EXPORT_ALL_HTML_DASHBOARD" icon="ribbon/dashboard.svg"
+          name="Export all windows as an interactive dashboard"
+          description="Save the project's dashboard and graphs to one interactive HTML file"
+          phrases="Export all;Export everything;Interactive dashboard;HTML dashboard"/>
     <item id="ID_EXPORT_FILTERED_DOCUMENT" icon="ribbon/filter.svg"
           name="Export filtered document"
           description="Save the document's text without excluded text"

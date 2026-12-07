@@ -25,7 +25,7 @@ Numerous formats are available for each type of window:
 - [Graphs](#sec-image-export): PNG, BMP, TIFF, JPEG, GIF, TARGA, SVG, WebP, and PDF
 
 All windows can also be exported at once by selecting either **Single Report** or **Separate Files** (on the same page) and clicking its export button ([Export All](#sec-export-all-options)).
-For standard projects, **Interactive Dashboard** is also available ([Interactive dashboard](#sec-export-html-dashboard)).
+**Interactive Dashboard** is also available ([Interactive dashboard](#sec-export-html-dashboard)).
 
 ## Scores Export Options {#sec-scores-export}
 
@@ -231,9 +231,11 @@ This option only applies to standard projects.
 
 ## Interactive Dashboard {#sec-export-html-dashboard}
 
-On the **File** tab, select **Export**, select **Interactive Dashboard**\index{exporting!dashboard}, and click **Export Dashboard** to export a standard project into a single, self-contained HTML file.
+On the **File** tab, select **Export**, select **Interactive Dashboard**\index{exporting!dashboard}, and click **Export Dashboard** to export a project into a single, self-contained HTML file.
 
-The dashboard's first page is the project's [**Dashboard**](#sec-reviewing-dashboard), followed by the [**Readability Scores**](#sec-reviewing-test-scores) list and then every graph in the project.
+For standard projects, the dashboard's first page is the project's [**Dashboard**](#sec-reviewing-dashboard), followed by the [**Readability Scores**](#sec-reviewing-test-scores) list and then every graph in the project.
+
+For batch projects, the first page is the project's [**Dashboard**](#sec-reviewing-batch-dashboard), followed by every graph in the project (including the [histograms](#sec-reviewing-batch-histograms) and [box plots](#sec-reviewing-batch-box-plots)).
 Pages can be browsed as a slideshow or a gallery, and shown in light or dark mode.
 
 The **HTML Export Options** dialog lets you choose the dashboard's title, theme, logo, page size, and which controls (e.g., saving, printing, and copying) are included.

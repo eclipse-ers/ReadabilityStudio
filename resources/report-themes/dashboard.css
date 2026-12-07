@@ -6,6 +6,8 @@
   {
   --dash-bad: light-dark(#C62828, #FF6B6B);         /* difficult score / failed goal */
   --dash-good: light-dark(#15803D, #4ADE80);        /* good score / passed goal */
+  /* possible issue (darker in light mode, so that it is readable on a light background) */
+  --dash-warning: light-dark(#A16207, #FACC15);
   --dash-neutral: light-dark(#57606A, #8B949E);     /* secondary text */
   --dash-card-bg: color-mix(in srgb, var(--banner-color) 4%, Canvas);
   --dash-radius: 14px;
@@ -326,6 +328,9 @@
 
 .dash-count.dash-bad
   { color: var(--dash-bad); }
+
+.dash-count.dash-warning
+  { color: var(--dash-warning); }
 
 .dash-empty
   {
