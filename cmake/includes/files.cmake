@@ -106,6 +106,7 @@ SET(APP_SRC_FILES
     src/Wisteria-Dataviz/src/graphs/categoricalbarchart.cpp
     src/Wisteria-Dataviz/src/graphs/chernoffplot.cpp
     src/Wisteria-Dataviz/src/graphs/crawfordgraph.cpp
+    src/Wisteria-Dataviz/src/graphs/curriculummap.cpp
     src/Wisteria-Dataviz/src/graphs/danielsonbryan2plot.cpp
     src/Wisteria-Dataviz/src/graphs/filterablegraph.cpp
     src/Wisteria-Dataviz/src/graphs/fleschchart.cpp
@@ -118,6 +119,7 @@ SET(APP_SRC_FILES
     src/Wisteria-Dataviz/src/graphs/lineplot.cpp
     src/Wisteria-Dataviz/src/graphs/lixgauge.cpp
     src/Wisteria-Dataviz/src/graphs/lixgaugegerman.cpp
+    src/Wisteria-Dataviz/src/graphs/matrixgraph2d.cpp
     src/Wisteria-Dataviz/src/graphs/matrixheatmap.cpp
     src/Wisteria-Dataviz/src/graphs/piechart.cpp
     src/Wisteria-Dataviz/src/graphs/scalechart.cpp
